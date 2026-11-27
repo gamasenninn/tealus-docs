@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -2823,6 +2851,10 @@
 <tr>
 <td><code>TRANSCRIPTION_MODE=organon</code></td>
 <td>自ホストの音声認識（Qwen3-ASR）の出力を、組織の語彙で補正する 2 段構成に切り替えます（v0.5.0、<a href="https://github.com/gamasenninn/tealus/issues/326">#326</a>）。データを外に出さずに固有名詞を回収したい場合の選択肢です</td>
+</tr>
+<tr>
+<td><code>TRANSCRIPTION_ROOM_EXAMPLES=1</code></td>
+<td>部屋ごとに、最近人が直した文字起こしから例を選び、<code>organon</code> の補正段の指示の前に「この部屋で人が直した例」として載せます（v0.13.0、既定 OFF、本体 docs/15）。音が似ていない聞き違い（名前が別の語になるなど）は辞書では届きにくく、部屋ごとの直しの癖から学ばせます。例は 1 日 1 回選び直し、人の直しが 20 便未満の部屋には載せません。server の <code>.env</code> に書きます</td>
 </tr>
 <tr>
 <td><code>VOCAB_INJECT</code></td>

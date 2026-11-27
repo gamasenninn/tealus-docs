@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -1852,6 +1880,17 @@
     <span class="md-ellipsis">
       
         アクセスログ（/admin、#301）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AIの班（/admin、v0.13.0）
       
     </span>
   </a>
@@ -2730,6 +2769,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AIの班（/admin、v0.13.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2895,7 +2945,7 @@
 <tr>
 <td><strong>管理ダッシュボード</strong>（<code>/admin</code>）</td>
 <td>アプリの <strong>プロフィール → 「管理ダッシュボード」</strong></td>
-<td>ユーザー ／ Webhook ／ ポータル（ホームのリンク） ／ <strong>アクセスログ</strong> ／ <strong>辞書育成</strong> ／ <strong>削除された投稿</strong>（v0.12.0）</td>
+<td>ユーザー ／ Webhook ／ ポータル（ホームのリンク） ／ <strong>アクセスログ</strong> ／ <strong>辞書育成</strong> ／ <strong>削除された投稿</strong>（v0.12.0） ／ <strong>AIの班</strong>（v0.13.0）</td>
 </tr>
 </tbody>
 </table>
@@ -2905,6 +2955,40 @@
 <ul>
 <li>採用者が「ゲスト user の最終 access」を確認する運用に活用</li>
 <li>将来の Audit log / 採用者保護 trap 分析の基盤として位置付け</li>
+</ul>
+<h3 id="courier">AIの班（<code>/admin</code>、v0.13.0）<a class="headerlink" href="#courier" title="Permanent link">&para;</a></h3>
+<p><strong>配達役</strong>（<code>@cc-{班}</code> の便を、herdr の中で動く Claude Code のセッションに届ける別プロセス。本体 docs/12）が届けている班ごとの様子を並べます。システム管理者だけが見られ（<code>GET /api/admin/courier</code>）、開いているあいだ 10 秒ごとに読み直します。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>班</td>
+<td>届け先の班の名前</td>
+</tr>
+<tr>
+<td>状態</td>
+<td>待っている ／ 作業中 ／ 確認待ち ／ 居ない ／ 渡せなかった ／ 保留 (配っていない) など</td>
+</tr>
+<tr>
+<td>新着</td>
+<td>まだ渡していない便の数</td>
+</tr>
+<tr>
+<td>この状態はいつから</td>
+<td>その状態になった時刻</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>配達役の鼓動が 5 分以上来ていなければ、上にそう出ます（下の一覧は止まる前の様子です）</li>
+<li>確認待ちの班には、行の下に開き方（<code>herdr</code> → その班 → 答える → Ctrl+B → q）が出ます。<strong>Tealus からは答えられません</strong></li>
+<li>確認待ちが 10 分続くと、<a href="../automation/#watchdogs">見張り</a>が業務メモにも知らせます</li>
+<li>配達役を使っていなければ「配達役の鼓動がまだありません」と出るだけです</li>
 </ul>
 <h2 id="_3">エージェント管理<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <h3 id="_4">エージェント一覧<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>

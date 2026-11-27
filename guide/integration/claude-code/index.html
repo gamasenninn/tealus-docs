@@ -1075,6 +1075,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../advanced/form/" class="md-nav__link">
         
   
@@ -2826,6 +2854,7 @@
 <p>文中に置いたり <code>**@cc-x**</code> のように飾ったりすると<strong>起こしません</strong>。送った側は気づけません。複数の班へは 1 行目にスペース区切りで（5 班まで）。詳しくは <a href="../../advanced/mention/">メンション</a> を参照してください。</p>
 </div>
 <ul>
+<li>受け取り方は Monitor のほかに、herdr の中のセッションへ<strong>配達役</strong>が届ける形もあります（v0.13.0、<a href="../../../dev/agents/#courier">配達役</a>）。受け付けを本体に移せば、agent-server が止まっていても届きます（<a href="../../../dev/agents/#cc-intake"><code>CC_INTAKE=server</code></a>）</li>
 <li>詳細仕様: <a href="../../../dev/agents/#claude-code-session-cc-tealus">Agent ガイド &gt; Claude Code session（cc-tealus）</a></li>
 <li>alias 設定: <a href="../../../dev/agents/#cc-aliases-json"><code>cc-aliases.json</code></a>（<code>@Claude</code> 等の自然な mention 名を routing）</li>
 </ul>
@@ -2936,7 +2965,7 @@
 </ul>
 <h2 id="_3">関連<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../dev/mcp/">MCP Server</a>: 19 ツール（v0.15.0 以降）の詳細仕様 + HTTP transport セクション</li>
+<li><a href="../../../dev/mcp/">MCP Server</a>: 22 ツール（v0.19.0 以降）の詳細仕様 + HTTP transport セクション</li>
 <li><a href="../../../dev/agents/">Agent ガイド</a>: cc-tealus bridge / Light v1 v2 / Deep / cc-aliases.json</li>
 <li><a href="../../../releases/">リリースノート</a>: tealus-mcp v0.12.x group（HTTP transport 4 release）</li>
 <li><a href="https://github.com/gamasenninn/tealus/issues/264">tealus #264</a> HTTP transport Phase 1 alpha</li>

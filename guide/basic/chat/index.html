@@ -1287,6 +1287,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../advanced/form/" class="md-nav__link">
         
   
@@ -2939,6 +2967,12 @@
 <li><strong>トーク画面</strong>: 各メッセージに既読数が表示されます（例: 既読 3）</li>
 </ul>
 <p>トーク画面を開くと、そのルームのメッセージは自動的に既読になります。</p>
+<p>ただし既読が付くのは、<strong>人が使っている窓</strong>だけです（v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/651">#651</a>）。画面に出ていて、その窓が選ばれていて、最後の操作から 3 分以内のときです。</p>
+<ul>
+<li>使っていない間（開きっぱなしの PC から離れているなど）に来た便は、使い始めたときにまとめて既読になります</li>
+<li><a href="../../advanced/multi-talk/">マルチトーク</a>のパネルは、<strong>パネルごとに「最後に触ってから 1 分」</strong>で判定します。隣のパネルで書いている間に、横に出ている部屋が既読になることはありません</li>
+<li>マウスが上を通っただけでは「使っている」に数えません。ホームのお知らせも同じ決まりです</li>
+</ul>
 <h2 id="_5">未読区切り線<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>前回の閲覧以降に届いた未読メッセージがある場合、「ここから未読」の区切り線が自動で表示されます。どこまで読んだかが一目でわかります。</p>
 <h2 id="_6">リプライ（引用返信）<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>

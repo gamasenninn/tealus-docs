@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -2176,6 +2204,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#courierv0130" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配達役（courier/、v0.13.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2891,6 +2930,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#courierv0130" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配達役（courier/、v0.13.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3261,7 +3311,7 @@
 </tr>
 <tr>
 <td><code>db/</code></td>
-<td>DB接続・マイグレーション（001〜045、台帳 <code>schema_migrations</code>）。★ 未適用があると本体は名前と <code>npm run migrate</code> を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動）</td>
+<td>DB接続・マイグレーション（001〜050、台帳 <code>schema_migrations</code>）。★ 未適用があると本体は名前と <code>npm run migrate</code> を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動）</td>
 </tr>
 <tr>
 <td><code>utils/</code></td>
@@ -3300,6 +3350,8 @@
 </tr>
 </tbody>
 </table>
+<h3 id="courierv0130">配達役（courier/、v0.13.0）<a class="headerlink" href="#courierv0130" title="Permanent link">&para;</a></h3>
+<p><code>@cc-{班}</code> の便を、herdr の中で動く Claude Code のセッションに届ける<strong>別のパッケージ・別のプロセス</strong>です（本体 docs/12）。本体・agent-server とは独立していて、起こさなければ動きません。受け箱（<code>~/.tealus/cc-queue/</code>）を読み、id だけを打ち込み、鼓動 <code>courier</code> を本体へ送ります。詳しくは <a href="../agents/#courier">Agent ガイド &gt; 配達役</a>。</p>
 <h2 id="_3">データベース設計<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <h3 id="_4">コアテーブル<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
 <table>
@@ -3320,7 +3372,7 @@
 </tr>
 <tr>
 <td><code>room_members</code></td>
-<td>ルーム参加者（ロール: admin/member）</td>
+<td>ルーム参加者（ロール: admin/member）。<code>hidden_at</code> = 自分の一覧から隠した時刻（046、v0.13.0）</td>
 </tr>
 <tr>
 <td><code>messages</code></td>
@@ -3360,6 +3412,10 @@
 <tr>
 <td><code>tags</code> / <code>message_tags</code></td>
 <td>タグ・TODO機能</td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td><a href="../../guide/advanced/tasks/">タスク一覧</a>（047〜050、v0.13.0）。持ち主・括りの部屋・題・ひとこと・区分・状態・元の投稿・「済んだようです」の印・会社全体の通し番号 <code>number</code>・期限 <code>due_date</code>（日付だけ）</td>
 </tr>
 <tr>
 <td><code>stamp_packs</code> / <code>stamps</code></td>
@@ -3558,6 +3614,26 @@
 <tr>
 <td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/09_見張り設計.md">09_見張り設計.md</a></td>
 <td>来るはずのものが来ないときに知らせる</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/11_アプリの通行証.md">11_アプリの通行証.md</a></td>
+<td>部屋のアプリの前のベーシック認証を通行証で飛ばす・「Tealus でログイン」（<a href="../../admin/app-pass/">アプリの通行証</a>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/12_配達役設計.md">12_配達役設計.md</a></td>
+<td><code>@cc-</code> の便を herdr の中のセッションへ中央から届ける（<a href="../agents/#courier">配達役</a>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/14_CCブリッジを本体へ.md">14_CCブリッジを本体へ.md</a></td>
+<td><code>@cc-</code> の受け付けを本体で持つ <code>CC_INTAKE=server</code>（<a href="../agents/#cc-intake">受け付けを本体で持つ</a>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/15_部屋の直し例で補正する.md">15_部屋の直し例で補正する.md</a></td>
+<td>部屋の「人が直した例」を文字起こしの補正に載せる（<a href="../../admin/dictionary/">辞書</a>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/16_タスク一覧設計.md">16_タスク一覧設計.md</a></td>
+<td>会話から AI がまとめた「人のやること」の一覧（<a href="../../guide/advanced/tasks/">タスク一覧</a>）</td>
 </tr>
 </tbody>
 </table>

@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -3451,7 +3479,7 @@
 </tbody>
 </table>
 <h4 id="tealus-mcp-lightdeep-v020">Tealus MCP ツール（Light/Deep 共通、v0.2.0〜）<a class="headerlink" href="#tealus-mcp-lightdeep-v020" title="Permanent link">&para;</a></h4>
-<p><a href="../mcp/">Tealus MCP</a> を介して Light Agent も以下のツールを利用できます（<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>）。Deep Agent と<strong>同一のツールセット</strong>です。本体の agent-server は tealus-mcp <code>#v0.17.0</code> を使い、19 ツールすべてが使えます（v0.11.1 以前の本体は <code>#v0.14.7</code> 固定で、<code>send_form</code> と <code>edit_message</code> が使えませんでした）。</p>
+<p><a href="../mcp/">Tealus MCP</a> を介して Light Agent も以下のツールを利用できます（<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>）。Deep Agent と<strong>同一のツールセット</strong>です。本体の agent-server は tealus-mcp <code>#v0.20.0</code> を使い、22 ツールすべてが使えます（v0.13.0〜。<code>send_file</code> は出しません）（v0.11.1 以前の本体は <code>#v0.14.7</code> 固定で、<code>send_form</code> と <code>edit_message</code> が使えませんでした）。</p>
 <table>
 <thead>
 <tr>
@@ -3531,6 +3559,18 @@
 <tr>
 <td><code>mark_read</code></td>
 <td>メッセージ既読化</td>
+</tr>
+<tr>
+<td><code>list_tasks</code></td>
+<td>頼んだ人の<a href="../../guide/advanced/tasks/">タスク一覧</a>を読む（v0.19.0、本体 v0.13.0）</td>
+</tr>
+<tr>
+<td><code>add_task</code></td>
+<td>タスクを足す（期限 <code>due_date</code> は v0.20.0）</td>
+</tr>
+<tr>
+<td><code>update_task</code></td>
+<td>タスクを直す。済みにはできず「済んだようです」の印まで</td>
 </tr>
 </tbody>
 </table>

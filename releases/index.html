@@ -1064,6 +1064,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../guide/advanced/form/" class="md-nav__link">
         
   
@@ -2508,6 +2536,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0130-20261127" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.13.0 — 会話から拾った「人のやること」を、生きている一覧にする（2026年11月27日）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0120-20261117" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3150,6 +3189,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0130-20261127" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.13.0 — 会話から拾った「人のやること」を、生きている一覧にする（2026年11月27日）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0120-20261117" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3788,6 +3838,33 @@
 <p>以前は本体 CHANGELOG とほぼ同じ内容を二重に持っていましたが、<strong>二重管理は必ず片方が腐り、腐ったときに読者がどちらを信じてよいか判断できません</strong>。そのため詳細は CHANGELOG に一元化し、このページは要約とリンクに絞る方針へ切り替えました。</p>
 <p><strong>v0.4.0 以降</strong>がこの新しい形式です。<strong>v0.3.0 以前</strong>は当時の詳細な記述をそのまま残しています。</p>
 </div>
+<h2 id="v0130-20261127">v0.13.0 — 会話から拾った「人のやること」を、生きている一覧にする（2026年11月27日）<a class="headerlink" href="#v0130-20261127" title="Permanent link">&para;</a></h2>
+<p>会話から AI がまとめたやることを、更新され続ける<strong>タスク一覧</strong>にしました。AI のセッションに <code>@cc-</code> の便を届ける<strong>配達役</strong>と、<strong>CC ブリッジの受け付けを本体で持つ</strong>形も入りました。既読は<strong>人が使っている窓</strong>だけで付くようになりました。</p>
+<p><strong>主な変更</strong></p>
+<ul>
+<li><strong>タスク一覧</strong>（<a href="https://github.com/gamasenninn/tealus/issues/661">#661</a>）— トーク一覧の上の「タスク」から。部屋 → 区分（決める／手を動かす／待ち／今日でなくてよい）→ 1 件 1 行、会社全体の通し番号、期限（期限切れは赤）、各行の「直す」、絞ったまま印刷、マルチトークでは右の帯。AI は頼まれたときに足す・直すが、<strong>済みにはしません</strong>（「済んだようです」の印まで）。<a href="../guide/advanced/tasks/">タスク一覧</a></li>
+<li><strong>部屋を自分の一覧から隠す</strong>（<a href="https://github.com/gamasenninn/tealus/issues/655">#655</a>）— 長押し／右クリックで「一覧から隠す」。新しい投稿が来たら自動で戻ります。<a href="../guide/basic/group/#hide-room">グループトーク &gt; 部屋を隠す</a></li>
+<li><strong>既読は人が使っている窓だけ</strong>（<a href="https://github.com/gamasenninn/tealus/issues/651">#651</a>）— 窓が選ばれていて、最後の操作から 3 分以内のとき。マルチトークのパネルはパネルごとに 1 分。<a href="../guide/basic/chat/">トーク &gt; 既読表示</a></li>
+<li><strong>配達役</strong>と管理画面の「<strong>AIの班</strong>」— herdr の中の Claude Code に <code>@cc-</code> の便を届け、班ごとの様子を管理画面で見られます。<a href="../dev/agents/#courier">Agent ガイド &gt; 配達役</a></li>
+<li><strong>CC ブリッジを本体で受ける</strong>（<code>CC_INTAKE=server</code>、既定 off、<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>）— agent-server が止まっていても班に届きます。<a href="../dev/agents/#cc-intake">受け付けを本体で持つ</a></li>
+<li><strong>部屋の「人が直した例」を文字起こしの補正に</strong>（<code>TRANSCRIPTION_ROOM_EXAMPLES=1</code>、既定 off）。<a href="../admin/dictionary/">辞書</a></li>
+<li><strong>見張り</strong>に配達役の鼓動と、<code>room_quiet</code> の「日で切らずに続けて見る」「その語を含む投稿だけ数える」。<a href="../admin/automation/#watchdogs">ルームトリガーと見張り</a></li>
+<li>PC のトーク一覧の幅が 320px → 400px（狭いウィンドウのマルチトークは 320px のまま）。社内の画面を検索の巡回に載せない（<code>robots.txt</code> と <code>noindex</code>、<a href="https://github.com/gamasenninn/tealus/issues/654">#654</a>）</li>
+<li>直した不具合: 履歴を読み足すとき同じ時刻の投稿がページの境目で落ちていた（<a href="https://github.com/gamasenninn/tealus/issues/664">#664</a>）／部屋を移ったとき書きかけ・録音・送信中が次の部屋へ持ち越されていた／トランシーバーが部屋を移っても切れなかった</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">★ 更新時の急所（全員に作業があります）</p>
+<ul>
+<li>★★ <strong>migrate → 本体の再起動 → client の再ビルド</strong>の順 — migration が 5 本（<code>046</code>〜<code>050</code>）。未適用があると本体は起動しません（v0.12.0 から）。5 本とも列・表を足すだけです。手順は <a href="../admin/server-setup/">サーバー構築 &gt; DBマイグレーション</a></li>
+<li>★ <strong>client を本番ビルドし直す</strong>（しないとタスク一覧・部屋を隠すメニュー・既読の新しい判定・「AIの班」のタブが、エラーなしで出ません）</li>
+<li>★★ <strong>tealus-mcp が v0.20.0 に</strong>（アシスタントの道具が 19 → 22）。再起動の前に <code>npx -y github:gamasenninn/tealus-mcp#v0.20.0 &lt; /dev/null</code> を<strong>最後まで</strong> 1 回流します（<code>TEALUS_USER_ID and TEALUS_PASSWORD are required</code> で止まれば済み。打ち切るとキャッシュが欠けたまま残り、AI の道具が 1 つも出ません）</li>
+<li>依存の変更は server・agent-server・client とも無し。配達役を使う環境だけ <code>cd courier &amp;&amp; npm install</code></li>
+<li><code>CC_INTAKE=server</code> を使うなら、<strong>本体と agent-server を同じ版に上げてから</strong>両方の <code>.env</code> に書きます（片方だけ古いと両方が受け箱に書きます）</li>
+<li>Cloudflare を通している環境で「robots.txt を Cloudflare が書く」設定が入っていると、<code>robots.txt</code> は上書きされます</li>
+<li>切り戻し（v0.12.0 へ）は DB をそのままで動きます。隠した部屋は一覧に戻り、タスク一覧は画面から消えます（表は残ります）</li>
+</ul>
+</div>
+<p><a href="https://github.com/gamasenninn/tealus/compare/v0.12.0...v0.13.0">変更履歴 v0.12.0...v0.13.0（151 コミット）</a> ／ <a href="https://github.com/gamasenninn/tealus/releases/tag/v0.13.0">リリースページ</a></p>
 <h2 id="v0120-20261117">v0.12.0 — 黙って失敗していたところを、言うようにする（2026年11月17日）<a class="headerlink" href="#v0120-20261117" title="Permanent link">&para;</a></h2>
 <p><strong>押しても何も起きない・AI が答えない・通知が届かない・再起動で仕事が消える</strong>を、理由つきで知らせるように替えました。新しい入口は<strong>アプリの通行証</strong>と<strong>ブラウザから「Tealus でログイン」</strong>です。同じだけ、入口の締め直し（AI の道具・部屋の AI 設定の置き場・通話の入口）が入っています。</p>
 <p><strong>主な変更</strong></p>

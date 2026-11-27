@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -2261,10 +2289,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#v0150-19" class="md-nav__link">
+  <a href="#tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        利用可能なツール（v0.15.0 以降で 19 個）
+        利用可能なツール（v0.19.0 以降で 22 個）
       
     </span>
   </a>
@@ -2785,10 +2813,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#v0150-19" class="md-nav__link">
+  <a href="#tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        利用可能なツール（v0.15.0 以降で 19 個）
+        利用可能なツール（v0.19.0 以降で 22 個）
       
     </span>
   </a>
@@ -3024,21 +3052,21 @@
 <p>Tealus の Bot API を MCP（Model Context Protocol）ツールとしてラップし、Claude Code や他の MCP クライアントから Tealus をネイティブツールとして操作できます。</p>
 <h2 id="_1">概要<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
-<li>リポジトリ: <strong>独立 repo <a href="https://github.com/gamasenninn/tealus-mcp"><code>gamasenninn/tealus-mcp</code></a></strong>（最新 v0.17.0）</li>
+<li>リポジトリ: <strong>独立 repo <a href="https://github.com/gamasenninn/tealus-mcp"><code>gamasenninn/tealus-mcp</code></a></strong>（最新 v0.20.0）</li>
 <li>配布: npm publish ではなく <strong>GitHub から直接 install</strong>（<code>npx -y github:gamasenninn/tealus-mcp</code>）</li>
 <li>通信: stdio (MCP) → HTTP (Bot API) → Tealus Server (port 3000)</li>
 <li>技術スタック: <code>@modelcontextprotocol/sdk</code>、<code>zod</code>、<code>node-fetch</code>、<code>form-data</code></li>
 <li>Tealus 本体（<code>gamasenninn/tealus</code>）の <code>mcp-server/</code> は移転を知らせる README だけの名残です（実装は入っていません）</li>
 </ul>
-<h2 id="v0150-19">利用可能なツール（v0.15.0 以降で 19 個）<a class="headerlink" href="#v0150-19" title="Permanent link">&para;</a></h2>
+<h2 id="tools">利用可能なツール（v0.19.0 以降で 22 個）<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">見えるツール数は pin しているバージョンで変わります</p>
-<p><code>.mcp.json</code> で <strong>タグ pin</strong>（<code>github:gamasenninn/tealus-mcp#v0.14.6</code> のような形）にしている場合、そのタグ時点のツールセットしか見えません。<code>send_form</code> は <strong>v0.14.8 以降</strong>、<code>edit_message</code> は <strong>v0.15.0 以降</strong>です。v0.16.0 からは、投稿の決まり（mention の書き方・同報への返し方）を<strong>案内文（instructions）</strong>として接続時に渡します。</p>
+<p><code>.mcp.json</code> で <strong>タグ pin</strong>（<code>github:gamasenninn/tealus-mcp#v0.14.6</code> のような形）にしている場合、そのタグ時点のツールセットしか見えません。<code>send_form</code> は <strong>v0.14.8 以降</strong>、<code>edit_message</code> は <strong>v0.15.0 以降</strong>、タスクの 3 つ（<code>list_tasks</code>・<code>add_task</code>・<code>update_task</code>）は <strong>v0.19.0 以降</strong>（期限 <code>due_date</code> は v0.20.0）です。<code>send_file</code> は v0.18.0 からありますが、<code>TEALUS_FILE_ROOT</code> を設定したときだけ出ます（出せば 23 個）。v0.16.0 からは、投稿の決まり（mention の書き方・同報への返し方）を<strong>案内文（instructions）</strong>として接続時に渡します。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">本体の AI エージェントが使う版</p>
-<p>本体の agent-server（Light v2 / Deep / 会話モード）は tealus-mcp を <strong><code>#v0.17.0</code></strong> に固定して起動します（本体 v0.12.0〜）。版は <code>agent-server/src/lib/mcpPackages.mts</code> の <code>TEALUS_MCP_PACKAGE</code> の 1 か所で決まります。版が上がったあとの最初の起動は npx の取得で遅いので、先に <code>npx -y github:gamasenninn/tealus-mcp#v0.17.0 &lt; /dev/null</code> を<strong>最後まで</strong> 1 回流してください（途中で打ち切るとキャッシュが欠けたまま残り、道具が全部つながりません）。</p>
-<p>以前（本体 v0.11.1 まで）は <code>#v0.14.7</code> に固定されていて、<strong>本体のエージェントからは <code>send_form</code> と <code>edit_message</code> が見えませんでした</strong>。v0.16.1 は検索の <code>since</code> / <code>until</code> の時間帯の説明を、v0.17.0 は道具の説明（見つけた投稿の全文の取り方・<code>get_messages</code> の 100 件の上限）と <code>search_messages</code> の <code>type</code> の <code>file</code> / <code>form</code> を足した版です。道具の数は 19 のままです。</p>
+<p>本体の agent-server（Light v2 / Deep / 会話モード）は tealus-mcp を <strong><code>#v0.20.0</code></strong> に固定して起動します（本体 v0.13.0〜。v0.12.0 は <code>#v0.17.0</code>）。版は <code>agent-server/src/lib/mcpPackages.mts</code> の <code>TEALUS_MCP_PACKAGE</code> の 1 か所で決まります。版が上がったあとの最初の起動は npx の取得で遅いので、先に <code>npx -y github:gamasenninn/tealus-mcp#v0.20.0 &lt; /dev/null</code> を<strong>最後まで</strong> 1 回流してください（途中で打ち切るとキャッシュが欠けたまま残り、道具が全部つながりません）。</p>
+<p>以前（本体 v0.11.1 まで）は <code>#v0.14.7</code> に固定されていて、<strong>本体のエージェントからは <code>send_form</code> と <code>edit_message</code> が見えませんでした</strong>。v0.16.1 は検索の <code>since</code> / <code>until</code> の時間帯の説明を、v0.17.0 は道具の説明（見つけた投稿の全文の取り方・<code>get_messages</code> の 100 件の上限）と <code>search_messages</code> の <code>type</code> の <code>file</code> / <code>form</code> を足した版です（道具の数は 19 のまま）。v0.18.0 は <code>send_file</code>（既定では出ない）、v0.19.0 はタスクの道具 3 つ、v0.20.0 はタスクの期限を足した版です。本体の agent-server は <code>TEALUS_FILE_ROOT</code> を設定しないので、アシスタントに見えるのは 22 個です（誰でも話しかけられる AI にファイルの添付を許さないため）。</p>
 <p>また、pin を上げたあと <strong>Claude Code をフル再起動</strong>（プロセスごと）しないと反映されません。in-app reload や <code>/mcp</code> 再接続では <strong>stdio 子プロセスが生き残り、<code>npx</code> が再解決されない</strong>ためです。ref 無し（<code>github:gamasenninn/tealus-mcp</code> = HEAD 追従）の場合はフル再起動だけで反映されます。</p>
 </div>
 <table>
@@ -3145,8 +3173,32 @@
 <td>メッセージ既読化</td>
 <td><code>message_ids[]</code></td>
 </tr>
+<tr>
+<td><code>list_tasks</code></td>
+<td><strong>その人の<a href="../../guide/advanced/tasks/">タスク一覧</a>を読む</strong>（v0.19.0、本体 v0.13.0 <a href="https://github.com/gamasenninn/tealus/issues/661">#661</a>）。既定は残り（open と held）。足す前に読み、同じ話があれば <code>update_task</code> で直す</td>
+<td><code>for_user_id?</code> / <code>status?</code>（<code>open</code> / <code>done</code> / <code>held</code> / <code>all</code>） / <code>room_id?</code></td>
+</tr>
+<tr>
+<td><code>add_task</code></td>
+<td>タスクを 1 件足す（v0.19.0）。<code>room_id</code>・<code>source_message_ids</code> はその人が入っている部屋のものだけ。済みの状態では足せない</td>
+<td><code>for_user_id?</code> / <code>title</code> / <code>note?</code> / <code>section?</code>（<code>decide</code> / <code>do</code> / <code>waiting</code> / <code>later</code>） / <code>room_id?</code> / <code>source_message_ids?</code> / <code>due_date?</code>（<code>YYYY-MM-DD</code>、v0.20.0）</td>
+</tr>
+<tr>
+<td><code>update_task</code></td>
+<td>タスクを直す（v0.19.0）。★ <strong>済みにはできない</strong>: 済んだと読んだら <code>ai_suggests_done: true</code>（本人が画面で押して済みにする）。<code>due_date: null</code> で期限を外す</td>
+<td><code>for_user_id?</code> / <code>task_id</code> / <code>title?</code> / <code>note?</code> / <code>section?</code> / <code>room_id?</code> / <code>source_message_ids?</code> / <code>sort_order?</code> / <code>ai_suggests_done?</code> / <code>due_date?</code></td>
+</tr>
+<tr>
+<td><code>send_file</code></td>
+<td><strong>手元のファイルをパス指定でそのまま添付</strong>（v0.18.0）。★ <code>TEALUS_FILE_ROOT</code>（添付してよいフォルダ）を設定したときだけ出る。フォルダの外（リンクの先も見る）・「.」で始まるもの（<code>.env</code> など）・鍵らしい名前（<code>*.key</code>・<code>*.pem</code>・<code>id_rsa</code> など）・上限（画像 10MB／ほか 100MB）を超えるものは断る。画像は画像として、ほかはファイルとして送る</td>
+<td><code>room_id</code> / <code>path</code> / <code>caption?</code></td>
+</tr>
 </tbody>
 </table>
+<div class="admonition info">
+<p class="admonition-title">タスクの道具は「誰の一覧か」を渡す（v0.19.0〜）</p>
+<p>タスクの道具は本体の <code>/api/bot/tasks</code> を使い、誰の一覧かを <code>X-Tealus-Requester</code> で渡します（引数 <code>for_user_id</code>）。社内のアシスタント（agent-server の中継）からは、中継が「@アシスタント に頼んだ人」に置き換えるので要りません。cc の班などから書くときは必須です。本体はこの口を<strong>機械の口座（bot）だけ</strong>に開き、印が無ければ 400、頼んだ人がゲストなら 403 で断ります。</p>
+</div>
 <div class="admonition info">
 <p class="admonition-title">get_messages の transcription verbosity 制御（v0.7.0〜）</p>
 <p>voice メッセージの文字起こしを <code>include_transcription</code> / <code>include_raw</code> で 3 段階に出し分けできます。</p>

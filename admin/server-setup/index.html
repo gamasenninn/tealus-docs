@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -3442,6 +3470,16 @@
 <td><code>organon</code> を指定すると、自ホスト STT（Qwen3-ASR）の生出力を organon 知識で文脈補正する 2 段構成に切替（v0.5.0、<a href="https://github.com/gamasenninn/tealus/issues/326">#326</a>）</td>
 </tr>
 <tr>
+<td><code>TRANSCRIPTION_ROOM_EXAMPLES</code></td>
+<td>未設定（off）</td>
+<td><code>1</code> で、部屋ごとに最近人が直した文字起こしから例を選び、補正段（<code>TRANSCRIPTION_MODE=organon</code>）の指示の前に載せる（v0.13.0、本体 docs/15）。例はその部屋の補正にだけ使い、1 日 1 回選び直す。人の直しが 20 便未満の部屋には載せない。★ <strong>server が読む</strong>（agent-server ではありません）</td>
+</tr>
+<tr>
+<td><code>CC_INTAKE</code></td>
+<td>未設定（= agent-server が受け付ける）</td>
+<td><code>server</code> で、<code>@cc-{班}</code> の受け付け（cc-queue への書き込みと <code>/agent-api/cc-queue/pending</code>・<code>/stream</code>・<code>/agent-api/agent/cc-projects</code>）を本体が持つ。agent-server が止まっていても班に届く（v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>、本体 docs/14）。★ <strong>本体と agent-server を同じ版に上げてから、両方の <code>.env</code> に書く</strong>（片方だけだと両方が受け箱に書く）。本体が読む <code>CC_QUEUE_DIR</code> などは <code>server/.env.example</code> の同じ節にある</td>
+</tr>
+<tr>
 <td><code>LINE_IMAGESET_FLUSH_MS</code></td>
 <td><strong>60000</strong></td>
 <td>LINE の複数画像同時送信（imageSet）を 1 メッセージに束ねる待ち時間。全枚が揃えば即投稿、揃わなければ<strong>最後の 1 枚から</strong>この時間で届いた分だけ投稿（v0.7.0 <a href="https://github.com/gamasenninn/tealus/issues/353">#353</a>、既定 15 秒 → 60 秒 <a href="https://github.com/gamasenninn/tealus/issues/552">#552</a>）</td>
@@ -3476,10 +3514,10 @@
 <h3 id="db">DBマイグレーション<a class="headerlink" href="#db" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>npm<span class="w"> </span>run<span class="w"> </span>migrate
 </code></pre></div>
-<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜045</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
+<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜050</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
 <div class="admonition danger">
 <p class="admonition-title">★ 更新するときは、必ず migrate を<strong>再起動の前</strong>に</p>
-<p>v0.11.0 以降、<strong><code>034</code> を流さずにサーバーを再起動すると、ログインそのものが失敗します</strong>（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の <code>042</code>（パスワードの変更の印）も、認証が読む列です。</p>
+<p>v0.11.0 以降、<strong><code>034</code> を流さずにサーバーを再起動すると、ログインそのものが失敗します</strong>（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の <code>042</code>（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と <code>npm run migrate</code> を出して起動しません（v0.13.0 は <code>046</code>〜<code>050</code> の 5 本）。</p>
 <p>更新の正しい順序は「コード取得 → 各パッケージで <code>npm install</code>（server・agent-server・rtc-server・client・dashboard。client と dashboard はこれで本番ビルドされます）→ <strong>migrate</strong> → 再起動」です。★ <code>npm run dev</code>（nodemon）で動かしていると、<code>git pull</code> の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの <a href="https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md">upgrade-guide.md</a> にあります。</p>
 </div>
 <div class="admonition danger">
@@ -3545,8 +3583,8 @@
 <p>エージェントサーバーは <code>http://localhost:4000</code> で起動します。</p>
 <div class="admonition warning">
 <p class="admonition-title">★ 更新のあと最初の起動は、tealus-mcp の取得で遅くなります</p>
-<p>本体の agent-server は tealus-mcp を <strong>v0.17.0</strong> に固定して起動します（v0.12.0〜）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を<strong>最後まで</strong> 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、<strong>AI の道具が全部つながりません</strong>。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>npx<span class="w"> </span>-y<span class="w"> </span>github:gamasenninn/tealus-mcp#v0.17.0<span class="w"> </span>&lt;<span class="w"> </span>/dev/null<span class="w">   </span><span class="c1"># Git Bash / Linux / Mac</span>
+<p>本体の agent-server は tealus-mcp を <strong>v0.20.0</strong> に固定して起動します（v0.13.0〜。v0.12.0 は v0.17.0）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を<strong>最後まで</strong> 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、<strong>AI の道具が全部つながりません</strong>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>npx<span class="w"> </span>-y<span class="w"> </span>github:gamasenninn/tealus-mcp#v0.20.0<span class="w"> </span>&lt;<span class="w"> </span>/dev/null<span class="w">   </span><span class="c1"># Git Bash / Linux / Mac</span>
 </code></pre></div>
 </div>
 <h3 id="_6">エージェント環境変数<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
@@ -3626,6 +3664,10 @@
 <tr>
 <td><code>CC_ACK_TTL_MS</code></td>
 <td><code>@cc-&lt;project&gt;</code> 投入時に出る受付エコーの表示時間（default 5000 = 5 秒、v0.6.0 <a href="https://github.com/gamasenninn/tealus/issues/335">#335</a>）</td>
+</tr>
+<tr>
+<td><code>CC_INTAKE</code></td>
+<td><code>server</code> にすると agent-server は受け箱に書かず、<code>/agent-api/cc-queue/stream</code>・<code>/pending</code> を 410 で断る（受け付けは本体へ、v0.13.0）。★ 本体の <code>server/.env</code> にも同じ値を書く（<a href="#all-env">上の表</a>）</td>
 </tr>
 <tr>
 <td><code>OPENAI_IMAGE_MODEL</code></td>

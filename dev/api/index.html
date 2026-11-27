@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -2420,6 +2448,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        タスク一覧
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#media" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2525,7 +2564,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_21" class="md-nav__link">
+  <a href="#_22" class="md-nav__link">
     <span class="md-ellipsis">
       
         ヘルスチェック
@@ -3171,6 +3210,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        タスク一覧
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#media" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3276,7 +3326,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_21" class="md-nav__link">
+  <a href="#_22" class="md-nav__link">
     <span class="md-ellipsis">
       
         ヘルスチェック
@@ -3492,7 +3542,7 @@
 <tr>
 <td>GET</td>
 <td><code>/api/rooms</code></td>
-<td>ルーム一覧（未読数・メンバー数付き）</td>
+<td>ルーム一覧（未読数・メンバー数付き）。各部屋に <code>is_hidden</code>（自分の一覧から隠していて、そのあと新しい投稿が無い。v0.13.0）</td>
 <td>必要</td>
 </tr>
 <tr>
@@ -3559,6 +3609,12 @@
 <td>GET</td>
 <td><code>/api/rooms/announcements</code></td>
 <td>お知らせ一覧</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/rooms/:id/hidden</code></td>
+<td><strong>自分の一覧からだけ</strong>隠す／戻す（<code>{ "hidden": bool }</code>、返り値 <code>{ is_hidden }</code>。メンバーのみ。隠すたびに時刻を今にし、それより新しい投稿が来たら一覧が <code>is_hidden=false</code> を返す = 自動で戻る。migration <code>046</code>、v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/655">#655</a>）</td>
 <td>必要</td>
 </tr>
 </tbody>
@@ -3934,6 +3990,45 @@
 </tr>
 </tbody>
 </table>
+<h2 id="_21">タスク一覧<a class="headerlink" href="#_21" title="Permanent link">&para;</a></h2>
+<p><a href="../../guide/advanced/tasks/">タスク一覧</a>（v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/661">#661</a>、migration <code>047</code>〜<code>050</code>）の本人の口です。★ <strong>ゲストは 403</strong>。読めるのは自分のタスクだけです。</p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>パス</th>
+<th>説明</th>
+<th>認証</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/tasks</code></td>
+<td>自分の一覧（<code>status</code>: 省略で <code>open</code> と <code>held</code>／<code>done</code>／<code>held</code>／<code>all</code>、<code>room_id</code> で絞る）</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/tasks</code></td>
+<td>足す（<code>title</code>・<code>note</code>・<code>section</code>（<code>decide</code>/<code>do</code>/<code>waiting</code>/<code>later</code>）・<code>room_id</code>（自分が入っている部屋だけ）・<code>source_message_ids</code>・<code>due_date</code>（<code>YYYY-MM-DD</code>））。201</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/tasks/:taskId</code></td>
+<td>直す（上の欄と <code>status</code>（<code>open</code>/<code>done</code>/<code>held</code>）・<code>sort_order</code>。<code>due_date: null</code> で期限を外す）。無ければ 404</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/tasks/:taskId</code></td>
+<td>消す（番号は使い回さない）。返り値 <code>{ success: true }</code></td>
+<td>必要</td>
+</tr>
+</tbody>
+</table>
+<p>AI の口は <a href="#bot-api"><code>/api/bot/tasks</code></a> です。</p>
 <h2 id="media">配信 <code>/media</code><a class="headerlink" href="#media" title="Permanent link">&para;</a></h2>
 <p>アップロードしたファイルは <code>/media/...</code> で配信されます。★ <strong>削除した投稿・削除した部屋の添付は 404</strong> を返します（v0.11.0、<a href="https://github.com/gamasenninn/tealus/issues/601">#601</a> <a href="https://github.com/gamasenninn/tealus/issues/602">#602</a>）。リバースプロキシでディスクから直接配ると、この判定を通らなくなります（<a href="../../admin/server-setup/">サーバー構築 &gt; Nginx設定例</a>）。</p>
 <h2 id="api_1">管理者API<a class="headerlink" href="#api_1" title="Permanent link">&para;</a></h2>
@@ -4006,6 +4101,11 @@
 <td>GET</td>
 <td><code>/api/admin/agent-logs/:id/context</code></td>
 <td>応答ログ 1 件の前後の文脈</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/admin/courier</code></td>
+<td>配達役が届けている班ごとの状態・新着の数・その状態になった時刻（鼓動 <code>courier</code> から。管理ダッシュボードの「AIの班」、v0.13.0）</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -4124,6 +4224,11 @@
 <td>POST</td>
 <td><code>/api/bot/mark-read</code></td>
 <td>既読マーク</td>
+</tr>
+<tr>
+<td>GET / POST / PATCH</td>
+<td><code>/api/bot/tasks</code>（<code>/:taskId</code>）</td>
+<td><strong>頼んだ人のタスク一覧</strong>を読む・足す・直す（v0.13.0、tealus-mcp v0.19.0 の道具が使う）。★ <strong>機械の口座（<code>is_bot</code>）だけ</strong>（人は 403）・誰の一覧かは <code>X-Tealus-Requester</code> で必須（無ければ 400）・頼んだ人がゲストなら 403。★ <code>status</code> は変えられない（400。済んだと思ったら <code>ai_suggests_done: true</code>）・足すときは <code>status</code>・<code>ai_suggests_done</code> を無視して open から・消す口は無い</td>
 </tr>
 <tr>
 <td>PATCH</td>
@@ -4399,7 +4504,7 @@
 <p class="admonition-title">後方互換と improvement</p>
 <p>旧形式 <code>{raw_text, formatted_text, status}</code> から default 振る舞いが変わります（<code>raw_text</code> 省略 + <code>id</code> / <code>version</code> 追加）。本体側 consumer（<code>agent-server/src/media/messageAdapter.mts</code> 等）は <code>formatted_text || raw_text</code> fallback chain で機能するため実害なし、むしろ整形空 voice で raw garbage を LLM に渡さなくなる improvement として動きます。</p>
 </div>
-<h2 id="_21">ヘルスチェック<a class="headerlink" href="#_21" title="Permanent link">&para;</a></h2>
+<h2 id="_22">ヘルスチェック<a class="headerlink" href="#_22" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>

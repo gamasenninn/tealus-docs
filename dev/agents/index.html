@@ -1066,6 +1066,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/advanced/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    タスク一覧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/advanced/form/" class="md-nav__link">
         
   
@@ -2521,6 +2549,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配達役 — herdr の中の Claude に届ける（v0.13.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cc-intake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        受け付けを本体で持つ（CC_INTAKE=server、v0.13.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#phase-b" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3368,6 +3418,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配達役 — herdr の中の Claude に届ける（v0.13.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cc-intake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        受け付けを本体で持つ（CC_INTAKE=server、v0.13.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#phase-b" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3557,7 +3629,7 @@
 </tr>
 <tr>
 <td>Tealus MCP</td>
-<td>共通 19 ツール（v0.2.0〜、<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>。本体は tealus-mcp <code>#v0.17.0</code> を使う）</td>
+<td>共通 22 ツール（v0.2.0〜、<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>。本体は tealus-mcp <code>#v0.20.0</code> を使う）</td>
 <td>同左</td>
 </tr>
 <tr>
@@ -3995,7 +4067,7 @@
 <li>会話モードでは <code>edit_message</code> を既定で外します（部屋の設定で戻せる）</li>
 </ul>
 </div>
-<p>利用可能なツール（<a href="../mcp/">MCP Server</a> と同じ一覧。本体の agent-server は tealus-mcp <code>#v0.17.0</code> を使います。v0.11.1 以前の本体は <code>#v0.14.7</code> 固定で、<code>send_form</code> と <code>edit_message</code> が使えませんでした）:</p>
+<p>利用可能なツール（<a href="../mcp/">MCP Server</a> と同じ一覧。本体の agent-server は tealus-mcp <code>#v0.20.0</code> を使います（v0.13.0〜。タスクの道具 3 つが増えました。v0.12.0 は <code>#v0.17.0</code>）。v0.11.1 以前の本体は <code>#v0.14.7</code> 固定で、<code>send_form</code> と <code>edit_message</code> が使えませんでした）:</p>
 <table>
 <thead>
 <tr>
@@ -4079,6 +4151,18 @@
 <tr>
 <td><code>mark_read</code></td>
 <td>メッセージ既読化</td>
+</tr>
+<tr>
+<td><code>list_tasks</code></td>
+<td>頼んだ人の<a href="../../guide/advanced/tasks/">タスク一覧</a>を読む（v0.19.0、本体 v0.13.0）</td>
+</tr>
+<tr>
+<td><code>add_task</code></td>
+<td>タスクを足す（期限 <code>due_date</code> は v0.20.0）</td>
+</tr>
+<tr>
+<td><code>update_task</code></td>
+<td>タスクを直す。済みにはできず「済んだようです」の印まで</td>
 </tr>
 </tbody>
 </table>
@@ -4192,6 +4276,23 @@
 <li>詳細: <a href="../mcp/#http-transport">MCP Server &gt; HTTP transport</a></li>
 <li>採用者向け概念紹介: <a href="../../guide/integration/claude-code/">Claude Code 連携</a></li>
 </ul>
+<h3 id="courier">配達役 — herdr の中の Claude に届ける（v0.13.0）<a class="headerlink" href="#courier" title="Permanent link">&para;</a></h3>
+<p>Monitor で待つ代わりに、<strong>配達役</strong>（本体の <code>courier/</code>、本体 docs/12）が、端末の多重化ツール herdr の中で動く Claude Code のセッションに <code>@cc-</code> の便を届ける受け取り方です（本体の setup-cc-tealus-bridge.md の受け取り方 D）。</p>
+<ul>
+<li>渡すのは <strong>id だけ</strong>です。本文はセッションが自分の道具（<code>get_messages</code> など）で取りに行きます（書いた人がそのままセッションへ指示できないようにする境界）。受けた側は <code>handle-tealus</code> skill で扱い、<strong>自分では Monitor を張りません</strong>（同じ受け箱を 2 人で受けると、処理済みの印を取り合います）</li>
+<li>作業中・確認待ちのセッションには打たず、空いてから 1 通にまとめて渡します。班ごとに 1 時間 40 通が上限で、超えたら保留します（<code>~/.tealus/courier/hold-&lt;班&gt;.json</code> を消せば再起動なしで再開）</li>
+<li>設定は <code>~/.tealus/courier/bridges.json</code>。班ごとに既定は空回し（打たずに記録だけ）で、<code>"dry_run": false</code> と書いた班だけに本当に届けます。別の PC の配達役は <code>"queue": "http"</code> で <code>/agent-api/cc-queue/pending?events=1</code> から便を取り寄せます</li>
+<li>起動は <code>courier/scripts/start.ps1</code>（herdr のサーバ → 居ないセッションを同じ会話で起こし直す → 配達役）。<code>cd courier &amp;&amp; npm install</code> は使う環境だけで構いません</li>
+<li>様子は管理ダッシュボードの「<a href="../../admin/dashboard/#courier">AIの班</a>」、止まったときは<a href="../../admin/automation/#watchdogs">見張り</a>の <code>heartbeat: "courier"</code> で分かります</li>
+</ul>
+<h3 id="cc-intake">受け付けを本体で持つ（<code>CC_INTAKE=server</code>、v0.13.0）<a class="headerlink" href="#cc-intake" title="Permanent link">&para;</a></h3>
+<p>既定では <code>@cc-{班}</code> を受け箱（<code>~/.tealus/cc-queue/{班}.jsonl</code>）に入れるのは agent-server です。<code>server/.env</code> と <code>agent-server/.env</code> の<strong>両方</strong>に <code>CC_INTAKE=server</code> を書くと、本体が受け付け、<code>/agent-api/cc-queue/pending</code>・<code>/stream</code>・<code>/agent-api/agent/cc-projects</code> にも本体が答えます（<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>、本体 docs/14）。</p>
+<ul>
+<li><strong>agent-server が止まっていても班に届きます</strong>。アシスタントを使わない採用者は、本体だけで CC ブリッジが使えます</li>
+<li>受け箱のファイル・1 行の形・URL は変わらないので、受け手の手順はそのままです</li>
+<li>受け箱を書くのは 1 プロセスだけで、受け箱のフォルダの <code>.writer.json</code>（持ち主の札）を書くたびに見ます。★ <strong>本体と agent-server を同じ版に上げてから</strong>両方に書いてください。古い agent-server は札を知らないので、両方が書きます</li>
+<li>このとき、アシスタントの投稿は班を起こしません。「届きました」の受付表示はアシスタントのいない部屋でも出ます</li>
+</ul>
 <h3 id="phase-b">Phase B 展望<a class="headerlink" href="#phase-b" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>multi-session lock</strong>: 同じ project を複数のセッションで同時に受け取るときの排他制御（未実装）</li>
@@ -4267,7 +4368,7 @@
 <h2 id="_9">関連<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../ai-architecture/">AI アーキテクチャ</a>: 全体構造、Router の判定ロジック、Webhook Dispatcher、コスト設計</li>
-<li><a href="../mcp/">MCP Server</a>: 19 ツール（v0.15.0 以降）の詳細仕様と外部クライアントからの利用方法</li>
+<li><a href="../mcp/">MCP Server</a>: 22 ツール（v0.19.0 以降）の詳細仕様と外部クライアントからの利用方法</li>
 <li><a href="../../admin/agent/">AIエージェント設定</a>: 運用者向けの設定手順</li>
 <li>関連 issue: <a href="https://github.com/gamasenninn/tealus/issues/185">#185</a> MCP umbrella、<a href="https://github.com/gamasenninn/tealus/issues/194">#194</a> search_messages、<a href="https://github.com/gamasenninn/tealus/issues/197">#197</a> mark_tag_done、<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a> Light agent MCP 統合、<a href="https://github.com/gamasenninn/tealus/issues/200">#200</a> create_room、<a href="https://github.com/gamasenninn/tealus/issues/207">#207</a> delete_room、<a href="https://github.com/gamasenninn/tealus/issues/213">#213</a> cc-tealus Phase A、<a href="https://github.com/gamasenninn/tealus/issues/214">#214</a> multi-session lock（Phase B）、<a href="https://github.com/gamasenninn/tealus/issues/220">#220</a> tealus-agent improvement harness（議論先行）、<a href="https://github.com/gamasenninn/tealus/issues/258">#258</a> Light v2（codex SDK）、<a href="https://github.com/gamasenninn/tealus/issues/260">#260</a> Light v2 機能 parity（send_text_as_file / generate_and_send_image）、<a href="https://github.com/gamasenninn/tealus/issues/263">#263</a> cc-aliases.json</li>
 </ul>
