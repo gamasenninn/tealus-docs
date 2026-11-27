@@ -100,7 +100,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 
 | メソッド | パス | 説明 | 認証 |
 |---|---|---|---|
-| GET | `/api/rooms` | ルーム一覧（未読数・メンバー数付き） | 必要 |
+| GET | `/api/rooms` | ルーム一覧（未読数・メンバー数付き）。各部屋に `is_hidden`（自分の一覧から隠していて、そのあと新しい投稿が無い。v0.13.0） | 必要 |
 | POST | `/api/rooms` | グループ作成。応答に `same_name_rooms`（同じ名前のグループの数、v0.12.0）。新しい部屋の編集の決まりは「送信者のみ」 | 必要 |
 | POST | `/api/rooms/direct` | 1対1ルーム作成 | 必要 |
 | GET | `/api/rooms/:id` | ルーム詳細 | 必要 |
@@ -112,6 +112,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | POST | `/api/rooms/portal-links/:id/app-pass` | ホームのタブのアプリの通行証（2 分）つき URL（v0.12.0） | 必要 |
 | POST | `/api/rooms/:id/app-pass` | 部屋のアプリの通行証（2 分）つき URL（`{ index, url }`。メンバーのみ。ゲスト・機械・出せないときは 404。v0.12.0） | 必要 |
 | GET | `/api/rooms/announcements` | お知らせ一覧 | 必要 |
+| PUT | `/api/rooms/:id/hidden` | **自分の一覧からだけ**隠す／戻す（`{ "hidden": bool }`、返り値 `{ is_hidden }`。メンバーのみ。隠すたびに時刻を今にし、それより新しい投稿が来たら一覧が `is_hidden=false` を返す = 自動で戻る。migration `046`、v0.13.0、[#655](https://github.com/gamasenninn/tealus/issues/655)） | 必要 |
 
 ## メッセージ
 
@@ -205,6 +206,19 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | GET | `/api/version` | 本体のビルド ID。画面は自分のビルド ID と突き合わせて「更新あり」を判断する | 不要 |
 | POST | `/api/client-errors` | 画面で起きたエラーを本体の記録へ送る（[#525](https://github.com/gamasenninn/tealus/issues/525)） | 不要 |
 
+## タスク一覧
+
+[タスク一覧](../guide/advanced/tasks.md)（v0.13.0、[#661](https://github.com/gamasenninn/tealus/issues/661)、migration `047`〜`050`）の本人の口です。★ **ゲストは 403**。読めるのは自分のタスクだけです。
+
+| メソッド | パス | 説明 | 認証 |
+|---|---|---|---|
+| GET | `/api/tasks` | 自分の一覧（`status`: 省略で `open` と `held`／`done`／`held`／`all`、`room_id` で絞る） | 必要 |
+| POST | `/api/tasks` | 足す（`title`・`note`・`section`（`decide`/`do`/`waiting`/`later`）・`room_id`（自分が入っている部屋だけ）・`source_message_ids`・`due_date`（`YYYY-MM-DD`））。201 | 必要 |
+| PATCH | `/api/tasks/:taskId` | 直す（上の欄と `status`（`open`/`done`/`held`）・`sort_order`。`due_date: null` で期限を外す）。無ければ 404 | 必要 |
+| DELETE | `/api/tasks/:taskId` | 消す（番号は使い回さない）。返り値 `{ success: true }` | 必要 |
+
+AI の口は [`/api/bot/tasks`](#bot-api) です。
+
 ## 配信 `/media`
 
 アップロードしたファイルは `/media/...` で配信されます。★ **削除した投稿・削除した部屋の添付は 404** を返します（v0.11.0、[#601](https://github.com/gamasenninn/tealus/issues/601) [#602](https://github.com/gamasenninn/tealus/issues/602)）。リバースプロキシでディスクから直接配ると、この判定を通らなくなります（[サーバー構築 > Nginx設定例](../admin/server-setup.md)）。
@@ -227,6 +241,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | GET | `/api/admin/agent-stats` | エージェント統計 |
 | GET | `/api/admin/agent-logs` | エージェント応答ログ |
 | GET | `/api/admin/agent-logs/:id/context` | 応答ログ 1 件の前後の文脈 |
+| GET | `/api/admin/courier` | 配達役が届けている班ごとの状態・新着の数・その状態になった時刻（鼓動 `courier` から。管理ダッシュボードの「AIの班」、v0.13.0） |
 | GET | `/api/admin/deleted-messages` | 削除した投稿の本文（新しい順に 100 件。v0.12.0、migration `043`） |
 | POST | `/api/admin/deleted-messages/:id/restore` | 本文を戻す（退避より前に消したものは 404） |
 | GET / POST | `/api/admin/dictionary/terms` | 業務辞書の語（`PATCH /:id`・`PATCH /:id/reading`・`POST /:id/reject`・`POST /:id/restore`） |
@@ -255,6 +270,7 @@ Bot用ユーザーとしてJWT認証が必要です。
 | GET | `/api/bot/tags` | タグ一覧を usage 順で返す discovery primitive（v0.2.3〜、[tealus #254](https://github.com/gamasenninn/tealus/issues/254)） |
 | GET | `/api/bot/unread` | 未読メッセージ取得（各便に `created_at_local`。部屋に入る前の便は数えない） |
 | POST | `/api/bot/mark-read` | 既読マーク |
+| GET / POST / PATCH | `/api/bot/tasks`（`/:taskId`） | **頼んだ人のタスク一覧**を読む・足す・直す（v0.13.0、tealus-mcp v0.19.0 の道具が使う）。★ **機械の口座（`is_bot`）だけ**（人は 403）・誰の一覧かは `X-Tealus-Requester` で必須（無ければ 400）・頼んだ人がゲストなら 403。★ `status` は変えられない（400。済んだと思ったら `ai_suggests_done: true`）・足すときは `status`・`ai_suggests_done` を無視して open から・消す口は無い |
 | PATCH | `/api/bot/messages/:id/tags/:tag_name/done` | タグの完了状態（is_done）を更新（v0.1.x） |
 | GET | `/api/bot/rooms` | ルーム一覧 |
 | POST | `/api/bot/rooms/:id/join` | bot が自分でルームに入る。★ **bot（`is_bot`）だけ**。人は 403（招待で入る） |

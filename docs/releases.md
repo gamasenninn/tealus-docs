@@ -10,6 +10,33 @@
 
     **v0.4.0 以降**がこの新しい形式です。**v0.3.0 以前**は当時の詳細な記述をそのまま残しています。
 
+## v0.13.0 — 会話から拾った「人のやること」を、生きている一覧にする（2026年11月27日）
+
+会話から AI がまとめたやることを、更新され続ける**タスク一覧**にしました。AI のセッションに `@cc-` の便を届ける**配達役**と、**CC ブリッジの受け付けを本体で持つ**形も入りました。既読は**人が使っている窓**だけで付くようになりました。
+
+**主な変更**
+
+- **タスク一覧**（[#661](https://github.com/gamasenninn/tealus/issues/661)）— トーク一覧の上の「タスク」から。部屋 → 区分（決める／手を動かす／待ち／今日でなくてよい）→ 1 件 1 行、会社全体の通し番号、期限（期限切れは赤）、各行の「直す」、絞ったまま印刷、マルチトークでは右の帯。AI は頼まれたときに足す・直すが、**済みにはしません**（「済んだようです」の印まで）。[タスク一覧](guide/advanced/tasks.md)
+- **部屋を自分の一覧から隠す**（[#655](https://github.com/gamasenninn/tealus/issues/655)）— 長押し／右クリックで「一覧から隠す」。新しい投稿が来たら自動で戻ります。[グループトーク > 部屋を隠す](guide/basic/group.md#hide-room)
+- **既読は人が使っている窓だけ**（[#651](https://github.com/gamasenninn/tealus/issues/651)）— 窓が選ばれていて、最後の操作から 3 分以内のとき。マルチトークのパネルはパネルごとに 1 分。[トーク > 既読表示](guide/basic/chat.md)
+- **配達役**と管理画面の「**AIの班**」— herdr の中の Claude Code に `@cc-` の便を届け、班ごとの様子を管理画面で見られます。[Agent ガイド > 配達役](dev/agents.md#courier)
+- **CC ブリッジを本体で受ける**（`CC_INTAKE=server`、既定 off、[#650](https://github.com/gamasenninn/tealus/issues/650)）— agent-server が止まっていても班に届きます。[受け付けを本体で持つ](dev/agents.md#cc-intake)
+- **部屋の「人が直した例」を文字起こしの補正に**（`TRANSCRIPTION_ROOM_EXAMPLES=1`、既定 off）。[辞書](admin/dictionary.md)
+- **見張り**に配達役の鼓動と、`room_quiet` の「日で切らずに続けて見る」「その語を含む投稿だけ数える」。[ルームトリガーと見張り](admin/automation.md#watchdogs)
+- PC のトーク一覧の幅が 320px → 400px（狭いウィンドウのマルチトークは 320px のまま）。社内の画面を検索の巡回に載せない（`robots.txt` と `noindex`、[#654](https://github.com/gamasenninn/tealus/issues/654)）
+- 直した不具合: 履歴を読み足すとき同じ時刻の投稿がページの境目で落ちていた（[#664](https://github.com/gamasenninn/tealus/issues/664)）／部屋を移ったとき書きかけ・録音・送信中が次の部屋へ持ち越されていた／トランシーバーが部屋を移っても切れなかった
+
+!!! danger "★ 更新時の急所（全員に作業があります）"
+    - ★★ **migrate → 本体の再起動 → client の再ビルド**の順 — migration が 5 本（`046`〜`050`）。未適用があると本体は起動しません（v0.12.0 から）。5 本とも列・表を足すだけです。手順は [サーバー構築 > DBマイグレーション](admin/server-setup.md)
+    - ★ **client を本番ビルドし直す**（しないとタスク一覧・部屋を隠すメニュー・既読の新しい判定・「AIの班」のタブが、エラーなしで出ません）
+    - ★★ **tealus-mcp が v0.20.0 に**（アシスタントの道具が 19 → 22）。再起動の前に `npx -y github:gamasenninn/tealus-mcp#v0.20.0 < /dev/null` を**最後まで** 1 回流します（`TEALUS_USER_ID and TEALUS_PASSWORD are required` で止まれば済み。打ち切るとキャッシュが欠けたまま残り、AI の道具が 1 つも出ません）
+    - 依存の変更は server・agent-server・client とも無し。配達役を使う環境だけ `cd courier && npm install`
+    - `CC_INTAKE=server` を使うなら、**本体と agent-server を同じ版に上げてから**両方の `.env` に書きます（片方だけ古いと両方が受け箱に書きます）
+    - Cloudflare を通している環境で「robots.txt を Cloudflare が書く」設定が入っていると、`robots.txt` は上書きされます
+    - 切り戻し（v0.12.0 へ）は DB をそのままで動きます。隠した部屋は一覧に戻り、タスク一覧は画面から消えます（表は残ります）
+
+[変更履歴 v0.12.0...v0.13.0（151 コミット）](https://github.com/gamasenninn/tealus/compare/v0.12.0...v0.13.0) ／ [リリースページ](https://github.com/gamasenninn/tealus/releases/tag/v0.13.0)
+
 ## v0.12.0 — 黙って失敗していたところを、言うようにする（2026年11月17日）
 
 **押しても何も起きない・AI が答えない・通知が届かない・再起動で仕事が消える**を、理由つきで知らせるように替えました。新しい入口は**アプリの通行証**と**ブラウザから「Tealus でログイン」**です。同じだけ、入口の締め直し（AI の道具・部屋の AI 設定の置き場・通話の入口）が入っています。

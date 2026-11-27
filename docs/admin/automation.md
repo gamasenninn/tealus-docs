@@ -50,7 +50,7 @@
 !!! danger "★ メンション先は検証されません"
     `@cc-tealus-app` と `@cc-tealus-apps` のような 1 文字違いでも、**投稿は成功し、警告も出ず、誰も起きません**。設定を書くときは、**その部屋で実際に使われているメンションをコピー**してください。
 
-## 見張り
+## 見張り {#watchdogs}
 
 本番には「毎日・毎時に起きるはずのもの」があります。それが止まったとき、**業務メモの部屋に知らせます**（[#595](https://github.com/gamasenninn/tealus/issues/595)）。知らせるのは**変わったときだけ**です（正常 → 異常で ⚠ を 1 回、異常 → 正常で ✅ を 1 回）。
 
@@ -75,7 +75,7 @@
 | `kind` | 何を見るか | 異常とみなすとき |
 |---|---|---|
 | `heartbeat` | 部品が `POST /api/bot/heartbeat` で送る**鼓動** | `max_silence_minutes` を超えて来ない／一度も来ていない／最新のファイルは新しいのに送っていない（`max_send_lag_minutes`） |
-| `room_quiet` | 部屋の、指定した送り手（`from_user_ids`）の最新の投稿 | 稼働時間（`hours`・`days`）の中で `max_quiet_minutes` を超えて投稿が無い |
+| `room_quiet` | 部屋の、指定した送り手（`from_user_ids`）の最新の投稿。`content_contains` を書くと**その語を含む投稿だけ**数える（v0.13.0） | 稼働時間（`hours`・`days`）の中で `max_quiet_minutes` を超えて投稿が無い。★ `hours`・`days` を**両方省く**と、日で切らずに最後の投稿から続けて数える（v0.13.0、[#662](https://github.com/gamasenninn/tealus/issues/662)。「毎晩 1 回の報告が 26 時間出ない」を見られる） |
 | `backup_log` | Tealus のバックアップの記録（`dir` の `backup-YYYYMMDD.log`） | 最後の記録が成功で終わっていない／26 時間より古い／置き場が読めない |
 | `push_reach`（v0.12.0） | 人ごとのプッシュ通知の宛先 | 有効な宛先が 0 本の人がいる（人ごとに ⚠ を 1 回、登録し直したら ✅）。直近 `active_within_days` 日（既定 30）に何も読んでいない人は見ない。`exclude_user_ids` で試験用を外す |
 | `disk_free`（v0.12.0） | 置き場（`path`）の空き | 空きが `min_free_gb` を切った |
@@ -86,6 +86,8 @@
     `server/config/watchdogs.example.json` を写すとき、`disk_free` の `path` は仮の値（`<MEDIA_ROOT …>`）のままです。自分のメディアの置き場に書き換えてください。
 
 **agent-server の鼓動**（v0.12.0）— agent-server は 1 分ごとに鼓動 `agent-server` を本体へ送ります。`kind: "heartbeat"`・`"heartbeat": "agent-server"`・`from_user_id` に AI の利用者 ID の 1 行を足すと、agent-server が止まったときと、tealus の道具が欠けて「動いてはいますが、…」のとき（生きているのに AI が答えない）に知らせます。
+
+**配達役の鼓動**（v0.13.0）— 配達役（本体 docs/12）は鼓動 `courier` を送ります。`kind: "heartbeat"`・`"heartbeat": "courier"`・`from_user_id` に配達役がログインする口座の ID の 1 行を足すと、配達役が止まったときのほか、次のときに業務メモへ 1 回知らせます: 班が**確認待ちのまま 10 分**／届け先が**居ないまま 10 分**／打っても**失敗が返るまま 10 分**／上限で配達を保留した（`~/.tealus/courier/hold-<班>.json` を消せば再起動なしで再開）。管理ダッシュボードの「[AIの班](dashboard.md#courier)」でも様子を見られます。
 
 鼓動は CLI の監視モードから送れます:
 

@@ -115,7 +115,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 | `socket/handlers/` | Socket.IOイベントハンドラ（message・read・typing・call） |
 | `middleware/` | JWT認証・ファイルアップロード |
 | `services/` | プッシュ通知・サムネイル生成等のビジネスロジック |
-| `db/` | DB接続・マイグレーション（001〜045、台帳 `schema_migrations`）。★ 未適用があると本体は名前と `npm run migrate` を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動） |
+| `db/` | DB接続・マイグレーション（001〜050、台帳 `schema_migrations`）。★ 未適用があると本体は名前と `npm run migrate` を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動） |
 | `utils/` | ユーティリティ |
 
 ### AIエージェント（agent-server/）
@@ -128,6 +128,10 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 | `context/` | セッション・設定マネージャー |
 | `memory/` | ファイルベースメモリ |
 
+### 配達役（courier/、v0.13.0）
+
+`@cc-{班}` の便を、herdr の中で動く Claude Code のセッションに届ける**別のパッケージ・別のプロセス**です（本体 docs/12）。本体・agent-server とは独立していて、起こさなければ動きません。受け箱（`~/.tealus/cc-queue/`）を読み、id だけを打ち込み、鼓動 `courier` を本体へ送ります。詳しくは [Agent ガイド > 配達役](agents.md#courier)。
+
 ## データベース設計
 
 ### コアテーブル
@@ -136,7 +140,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 |---|---|
 | `users` | ユーザー（ユーザーID・表示名・アバター・ロール） |
 | `rooms` | トークルーム（direct/group） |
-| `room_members` | ルーム参加者（ロール: admin/member） |
+| `room_members` | ルーム参加者（ロール: admin/member）。`hidden_at` = 自分の一覧から隠した時刻（046、v0.13.0） |
 | `messages` | メッセージ（テキスト・画像・動画・音声・スタンプ・システム） |
 | `message_media` | 添付ファイル（ファイルパス・MIME・サムネイル） |
 | `room_read_cursors` | 既読カーソル（一覧用の未読数管理） |
@@ -149,6 +153,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 |---|---|
 | `voice_transcriptions` | 音声文字起こし（OpenAI 文字起こし API 連携、default `gpt-4o-mini-transcribe`、env `WHISPER_MODEL` で切替可） |
 | `tags` / `message_tags` | タグ・TODO機能 |
+| `tasks` | [タスク一覧](../guide/advanced/tasks.md)（047〜050、v0.13.0）。持ち主・括りの部屋・題・ひとこと・区分・状態・元の投稿・「済んだようです」の印・会社全体の通し番号 `number`・期限 `due_date`（日付だけ） |
 | `stamp_packs` / `stamps` | AIスタンプ |
 | `webhooks` | Webhook設定 |
 | `agent_contexts` | AIエージェントセッション |
@@ -265,3 +270,8 @@ ffmpeg -re -i <wavFile> \
 | [07_投稿経路と付随処理.md](https://github.com/gamasenninn/tealus/blob/main/docs/07_投稿経路と付随処理.md) | 投稿の経路（socket / REST / bot / voice / LINE）と、投稿のあとに走る処理 |
 | [08_会話モード設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/08_会話モード設計.md) | AI と音声で話す（[会話モード](../guide/advanced/voice-chat.md)） |
 | [09_見張り設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/09_見張り設計.md) | 来るはずのものが来ないときに知らせる |
+| [11_アプリの通行証.md](https://github.com/gamasenninn/tealus/blob/main/docs/11_アプリの通行証.md) | 部屋のアプリの前のベーシック認証を通行証で飛ばす・「Tealus でログイン」（[アプリの通行証](../admin/app-pass.md)） |
+| [12_配達役設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/12_配達役設計.md) | `@cc-` の便を herdr の中のセッションへ中央から届ける（[配達役](agents.md#courier)） |
+| [14_CCブリッジを本体へ.md](https://github.com/gamasenninn/tealus/blob/main/docs/14_CCブリッジを本体へ.md) | `@cc-` の受け付けを本体で持つ `CC_INTAKE=server`（[受け付けを本体で持つ](agents.md#cc-intake)） |
+| [15_部屋の直し例で補正する.md](https://github.com/gamasenninn/tealus/blob/main/docs/15_部屋の直し例で補正する.md) | 部屋の「人が直した例」を文字起こしの補正に載せる（[辞書](../admin/dictionary.md)） |
+| [16_タスク一覧設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/16_タスク一覧設計.md) | 会話から AI がまとめた「人のやること」の一覧（[タスク一覧](../guide/advanced/tasks.md)） |

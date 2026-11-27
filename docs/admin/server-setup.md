@@ -157,6 +157,8 @@ npx web-push generate-vapid-keys
 | `WHISPER_MODEL` | `gpt-4o-mini-transcribe` | ★ **server が読む**。音声文字起こしモデル（[#284](https://github.com/gamasenninn/tealus/issues/284)。`gpt-4o-transcribe` は無音やノイズで業務無線らしい文を作る幻覚が出たため既定から外した） |
 | `AGENT_URL` / `RTC_URL` / `MCP_HTTP_URL` | `http://localhost:{AGENT_PORT / RTC_PORT / MCP_HTTP_PORT}` | server が中継する先（[#556](https://github.com/gamasenninn/tealus/issues/556)）。agent-server・rtc-server・MCP を**別のホストやコンテナ**で動かすときに指定。★ Docker フルデプロイ（`docker-compose.full.yml`）が設定するのは **`AGENT_URL` だけ**です。rtc-server（`docker-compose.rtc.yml`、`network_mode: host`）を併用するときは、**server コンテナから届くアドレスを `RTC_URL` に**設定してください（コンテナの中の `localhost` はホストではありません） |
 | `TRANSCRIPTION_MODE` | — | `organon` を指定すると、自ホスト STT（Qwen3-ASR）の生出力を organon 知識で文脈補正する 2 段構成に切替（v0.5.0、[#326](https://github.com/gamasenninn/tealus/issues/326)） |
+| `TRANSCRIPTION_ROOM_EXAMPLES` | 未設定（off） | `1` で、部屋ごとに最近人が直した文字起こしから例を選び、補正段（`TRANSCRIPTION_MODE=organon`）の指示の前に載せる（v0.13.0、本体 docs/15）。例はその部屋の補正にだけ使い、1 日 1 回選び直す。人の直しが 20 便未満の部屋には載せない。★ **server が読む**（agent-server ではありません） |
+| `CC_INTAKE` | 未設定（= agent-server が受け付ける） | `server` で、`@cc-{班}` の受け付け（cc-queue への書き込みと `/agent-api/cc-queue/pending`・`/stream`・`/agent-api/agent/cc-projects`）を本体が持つ。agent-server が止まっていても班に届く（v0.13.0、[#650](https://github.com/gamasenninn/tealus/issues/650)、本体 docs/14）。★ **本体と agent-server を同じ版に上げてから、両方の `.env` に書く**（片方だけだと両方が受け箱に書く）。本体が読む `CC_QUEUE_DIR` などは `server/.env.example` の同じ節にある |
 | `LINE_IMAGESET_FLUSH_MS` | **60000** | LINE の複数画像同時送信（imageSet）を 1 メッセージに束ねる待ち時間。全枚が揃えば即投稿、揃わなければ**最後の 1 枚から**この時間で届いた分だけ投稿（v0.7.0 [#353](https://github.com/gamasenninn/tealus/issues/353)、既定 15 秒 → 60 秒 [#552](https://github.com/gamasenninn/tealus/issues/552)） |
 | `APP_PASS_KEY_DIR` | `~/.tealus/app-pass` | アプリの通行証と「Tealus でログイン」の鍵 `<ホスト名>.key`（16 進 1 行、32 バイト以上）の置き場。鍵を置かなければどちらも出ません（v0.12.0、[アプリの通行証](app-pass.md#key-file)） |
 | `APP_LOGIN_TARGETS` | 空（だれにも出さない） | 「Tealus でログイン」を出してよい相手と戻り先。相手の origin と戻り先のパスを縦棒でつなぎ、カンマで並べる（書き方は [アプリの通行証 > 相手と戻り先](app-pass.md#login-targets)）。崩れた行は黙って捨てる。変えたら再起動（[#648](https://github.com/gamasenninn/tealus/issues/648)） |
@@ -170,10 +172,10 @@ npx web-push generate-vapid-keys
 npm run migrate
 ```
 
-マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜045**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
+マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜050**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
 
 !!! danger "★ 更新するときは、必ず migrate を**再起動の前**に"
-    v0.11.0 以降、**`034` を流さずにサーバーを再起動すると、ログインそのものが失敗します**（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の `042`（パスワードの変更の印）も、認証が読む列です。
+    v0.11.0 以降、**`034` を流さずにサーバーを再起動すると、ログインそのものが失敗します**（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の `042`（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と `npm run migrate` を出して起動しません（v0.13.0 は `046`〜`050` の 5 本）。
 
     更新の正しい順序は「コード取得 → 各パッケージで `npm install`（server・agent-server・rtc-server・client・dashboard。client と dashboard はこれで本番ビルドされます）→ **migrate** → 再起動」です。★ `npm run dev`（nodemon）で動かしていると、`git pull` の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの [upgrade-guide.md](https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md) にあります。
 
@@ -260,10 +262,10 @@ npm run dev
 エージェントサーバーは `http://localhost:4000` で起動します。
 
 !!! warning "★ 更新のあと最初の起動は、tealus-mcp の取得で遅くなります"
-    本体の agent-server は tealus-mcp を **v0.17.0** に固定して起動します（v0.12.0〜）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を**最後まで** 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、**AI の道具が全部つながりません**。
+    本体の agent-server は tealus-mcp を **v0.20.0** に固定して起動します（v0.13.0〜。v0.12.0 は v0.17.0）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を**最後まで** 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、**AI の道具が全部つながりません**。
 
     ```bash
-    npx -y github:gamasenninn/tealus-mcp#v0.17.0 < /dev/null   # Git Bash / Linux / Mac
+    npx -y github:gamasenninn/tealus-mcp#v0.20.0 < /dev/null   # Git Bash / Linux / Mac
     ```
 
 ### エージェント環境変数
@@ -289,6 +291,7 @@ npm run dev
 | `DEEP_TIMEOUT` | Deep agent のタイムアウト（**default 480000 = 8 分**、v0.5.0 [#314](https://github.com/gamasenninn/tealus/issues/314) で 5 分から延長） |
 | `QUEUE_TASK_TIMEOUT` | キュー投入タスクのタイムアウト（**default 540000 = 9 分**、同 [#314](https://github.com/gamasenninn/tealus/issues/314)） |
 | `CC_ACK_TTL_MS` | `@cc-<project>` 投入時に出る受付エコーの表示時間（default 5000 = 5 秒、v0.6.0 [#335](https://github.com/gamasenninn/tealus/issues/335)） |
+| `CC_INTAKE` | `server` にすると agent-server は受け箱に書かず、`/agent-api/cc-queue/stream`・`/pending` を 410 で断る（受け付けは本体へ、v0.13.0）。★ 本体の `server/.env` にも同じ値を書く（[上の表](#all-env)） |
 | `OPENAI_IMAGE_MODEL` | 画像生成モデルの上書き（default `gpt-image-1`、v0.5.0 [#313](https://github.com/gamasenninn/tealus/issues/313)）。★ 読むのは agent-server ではなく**子の tealus-mcp**（`generate_and_send_image`）。agent-server の `.env` に書けば tealus-mcp に届きます（本体 `db890c7` 以降、agent-server の再起動後から）。**v0.12.0 から届きます**（v0.11.1 以前は子に渡す許可一覧に無く、書いても届きません。[#573](https://github.com/gamasenninn/tealus/issues/573)） |
 | `TAVILY_API_KEY` | Web 検索の道具（Tavily）の鍵。`.env` に置き、部屋の `mcp_config.json` の `env` で `${TAVILY_API_KEY}` と引きます（[#573](https://github.com/gamasenninn/tealus/issues/573) 以後） |
 | `ENABLE_CROSS_ROOM_DELEGATION` | `true` で、部屋をまたいで仕事を頼める（先頭が `%<部屋> <頼みごと>` の投稿、[#292](https://github.com/gamasenninn/tealus/issues/292)）。既定はオフ |

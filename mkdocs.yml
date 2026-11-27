@@ -87,6 +87,7 @@ nav:
       - メンション: guide/advanced/mention.md
       - スタンプ: guide/advanced/stamp.md
       - TODO機能: guide/advanced/todo.md
+      - タスク一覧: guide/advanced/tasks.md
       - フォーム: guide/advanced/form.md
       - エージェントの呼び出し口: guide/advanced/agent-entry.md
       - 音声・ビデオ通話: guide/advanced/call.md

@@ -68,6 +68,7 @@ AI の文字起こし  vs  人が直した文字起こし
 | env | 内容 |
 |---|---|
 | `TRANSCRIPTION_MODE=organon` | 自ホストの音声認識（Qwen3-ASR）の出力を、組織の語彙で補正する 2 段構成に切り替えます（v0.5.0、[#326](https://github.com/gamasenninn/tealus/issues/326)）。データを外に出さずに固有名詞を回収したい場合の選択肢です |
+| `TRANSCRIPTION_ROOM_EXAMPLES=1` | 部屋ごとに、最近人が直した文字起こしから例を選び、`organon` の補正段の指示の前に「この部屋で人が直した例」として載せます（v0.13.0、既定 OFF、本体 docs/15）。音が似ていない聞き違い（名前が別の語になるなど）は辞書では届きにくく、部屋ごとの直しの癖から学ばせます。例は 1 日 1 回選び直し、人の直しが 20 便未満の部屋には載せません。server の `.env` に書きます |
 | `VOCAB_INJECT` | 業務語彙を AI エージェントの画像 OCR にも効かせます（既定 OFF） |
 | `ORGANON_INJECT` | organon の `sql_mapping` を AI エージェントに注入します（既定 OFF、[AIエージェント設定](agent.md)） |
 

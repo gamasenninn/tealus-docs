@@ -118,7 +118,7 @@ Light は、必要な履歴を**自分で `get_messages` / `search_messages` を
 
 #### Tealus MCP ツール（Light/Deep 共通、v0.2.0〜）
 
-[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.17.0` を使い、19 ツールすべてが使えます（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
+[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.20.0` を使い、22 ツールすべてが使えます（v0.13.0〜。`send_file` は出しません）（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
 
 | ツール名 | 説明 |
 |---|---|
@@ -140,6 +140,9 @@ Light は、必要な履歴を**自分で `get_messages` / `search_messages` を
 | `list_rooms` | 参加中ルーム一覧 |
 | `join_room` | ルーム参加 |
 | `mark_read` | メッセージ既読化 |
+| `list_tasks` | 頼んだ人の[タスク一覧](../guide/advanced/tasks.md)を読む（v0.19.0、本体 v0.13.0） |
+| `add_task` | タスクを足す（期限 `due_date` は v0.20.0） |
+| `update_task` | タスクを直す。済みにはできず「済んだようです」の印まで |
 
 ツール実行時には UI にステータスが自動通知されます（例: 「検索中...」「画像生成中...」）。
 

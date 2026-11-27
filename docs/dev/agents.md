@@ -39,7 +39,7 @@ Light は v0.1.0 以来の OpenAI Agents SDK 実装（**Light v1**）に加え�
 | 月額目安 | v1 $80〜$280 / v2 はサブスク経路あり（後述） | $100（MAX 固定） / API は変動 |
 | 得意領域 | 日常会話、軽量 Q&A、定型タスク、自然言語検索、**cross-room 探索（v2 が強い）** | コード生成・分析、長いワークフロー、リファクタリング |
 | ローカルツール | `write_memory` / `read_memory` / `get_current_time` / `share_text_as_file` / `list_workspace_files` / `generate_image` / `code_interpreter` | Claude Code 標準ツール（ファイル編集・bash 実行など） |
-| Tealus MCP | 共通 19 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.17.0` を使う） | 同左 |
+| Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.20.0` を使う） | 同左 |
 | タイムアウト | 短め（リアルタイム前提） | **8 分**（`DEEP_TIMEOUT`、v0.5.0 [#314](https://github.com/gamasenninn/tealus/issues/314) で延長） |
 
 ## 選択基準
@@ -245,7 +245,7 @@ Codex Deep / Light v2 の **認証エラー (`auth.json` 期限切れ / 不正)*
     - 部屋の `mcp_config.json` に `tealus` を書いても使いません（本体の組み立てを優先し、warn に残す）。部屋の MCP 設定の書き込み（`PUT/POST/DELETE /config/room/:id/mcp`）はシステム管理者だけ
     - 会話モードでは `edit_message` を既定で外します（部屋の設定で戻せる）
 
-利用可能なツール（[MCP Server](mcp.md) と同じ一覧。本体の agent-server は tealus-mcp `#v0.17.0` を使います。v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）:
+利用可能なツール（[MCP Server](mcp.md) と同じ一覧。本体の agent-server は tealus-mcp `#v0.20.0` を使います（v0.13.0〜。タスクの道具 3 つが増えました。v0.12.0 は `#v0.17.0`）。v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）:
 
 | ツール名 | 用途 |
 |---|---|
@@ -268,6 +268,9 @@ Codex Deep / Light v2 の **認証エラー (`auth.json` 期限切れ / 不正)*
 | `list_rooms` | 参加中ルーム一覧 |
 | `join_room` | ルーム参加 |
 | `mark_read` | メッセージ既読化 |
+| `list_tasks` | 頼んだ人の[タスク一覧](../guide/advanced/tasks.md)を読む（v0.19.0、本体 v0.13.0） |
+| `add_task` | タスクを足す（期限 `due_date` は v0.20.0） |
+| `update_task` | タスクを直す。済みにはできず「済んだようです」の印まで |
 
 !!! info "外部クライアントとの一貫性"
     Tealus MCP は独立 repo（`gamasenninn/tealus-mcp`）で配布されており、Claude Code など外部 MCP クライアントからも `npx -y github:gamasenninn/tealus-mcp` で利用できます。Tealus 内蔵の Light/Deep agent と同じツールセットなので、開発体験と本番挙動が乖離しません。
@@ -365,6 +368,25 @@ tealus-mcp は v0.12.0+ で **HTTP transport** を opt-in 提供しています�
 - 詳細: [MCP Server > HTTP transport](mcp.md#http-transport)
 - 採用者向け概念紹介: [Claude Code 連携](../guide/integration/claude-code.md)
 
+### 配達役 — herdr の中の Claude に届ける（v0.13.0） {#courier}
+
+Monitor で待つ代わりに、**配達役**（本体の `courier/`、本体 docs/12）が、端末の多重化ツール herdr の中で動く Claude Code のセッションに `@cc-` の便を届ける受け取り方です（本体の setup-cc-tealus-bridge.md の受け取り方 D）。
+
+- 渡すのは **id だけ**です。本文はセッションが自分の道具（`get_messages` など）で取りに行きます（書いた人がそのままセッションへ指示できないようにする境界）。受けた側は `handle-tealus` skill で扱い、**自分では Monitor を張りません**（同じ受け箱を 2 人で受けると、処理済みの印を取り合います）
+- 作業中・確認待ちのセッションには打たず、空いてから 1 通にまとめて渡します。班ごとに 1 時間 40 通が上限で、超えたら保留します（`~/.tealus/courier/hold-<班>.json` を消せば再起動なしで再開）
+- 設定は `~/.tealus/courier/bridges.json`。班ごとに既定は空回し（打たずに記録だけ）で、`"dry_run": false` と書いた班だけに本当に届けます。別の PC の配達役は `"queue": "http"` で `/agent-api/cc-queue/pending?events=1` から便を取り寄せます
+- 起動は `courier/scripts/start.ps1`（herdr のサーバ → 居ないセッションを同じ会話で起こし直す → 配達役）。`cd courier && npm install` は使う環境だけで構いません
+- 様子は管理ダッシュボードの「[AIの班](../admin/dashboard.md#courier)」、止まったときは[見張り](../admin/automation.md#watchdogs)の `heartbeat: "courier"` で分かります
+
+### 受け付けを本体で持つ（`CC_INTAKE=server`、v0.13.0） {#cc-intake}
+
+既定では `@cc-{班}` を受け箱（`~/.tealus/cc-queue/{班}.jsonl`）に入れるのは agent-server です。`server/.env` と `agent-server/.env` の**両方**に `CC_INTAKE=server` を書くと、本体が受け付け、`/agent-api/cc-queue/pending`・`/stream`・`/agent-api/agent/cc-projects` にも本体が答えます（[#650](https://github.com/gamasenninn/tealus/issues/650)、本体 docs/14）。
+
+- **agent-server が止まっていても班に届きます**。アシスタントを使わない採用者は、本体だけで CC ブリッジが使えます
+- 受け箱のファイル・1 行の形・URL は変わらないので、受け手の手順はそのままです
+- 受け箱を書くのは 1 プロセスだけで、受け箱のフォルダの `.writer.json`（持ち主の札）を書くたびに見ます。★ **本体と agent-server を同じ版に上げてから**両方に書いてください。古い agent-server は札を知らないので、両方が書きます
+- このとき、アシスタントの投稿は班を起こしません。「届きました」の受付表示はアシスタントのいない部屋でも出ます
+
 ### Phase B 展望
 
 - **multi-session lock**: 同じ project を複数のセッションで同時に受け取るときの排他制御（未実装）
@@ -425,6 +447,6 @@ v0.3.0 (2026-05-31) で、**[organon](../concepts/organic-ontology.md) の `poly
 ## 関連
 
 - [AI アーキテクチャ](ai-architecture.md): 全体構造、Router の判定ロジック、Webhook Dispatcher、コスト設計
-- [MCP Server](mcp.md): 19 ツール（v0.15.0 以降）の詳細仕様と外部クライアントからの利用方法
+- [MCP Server](mcp.md): 22 ツール（v0.19.0 以降）の詳細仕様と外部クライアントからの利用方法
 - [AIエージェント設定](../admin/agent.md): 運用者向けの設定手順
 - 関連 issue: [#185](https://github.com/gamasenninn/tealus/issues/185) MCP umbrella、[#194](https://github.com/gamasenninn/tealus/issues/194) search_messages、[#197](https://github.com/gamasenninn/tealus/issues/197) mark_tag_done、[#199](https://github.com/gamasenninn/tealus/issues/199) Light agent MCP 統合、[#200](https://github.com/gamasenninn/tealus/issues/200) create_room、[#207](https://github.com/gamasenninn/tealus/issues/207) delete_room、[#213](https://github.com/gamasenninn/tealus/issues/213) cc-tealus Phase A、[#214](https://github.com/gamasenninn/tealus/issues/214) multi-session lock（Phase B）、[#220](https://github.com/gamasenninn/tealus/issues/220) tealus-agent improvement harness（議論先行）、[#258](https://github.com/gamasenninn/tealus/issues/258) Light v2（codex SDK）、[#260](https://github.com/gamasenninn/tealus/issues/260) Light v2 機能 parity（send_text_as_file / generate_and_send_image）、[#263](https://github.com/gamasenninn/tealus/issues/263) cc-aliases.json

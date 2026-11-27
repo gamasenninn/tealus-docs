@@ -4,21 +4,21 @@ Tealus の Bot API を MCP（Model Context Protocol）ツールとしてラッ�
 
 ## 概要
 
-- リポジトリ: **独立 repo [`gamasenninn/tealus-mcp`](https://github.com/gamasenninn/tealus-mcp)**（最新 v0.17.0）
+- リポジトリ: **独立 repo [`gamasenninn/tealus-mcp`](https://github.com/gamasenninn/tealus-mcp)**（最新 v0.20.0）
 - 配布: npm publish ではなく **GitHub から直接 install**（`npx -y github:gamasenninn/tealus-mcp`）
 - 通信: stdio (MCP) → HTTP (Bot API) → Tealus Server (port 3000)
 - 技術スタック: `@modelcontextprotocol/sdk`、`zod`、`node-fetch`、`form-data`
 - Tealus 本体（`gamasenninn/tealus`）の `mcp-server/` は移転を知らせる README だけの名残です（実装は入っていません）
 
-## 利用可能なツール（v0.15.0 以降で 19 個）
+## 利用可能なツール（v0.19.0 以降で 22 個） {#tools}
 
 !!! warning "見えるツール数は pin しているバージョンで変わります"
-    `.mcp.json` で **タグ pin**（`github:gamasenninn/tealus-mcp#v0.14.6` のような形）にしている場合、そのタグ時点のツールセットしか見えません。`send_form` は **v0.14.8 以降**、`edit_message` は **v0.15.0 以降**です。v0.16.0 からは、投稿の決まり（mention の書き方・同報への返し方）を**案内文（instructions）**として接続時に渡します。
+    `.mcp.json` で **タグ pin**（`github:gamasenninn/tealus-mcp#v0.14.6` のような形）にしている場合、そのタグ時点のツールセットしか見えません。`send_form` は **v0.14.8 以降**、`edit_message` は **v0.15.0 以降**、タスクの 3 つ（`list_tasks`・`add_task`・`update_task`）は **v0.19.0 以降**（期限 `due_date` は v0.20.0）です。`send_file` は v0.18.0 からありますが、`TEALUS_FILE_ROOT` を設定したときだけ出ます（出せば 23 個）。v0.16.0 からは、投稿の決まり（mention の書き方・同報への返し方）を**案内文（instructions）**として接続時に渡します。
 
 !!! note "本体の AI エージェントが使う版"
-    本体の agent-server（Light v2 / Deep / 会話モード）は tealus-mcp を **`#v0.17.0`** に固定して起動します（本体 v0.12.0〜）。版は `agent-server/src/lib/mcpPackages.mts` の `TEALUS_MCP_PACKAGE` の 1 か所で決まります。版が上がったあとの最初の起動は npx の取得で遅いので、先に `npx -y github:gamasenninn/tealus-mcp#v0.17.0 < /dev/null` を**最後まで** 1 回流してください（途中で打ち切るとキャッシュが欠けたまま残り、道具が全部つながりません）。
+    本体の agent-server（Light v2 / Deep / 会話モード）は tealus-mcp を **`#v0.20.0`** に固定して起動します（本体 v0.13.0〜。v0.12.0 は `#v0.17.0`）。版は `agent-server/src/lib/mcpPackages.mts` の `TEALUS_MCP_PACKAGE` の 1 か所で決まります。版が上がったあとの最初の起動は npx の取得で遅いので、先に `npx -y github:gamasenninn/tealus-mcp#v0.20.0 < /dev/null` を**最後まで** 1 回流してください（途中で打ち切るとキャッシュが欠けたまま残り、道具が全部つながりません）。
 
-    以前（本体 v0.11.1 まで）は `#v0.14.7` に固定されていて、**本体のエージェントからは `send_form` と `edit_message` が見えませんでした**。v0.16.1 は検索の `since` / `until` の時間帯の説明を、v0.17.0 は道具の説明（見つけた投稿の全文の取り方・`get_messages` の 100 件の上限）と `search_messages` の `type` の `file` / `form` を足した版です。道具の数は 19 のままです。
+    以前（本体 v0.11.1 まで）は `#v0.14.7` に固定されていて、**本体のエージェントからは `send_form` と `edit_message` が見えませんでした**。v0.16.1 は検索の `since` / `until` の時間帯の説明を、v0.17.0 は道具の説明（見つけた投稿の全文の取り方・`get_messages` の 100 件の上限）と `search_messages` の `type` の `file` / `form` を足した版です（道具の数は 19 のまま）。v0.18.0 は `send_file`（既定では出ない）、v0.19.0 はタスクの道具 3 つ、v0.20.0 はタスクの期限を足した版です。本体の agent-server は `TEALUS_FILE_ROOT` を設定しないので、アシスタントに見えるのは 22 個です（誰でも話しかけられる AI にファイルの添付を許さないため）。
 
     また、pin を上げたあと **Claude Code をフル再起動**（プロセスごと）しないと反映されません。in-app reload や `/mcp` 再接続では **stdio 子プロセスが生き残り、`npx` が再解決されない**ためです。ref 無し（`github:gamasenninn/tealus-mcp` = HEAD 追従）の場合はフル再起動だけで反映されます。
 
@@ -43,6 +43,13 @@ Tealus の Bot API を MCP（Model Context Protocol）ツールとしてラッ�
 | `list_rooms` | 参加中ルーム一覧 | （なし） |
 | `join_room` | ルーム参加 | `room_id` |
 | `mark_read` | メッセージ既読化 | `message_ids[]` |
+| `list_tasks` | **その人の[タスク一覧](../guide/advanced/tasks.md)を読む**（v0.19.0、本体 v0.13.0 [#661](https://github.com/gamasenninn/tealus/issues/661)）。既定は残り（open と held）。足す前に読み、同じ話があれば `update_task` で直す | `for_user_id?` / `status?`（`open` / `done` / `held` / `all`） / `room_id?` |
+| `add_task` | タスクを 1 件足す（v0.19.0）。`room_id`・`source_message_ids` はその人が入っている部屋のものだけ。済みの状態では足せない | `for_user_id?` / `title` / `note?` / `section?`（`decide` / `do` / `waiting` / `later`） / `room_id?` / `source_message_ids?` / `due_date?`（`YYYY-MM-DD`、v0.20.0） |
+| `update_task` | タスクを直す（v0.19.0）。★ **済みにはできない**: 済んだと読んだら `ai_suggests_done: true`（本人が画面で押して済みにする）。`due_date: null` で期限を外す | `for_user_id?` / `task_id` / `title?` / `note?` / `section?` / `room_id?` / `source_message_ids?` / `sort_order?` / `ai_suggests_done?` / `due_date?` |
+| `send_file` | **手元のファイルをパス指定でそのまま添付**（v0.18.0）。★ `TEALUS_FILE_ROOT`（添付してよいフォルダ）を設定したときだけ出る。フォルダの外（リンクの先も見る）・「.」で始まるもの（`.env` など）・鍵らしい名前（`*.key`・`*.pem`・`id_rsa` など）・上限（画像 10MB／ほか 100MB）を超えるものは断る。画像は画像として、ほかはファイルとして送る | `room_id` / `path` / `caption?` |
+
+!!! info "タスクの道具は「誰の一覧か」を渡す（v0.19.0〜）"
+    タスクの道具は本体の `/api/bot/tasks` を使い、誰の一覧かを `X-Tealus-Requester` で渡します（引数 `for_user_id`）。社内のアシスタント（agent-server の中継）からは、中継が「@アシスタント に頼んだ人」に置き換えるので要りません。cc の班などから書くときは必須です。本体はこの口を**機械の口座（bot）だけ**に開き、印が無ければ 400、頼んだ人がゲストなら 403 で断ります。
 
 !!! info "get_messages の transcription verbosity 制御（v0.7.0〜）"
     voice メッセージの文字起こしを `include_transcription` / `include_raw` で 3 段階に出し分けできます。
