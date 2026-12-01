@@ -5,7 +5,12 @@ Tealus のシステムダッシュボード（`/system`）は、管理者がエ�
 ## アクセス
 
 - URL: `/system` パスからアクセス
-- 認証: Tealus ServerのJWTを共有（adminロール必須）
+- 認証: 専用のログイン画面（「Tealus Dashboard システム管理（管理者専用）」）に、アプリと同じユーザーID・パスワードを入れます（admin ロール必須）
+
+<figure markdown>
+  ![「Tealus Dashboard システム管理（管理者専用）」のログイン画面。ユーザーID・パスワードの欄と「ログイン」](../images/screens/system-login.png){ .screenshot }
+  <figcaption>/system のログイン画面</figcaption>
+</figure>
 
 ## 管理画面は 2 つあります
 
@@ -19,9 +24,28 @@ Tealus のシステムダッシュボード（`/system`）は、管理者がエ�
 
 どちらも admin ロールが必要です。
 
+### システムダッシュボード（`/system`）の画面 {#system}
+
+左の帯に「**概要**」「**エージェント**」「**モニタリング**」の 3 つが並びます。
+
+- **概要**: エージェント・ルーム・ユーザー・Webhook の数と、エージェントの応答の数（今日・今週・全部）・平均応答時間、ルーム別応答回数。★ ルームの数は、**ログインした人が入っている部屋の数**です（全体の数ではありません）
+- **ルーム管理**（`/system/rooms`、全部の部屋の一覧と個別設定）は左の帯にはありません。URL で直接開きます
+- **モニタリング**: 「リアルタイム」（部屋ごとの AI の状態）・「応答ログ」・「サーバーログ」のタブ
+
+<figure markdown>
+  ![システムダッシュボードの概要。左に 概要・エージェント・モニタリング の帯、右にエージェント 22・ルーム 1・ユーザー 42・Webhook 2 のカード、エージェント統計 (今日の応答・今週の応答・全応答数・平均応答時間)、ルーム別応答回数の表 (部屋の名前はぼかしてある)](../images/screens/system-overview.png){ .screenshot .wide }
+  <figcaption>概要（部屋の名前はぼかしています。ルームの「1」は、撮った見本の口座が入っている部屋の数）</figcaption>
+</figure>
+
+
 <figure markdown>
   ![管理ダッシュボードの「ポータル」タブ。上に ユーザー・Webhook・ポータル・アクセスログ・辞書育成・削除された投稿・AIの班 のタブ、ポータルリンク管理の表に 社内ポータル (有効・通行証)・webトランシーバー・マニュアル、右上に「+ リンク追加」](../images/screens/admin-portal.png){ .screenshot .wide }
   <figcaption>管理ダッシュボード（`/admin`）の「ポータル」タブ。ここに足したリンクがホームのタブに並びます（URL はぼかしています）</figcaption>
+</figure>
+
+<figure markdown>
+  ![モニタリングのリアルタイム。リアルタイム・応答ログ・サーバーログのタブ、部屋ごとのカードに状態 (idle) が出ている。見本-窓口業務 以外の部屋の名前はぼかしてある](../images/screens/system-monitor.png){ .screenshot .wide }
+  <figcaption>モニタリングの「リアルタイム」（部屋ごとの AI の状態。見本の部屋以外はぼかしています）</figcaption>
 </figure>
 
 ### アクセスログ（`/admin`、[#301](https://github.com/gamasenninn/tealus/issues/301)）
@@ -68,12 +92,22 @@ Tealus のシステムダッシュボード（`/system`）は、管理者がエ�
 | 表示項目 | 説明 |
 |---|---|
 | 表示名 | エージェントの表示名 |
-| Login ID | ユーザーID |
+| ユーザーID | ログインに使う ID |
 | 状態 | 有効/無効バッジ |
 | 作成日 | 登録日 |
-| ルーム設定 | ルーム個別設定へのリンク |
+| ルーム設定 | 「ルーム N」（そのエージェントが入っている部屋の数）を押すと部屋の一覧へ。入っていなければ「ルームなし」 |
 
-右上の「グローバル設定」ボタンから、全エージェント共通の設定（`settings.json`・`mcp_config.json`）を編集できます。
+右上の「グローバル設定」ボタンから、全エージェント共通の設定を開きます。タブは「**基本設定**」（道具の有効/無効・制限値・システムプロンプト、`settings.json`）・「**MCP設定**」（`mcp_config.json`）・「**環境変数**」（agent-server の環境変数。**見るだけ**で、変えるときは `agent-server/.env` を直接編集）の 3 つです。
+
+<figure markdown>
+  ![エージェント管理の一覧。表示名・ユーザーID・状態・作成日・ルーム設定の列。アシスタントの行に「ルーム 39」のボタン、ほかは「ルームなし」。右上に「グローバル設定」](../images/screens/system-agents.png){ .screenshot .wide }
+  <figcaption>エージェントの一覧</figcaption>
+</figure>
+
+<figure markdown>
+  ![エージェント設定 (グローバル設定) の基本設定タブ。Tavily 検索・Code Interpreter・画像生成・ファイルシステムの切り替えが灰色で、「どの経路からも読まれていません」「今の AI (Light v2) は読みません」と理由が出ている。制限値の Max Turns・コンテキストメッセージ数も灰色](../images/screens/system-agent-settings.png){ .screenshot .wide }
+  <figcaption>グローバル設定の「基本設定」。今の AI が読まない項目は灰色で、理由が出ます</figcaption>
+</figure>
 
 !!! note "今の AI（Light v2）が読まない項目はグレーアウトされます（[#590](https://github.com/gamasenninn/tealus/issues/590)）"
     グローバルの「エージェント設定」画面（道具の有効/無効・Max Turns など）では、今の AI の経路で読まれない項目が消されずに灰色になり、理由が出ます。保存はすぐに反映され、再起動が要るのはグローバルの MCP 設定だけです。ルーム個別設定の保存は次の投稿から反映されます。
@@ -85,10 +119,15 @@ Tealus のシステムダッシュボード（`/system`）は、管理者がエ�
 | 表示項目 | 説明 |
 |---|---|
 | ルーム名 | トークルーム名 |
-| タイプ | dm / group |
+| タイプ | direct（1:1）/ group |
 | メンバー数 | 参加メンバー数 |
-| 応答モード | 現在の応答モード |
+| 応答モード | auto（自動）/ all（全応答）/ mention（メンションのみ）/ off |
 | 設定 | ルーム個別設定への歯車アイコン |
+
+<figure markdown>
+  ![「アシスタント のルーム設定」の一覧。ルーム名 (見本-窓口業務 以外はぼかしてある)・タイプ (direct / group)・メンバー数・応答モード (auto / mention)・設定の歯車](../images/screens/system-agent-rooms.png){ .screenshot .wide }
+  <figcaption>アシスタントの部屋の一覧（見本の部屋以外の名前はぼかしています）</figcaption>
+</figure>
 
 ### ルーム個別設定
 
@@ -99,8 +138,13 @@ Tealus のシステムダッシュボード（`/system`）は、管理者がエ�
 | 設定項目 | 説明 |
 |---|---|
 | エージェント有効/無効 | ルームでのエージェント応答の有効/無効 |
-| 応答モード | 自動 / 全応答 / メンションのみ / OFF |
+| 応答モード | 自動（1:1 は全応答、グループはメンションのみ）/ 全応答 / メンションのみ / OFF |
 | 読み上げエンジン ／ 声 | 部屋ごとのエンジン（Aivis / OpenAI / Gemini）と声（v0.10.0 [#444](https://github.com/gamasenninn/tealus/issues/444)）。鍵が未設定のエンジンは選べず、`TTS_PROVIDER` が `browser` / `none` なら効かない旨が出る。アプリ内の ≡ → ルーム設定でも同じ設定ができる |
+
+<figure markdown>
+  ![「見本-窓口業務 の設定」の基本設定タブ。上に 基本設定・Light プロンプト・Deep プロンプト・MCP設定 のタブ、エージェントの有効/無効の切り替え、応答モード (自動・全応答・メンションのみ・OFF、自動に印)、読み上げ (読み上げエンジン・声)](../images/screens/system-room-settings.png){ .screenshot .wide }
+  <figcaption>ルーム個別設定の「基本設定」（見本の部屋）</figcaption>
+</figure>
 
 #### Light プロンプトタブ
 
