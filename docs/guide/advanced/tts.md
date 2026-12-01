@@ -35,6 +35,11 @@ TTS_PROVIDER=browser のときは合成せず、Socket.IO `tts:speak` で文を�
 
 メッセージ吹き出しの横の **🔈（読み上げ）** を直接タップして再生する **個人 TTS** では、500 文字 truncate を **skip** して全文を読み上げます。AI 回答の自動読み上げ（500 文字 truncate あり）と区別され、user 側で能動的に読ませたい長文に対応します。
 
+<figure markdown>
+  ![アシスタントの返事の吹き出し。右の時刻の下に 🔈 (読み上げ) のボタン](../../images/screens/ai-reply.png){ .screenshot }
+  <figcaption>吹き出しの右の 🔈 が読み上げのボタン</figcaption>
+</figure>
+
 ## 使い方
 
 ### 1. 読み上げを有効にする
