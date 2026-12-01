@@ -2756,10 +2756,15 @@
 <p>WebRTC（mediasoup SFU）による高品質な音声・ビデオ通話が利用できます。</p>
 <h2 id="_2">通話の開始<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ol>
-<li>トーク画面の通話ボタンをタップ</li>
-<li>確認ダイアログで音声/映像の設定を確認</li>
-<li>「発信」をタップ</li>
+<li>トーク画面のヘッダーの通話ボタン（受話器のアイコン）をタップ</li>
+<li>「通話を開始しますか？」で「<strong>音声 ON/OFF</strong>」「<strong>映像 ON/OFF</strong>」を押して切り替える（両方 OFF では始められません）</li>
+<li>「<strong>開始</strong>」をタップ</li>
 </ol>
+<figure>
+<p><img alt="「通話を開始しますか？」の画面。「音声 ON」「映像 ON」の切り替えボタンと、「キャンセル」「開始」" class="screenshot" src="../../../images/screens/call-confirm.png" />
+  </p>
+<figcaption>通話の確認の画面</figcaption>
+</figure>
 <p>相手には着信通知が表示されます。</p>
 <h2 id="_3">通話の受信<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>着信があると画面に着信UIが表示されます。緑の受話器のボタン（「応答」）をタップすると通話が始まります。</p>
@@ -2774,23 +2779,38 @@
 <p>家庭回線の場合、同時4〜6人が現実的な上限です。</p>
 </div>
 <h2 id="web-ptt-push-to-talk">Web トランシーバー（PTT: Push-to-Talk）<a class="headerlink" href="#web-ptt-push-to-talk" title="Permanent link">&para;</a></h2>
-<p>トランシーバーのようにボタンを押している間だけ音声を送信するモードです。</p>
+<p>部屋にトランシーバーでつないでいる人どうしで、話した声をその場で届け合うモードです。</p>
 <h3 id="_5">有効化<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <ol>
 <li>トーク画面上部の<strong>電波アイコン</strong>（「トランシーバー接続」）をタップして接続する</li>
-<li>接続中はアイコンが点灯し、PTT ボタンが使えるようになる。もう一度タップで切断</li>
+<li>接続中はアイコンが<strong>橙色</strong>になる。もう一度タップで切断（「トランシーバー切断」）</li>
 </ol>
+<figure>
+<p><img alt="トーク画面のヘッダー。左端の電波のアイコンが橙色になっている" class="screenshot" src="../../../images/screens/transceiver-header.png" />
+  </p>
+<figcaption>つないでいる間は電波のアイコンが橙色</figcaption>
+</figure>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>以前このページには「プロフィール設定でトランシーバー機能を ON にする」と書いていましたが、<strong>そのような設定はありません</strong>。電波アイコンは、通話・トランシーバーの仕組み（rtc-server）が動いている環境で、通話中でないときに表示されます。</p>
 </div>
 <h3 id="_6">使い方<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p>専用のボタンはありません。つないでいる間に、入力欄の<strong>マイク</strong>（<a href="../../basic/voice/">音声メッセージ</a>と同じ）を押します。</p>
 <ul>
-<li>PTTボタンを<strong>長押し</strong>している間だけ送信</li>
-<li>ボタンを離すと送信停止</li>
-<li>受信は常時</li>
+<li>録音の画面に「<strong>🔴 リアルタイム送信中</strong>」が出て、話している声がその場で、つないでいるほかの人に届きます</li>
+<li>「<strong>送信</strong>」を押すと、その声は普段どおり音声メッセージとしてチャットにも投稿されます（後から聞き返したり、文字起こしを確かめたりできます）</li>
+<li>「<strong>キャンセル</strong>」なら投稿はされません（その場で聞いていた人には、もう届いています）</li>
+<li>受信は、つないでいる間ずっと</li>
 </ul>
-<p>PTTで送信した音声は、自動的に音声メッセージとしてチャットにも投稿されます。後から聞き返したり、文字起こしを確認したりできます。</p>
+<figure>
+<p><img alt="録音の画面。「録音中...」、波形、「リアルタイム送信中」、経過時間、「キャンセル」「送信」" class="screenshot" src="../../../images/screens/transceiver-recording.png" />
+  </p>
+<figcaption>つないでいるときの録音の画面</figcaption>
+</figure>
+<div class="admonition note">
+<p class="admonition-title">以前の記述の誤り</p>
+<p>以前このページは「PTT ボタンを長押ししている間だけ送信」と書いていましたが、そのようなボタンはありません。マイクを押して録音の画面を出し、「送信」か「キャンセル」で終える、普段の音声メッセージと同じ操作です。</p>
+</div>
 <div class="admonition info">
 <p class="admonition-title">通話との違い</p>
 <p>PTTは映像なし・音声のみで、通常の通話より帯域消費が少ないです。</p>
