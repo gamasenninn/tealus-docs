@@ -2905,6 +2905,11 @@
 <li>録音中はタイマーと波形が表示される</li>
 <li>「送信」をタップして送信、または「キャンセル」で取り消し</li>
 </ol>
+<figure>
+<p><img alt="録音中の画面。下からせり上がったシートに「録音中...」、波形、経過時間 00:02、「キャンセル」「送信」のボタン" class="screenshot" src="../../../images/screens/voice-recording.png" />
+  </p>
+<figcaption>録音中（上のトークはそのまま見えます）</figcaption>
+</figure>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>チャット画面はそのまま表示されるため、録音しながらメッセージを確認できます。</p>
@@ -2922,6 +2927,11 @@
 <li><strong>AI整形</strong>: 文字起こし結果を読みやすい文章に整形（「AIが文章を整えています...」と表示）</li>
 </ol>
 <p>整形された文字起こしテキストは、音声の吹き出しの下に表示されます。</p>
+<figure>
+<p><img alt="音声の吹き出し。上に ▶ と再生バー、長さ 0:07。下に文字起こし「ミホンツギロウです。午後の配送が届きました。伝票は窓口の棚に置いておきます。」と、「編集」「再文字起こし」" class="screenshot" src="../../../images/screens/voice-bubble.png" />
+  </p>
+<figcaption>音声の吹き出しと文字起こし（自分の音声には「編集」「再文字起こし」が出ます）。名前の読み違い（見本次郎 → ミホンツギロウ）は「編集」で直せます</figcaption>
+</figure>
 <div class="admonition tip">
 <p class="admonition-title">業務辞書 inject による業界用語認識（v0.2.4〜、<a href="https://github.com/gamasenninn/tealus/issues/269">#269</a> Phase 2）</p>
 <p>v0.2.4 で default model が <code>gpt-4o-transcribe</code> → <strong><code>gpt-4o-mini-transcribe</code></strong> に切替、業務辞書（vocabulary）を文字起こしのプロンプトに渡す <strong>model-aware vocabulary inject</strong> が稼働します。業界用語・固有名詞・短人名の認識精度が向上します（業務無線 dogfood の業界用語 + 短人名 6/6 完璧 verify）。</p>
@@ -2938,10 +2948,15 @@
 <h2 id="_4">文字起こしの編集<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>文字起こし結果を手動で修正できます。</p>
 <ol>
-<li>音声メッセージの「文字起こしを編集」ボタンをタップ（自分の音声。部屋の「文字起こし編集」が「メンバー全員」なら他の人の音声も）</li>
+<li>音声メッセージの文字起こしの下の「<strong>編集</strong>」をタップ（自分の音声。部屋の「文字起こし編集」が「メンバー全員」なら他の人の音声も）</li>
 <li>テキストエリアで内容を修正</li>
-<li>確定ボタンを押す</li>
+<li>「<strong>確定</strong>」を押す（やめるときは「戻る」）</li>
 </ol>
+<figure>
+<p><img alt="「文字起こしを編集」の画面。上に音声の再生バー (0:00 / 0:07)、その下に文字起こしの文の入る大きな欄、下に「← 前」「次 →」、いちばん下に「戻る」「確定」" class="screenshot" src="../../../images/screens/voice-edit.png" />
+  </p>
+<figcaption>「文字起こしを編集」の画面。上の再生バーで聴きながら直せます</figcaption>
+</figure>
 <p>編集した内容はリアルタイムで全メンバーに反映されます。</p>
 <div class="admonition tip">
 <p class="admonition-title">音声を聴きながら編集（v0.2.3〜、<a href="https://github.com/gamasenninn/tealus/issues/248">#248</a>）</p>
