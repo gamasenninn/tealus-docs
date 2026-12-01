@@ -208,13 +208,16 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 
 ## タスク一覧
 
-[タスク一覧](../guide/advanced/tasks.md)（v0.13.0、[#661](https://github.com/gamasenninn/tealus/issues/661)、migration `047`〜`050`）の本人の口です。★ **ゲストは 403**。読めるのは自分のタスクだけです。
+[タスク一覧](../guide/advanced/tasks.md)（v0.13.0、[#661](https://github.com/gamasenninn/tealus/issues/661)、migration `047`〜`052`）の本人の口です。★ **ゲストは 403**。読めるのは自分のタスクと、自分が入っている部屋で人が共有したタスクだけです。
+
+★ v0.14.0 から、状態（`status`）は `open` / `done` の 2 つで、**保留は区分**（`section: held`）です。`status: 'held'` を書くと 400。各タスクは元の投稿のある部屋 `source_room_id` / `source_room_name` を返します（「元の会話」の行き先。持ち主がその部屋にいなければ返しません）。
 
 | メソッド | パス | 説明 | 認証 |
 |---|---|---|---|
-| GET | `/api/tasks` | 自分の一覧（`status`: 省略で `open` と `held`／`done`／`held`／`all`、`room_id` で絞る） | 必要 |
-| POST | `/api/tasks` | 足す（`title`・`note`・`section`（`decide`/`do`/`waiting`/`later`）・`room_id`（自分が入っている部屋だけ）・`source_message_ids`・`due_date`（`YYYY-MM-DD`））。201 | 必要 |
-| PATCH | `/api/tasks/:taskId` | 直す（上の欄と `status`（`open`/`done`/`held`）・`sort_order`。`due_date: null` で期限を外す）。無ければ 404 | 必要 |
+| GET | `/api/tasks` | 自分の一覧（`status`: 省略で残り全部（保留を含む）／`done`／`held`（残りのうち区分が保留のもの）／`all`、`room_id` で絞る） | 必要 |
+| GET | `/api/tasks/shared` | 自分が入っている部屋で、ほかの人が共有したタスク（見るだけ。済んだものは 7 日まで。`room_id` で絞る。v0.14.0） | 必要 |
+| POST | `/api/tasks` | 足す（`title`・`note`・`section`（`decide`/`do`/`waiting`/`later`/`held`）・`room_id`（自分が入っている部屋だけ）・`source_message_ids`・`due_date`（`YYYY-MM-DD`））。201 | 必要 |
+| PATCH | `/api/tasks/:taskId` | 直す（上の欄と `status`（`open`/`done`）・`sort_order`・`shared`（部屋の人に共有。部屋なしでは付けられない、v0.14.0）。`due_date: null` で期限を外す。`room_id` を空にすると部屋なし）。無ければ 404 | 必要 |
 | DELETE | `/api/tasks/:taskId` | 消す（番号は使い回さない）。返り値 `{ success: true }` | 必要 |
 
 AI の口は [`/api/bot/tasks`](#bot-api) です。
@@ -252,6 +255,9 @@ AI の口は [`/api/bot/tasks`](#bot-api) です。
 
 Bot用ユーザーとしてJWT認証が必要です。
 
+!!! warning "★ 「頼んだ人の印」付きの呼び出しは、許した口だけ（v0.14.0、[#564](https://github.com/gamasenninn/tealus/issues/564)）"
+    AI の道具が付ける `X-Tealus-Requester`（頼んだ人の印）付きの呼び出しは、ログイン・`/api/bot` 全部・投稿の口・部屋の作成・部屋の削除だけを通し、ほかの口は 403 にします。agent-server の中継も本体の `/api/` の道だけを流します。人の画面・cc ブリッジ・LINE は印を付けないので変わりません。自前の道具から印を付けて別の口を呼んでいた場合は、ここで断られます。
+
 | メソッド | パス | 説明 |
 |---|---|---|
 | POST | `/api/bot/push` | テキストメッセージ送信 |
@@ -263,14 +269,14 @@ Bot用ユーザーとしてJWT認証が必要です。
 | GET | `/api/bot/tts-audio/:id` | 上の音声を取得（期限切れは 404） |
 | GET | `/api/bot/messages` | メッセージ取得（ポーリング、v0.7.0〜 `include_transcription` / `include_raw` query parameter で文字起こし verbosity 制御） |
 | GET | `/api/bot/messages/:id/media` | メッセージのメディア取得（画像/音声、AI 直接視認用、v0.1.x） |
-| GET | `/api/bot/messages/:id/edit-history` | **メッセージ編集履歴の取得**（v0.3.0〜、text edits + voice / video transcription versions を統合返却、[#208](https://github.com/gamasenninn/tealus/issues/208) follow-up、organon daily cycle の edit history 観察用） |
+| GET | `/api/bot/messages/:id/edit-history` | **メッセージ編集履歴の取得**（v0.3.0〜、text edits + voice / video transcription versions を統合返却、[#208](https://github.com/gamasenninn/tealus/issues/208) follow-up、organon daily cycle の edit history 観察用）。v0.14.0 から本文そのもの `text_content` も返し、音声・動画の `current_content` は最新の文字起こし |
 | POST | `/api/bot/messages/:id/transcribe` | 動画/音声メッセージの文字起こし（v0.2.4〜、[#271](https://github.com/gamasenninn/tealus/issues/271)、tealus-mcp `transcribe_media` の base endpoint） |
 | GET | `/api/bot/rooms/:id/membership` | **bot がルームメンバーか確認**（v0.3.0 後、[#282](https://github.com/gamasenninn/tealus/issues/282)、`%委譲%` 委譲権限 gate 用、未参加 room への委譲拒否で使用） |
 | GET | `/api/bot/search` | メッセージ全文検索（v0.1.x） |
 | GET | `/api/bot/tags` | タグ一覧を usage 順で返す discovery primitive（v0.2.3〜、[tealus #254](https://github.com/gamasenninn/tealus/issues/254)） |
 | GET | `/api/bot/unread` | 未読メッセージ取得（各便に `created_at_local`。部屋に入る前の便は数えない） |
-| POST | `/api/bot/mark-read` | 既読マーク |
-| GET / POST / PATCH | `/api/bot/tasks`（`/:taskId`） | **頼んだ人のタスク一覧**を読む・足す・直す（v0.13.0、tealus-mcp v0.19.0 の道具が使う）。★ **機械の口座（`is_bot`）だけ**（人は 403）・誰の一覧かは `X-Tealus-Requester` で必須（無ければ 400）・頼んだ人がゲストなら 403。★ `status` は変えられない（400。済んだと思ったら `ai_suggests_done: true`）・足すときは `status`・`ai_suggests_done` を無視して open から・消す口は無い |
+| POST | `/api/bot/mark-read` | 既読マーク。部屋ごとにいちばん新しい 1 件まで既読を進め、`count`（効いた件数）・`ignored`・`rooms` を返す（v0.14.0） |
+| GET / POST / PATCH | `/api/bot/tasks`（`/:taskId`） | **頼んだ人のタスク一覧**を読む・足す・直す（v0.13.0、tealus-mcp v0.19.0 の道具が使う）。`:taskId` は UUID か画面の番号。`GET /api/bot/tasks/shared?room_id=` で部屋の共有タスクを読む（AI と頼んだ人の両方がその部屋にいるときだけ、v0.14.0）。★ 保留に入れる・出す・共有の印を変えるのは 400（本人だけ）。頼んだ人が居ない・無効・機械の口座なら 403。★ **機械の口座（`is_bot`）だけ**（人は 403）・誰の一覧かは `X-Tealus-Requester` で必須（無ければ 400）・頼んだ人がゲストなら 403。★ `status` は変えられない（400。済んだと思ったら `ai_suggests_done: true`）・足すときは `status`・`ai_suggests_done` を無視して open から・消す口は無い |
 | PATCH | `/api/bot/messages/:id/tags/:tag_name/done` | タグの完了状態（is_done）を更新（v0.1.x） |
 | GET | `/api/bot/rooms` | ルーム一覧 |
 | POST | `/api/bot/rooms/:id/join` | bot が自分でルームに入る。★ **bot（`is_bot`）だけ**。人は 403（招待で入る） |

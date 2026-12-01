@@ -29,7 +29,7 @@ Tealus の基本的な使い方を説明します。
     - [フォーム](advanced/form.md)
     - [エージェントの呼び出し口](advanced/agent-entry.md)
 - **設定**
-    - [プロフィール](settings/profile.md)
+    - [設定・プロフィール](settings/profile.md)
     - [表示設定](settings/display.md)
     - [通知設定](settings/notification.md)
     - [アプリの更新](settings/update.md)

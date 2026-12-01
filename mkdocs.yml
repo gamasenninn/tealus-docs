@@ -97,7 +97,7 @@ nav:
       - お知らせ: guide/advanced/announcement.md
       - アプリパネル: guide/advanced/app-panel.md
     - 設定:
-      - プロフィール: guide/settings/profile.md
+      - 設定・プロフィール: guide/settings/profile.md
       - 表示設定: guide/settings/display.md
       - 通知設定: guide/settings/notification.md
       - アプリの更新: guide/settings/update.md

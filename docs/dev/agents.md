@@ -39,7 +39,7 @@ Light は v0.1.0 以来の OpenAI Agents SDK 実装（**Light v1**）に加え�
 | 月額目安 | v1 $80〜$280 / v2 はサブスク経路あり（後述） | $100（MAX 固定） / API は変動 |
 | 得意領域 | 日常会話、軽量 Q&A、定型タスク、自然言語検索、**cross-room 探索（v2 が強い）** | コード生成・分析、長いワークフロー、リファクタリング |
 | ローカルツール | `write_memory` / `read_memory` / `get_current_time` / `share_text_as_file` / `list_workspace_files` / `generate_image` / `code_interpreter` | Claude Code 標準ツール（ファイル編集・bash 実行など） |
-| Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.20.0` を使う） | 同左 |
+| Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.22.0` を使う） | 同左 |
 | タイムアウト | 短め（リアルタイム前提） | **8 分**（`DEEP_TIMEOUT`、v0.5.0 [#314](https://github.com/gamasenninn/tealus/issues/314) で延長） |
 
 ## 選択基準
@@ -245,7 +245,7 @@ Codex Deep / Light v2 の **認証エラー (`auth.json` 期限切れ / 不正)*
     - 部屋の `mcp_config.json` に `tealus` を書いても使いません（本体の組み立てを優先し、warn に残す）。部屋の MCP 設定の書き込み（`PUT/POST/DELETE /config/room/:id/mcp`）はシステム管理者だけ
     - 会話モードでは `edit_message` を既定で外します（部屋の設定で戻せる）
 
-利用可能なツール（[MCP Server](mcp.md) と同じ一覧。本体の agent-server は tealus-mcp `#v0.20.0` を使います（v0.13.0〜。タスクの道具 3 つが増えました。v0.12.0 は `#v0.17.0`）。v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）:
+利用可能なツール（[MCP Server](mcp.md) と同じ一覧。本体の agent-server は tealus-mcp `#v0.22.0` を使います（v0.14.0〜。v0.13.0 は `#v0.20.0` でタスクの道具 3 つが増えた版、v0.12.0 は `#v0.17.0`）。v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）:
 
 | ツール名 | 用途 |
 |---|---|

@@ -172,12 +172,12 @@ npx web-push generate-vapid-keys
 npm run migrate
 ```
 
-マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜050**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
+マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜052**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
 
 !!! danger "★ 更新するときは、必ず migrate を**再起動の前**に"
-    v0.11.0 以降、**`034` を流さずにサーバーを再起動すると、ログインそのものが失敗します**（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の `042`（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と `npm run migrate` を出して起動しません（v0.13.0 は `046`〜`050` の 5 本）。
+    v0.11.0 以降、**`034` を流さずにサーバーを再起動すると、ログインそのものが失敗します**（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の `042`（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と `npm run migrate` を出して起動しません（v0.13.0 は `046`〜`050` の 5 本、v0.14.0 は `051`・`052` の 2 本）。
 
-    更新の正しい順序は「コード取得 → 各パッケージで `npm install`（server・agent-server・rtc-server・client・dashboard。client と dashboard はこれで本番ビルドされます）→ **migrate** → 再起動」です。★ `npm run dev`（nodemon）で動かしていると、`git pull` の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの [upgrade-guide.md](https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md) にあります。
+    更新の正しい順序は「コード取得 → 各パッケージで `npm install`（server・agent-server・rtc-server・dashboard。★ client の `npm install` はその場で本番ビルドするので `--ignore-scripts` を付ける）→ **migrate** → 本体の再起動 → **client のビルド**（`npm run build`）」です。v0.14.0 からは、client を本体より先にビルドしないでください（タスクの「元の会話」が本体の新しい値に頼るため）。★ v0.14.0 では server の `npm install` を `--omit=dev` の環境でも入れ直します（`n3` が実行時の依存に移り、入っていないと起動直後に落ちます）。★ `npm run dev`（nodemon）で動かしていると、`git pull` の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの [upgrade-guide.md](https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md) にあります。
 
 !!! danger "★ 台帳より前から動かしている DB は、`--baseline-through` が要ります"
     台帳（`schema_migrations`）が導入される前から動かしている DB には適用済みの記録がないため、**通常の `npm run migrate` は止まります**。このとき案内に出る `--baseline`（上限なし）を打つと、**まだ流していない migration まで「適用済み」として記録され、静かに壊れます**（[#500](https://github.com/gamasenninn/tealus/issues/500)）。
@@ -262,10 +262,12 @@ npm run dev
 エージェントサーバーは `http://localhost:4000` で起動します。
 
 !!! warning "★ 更新のあと最初の起動は、tealus-mcp の取得で遅くなります"
-    本体の agent-server は tealus-mcp を **v0.20.0** に固定して起動します（v0.13.0〜。v0.12.0 は v0.17.0）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を**最後まで** 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、**AI の道具が全部つながりません**。
+    本体の agent-server は tealus-mcp を **v0.22.0** に固定して起動します（v0.14.0〜。v0.13.0 は v0.20.0、v0.12.0 は v0.17.0）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を**最後まで** 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、**AI の道具が全部つながりません**。
 
     ```bash
-    npx -y github:gamasenninn/tealus-mcp#v0.20.0 < /dev/null   # Git Bash / Linux / Mac
+    npx -y github:gamasenninn/tealus-mcp#v0.22.0 < /dev/null   # Git Bash / Linux / Mac
+    cmd /c "npx -y github:gamasenninn/tealus-mcp#v0.22.0 < NUL"  # PowerShell 5.1（< が使えないため）
+    docker exec tealus_agent_server_prod npx -y github:gamasenninn/tealus-mcp#v0.22.0 < /dev/null   # Docker（ホストで流してもコンテナには効きません）
     ```
 
 ### エージェント環境変数

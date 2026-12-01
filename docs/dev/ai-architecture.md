@@ -118,7 +118,7 @@ Light は、必要な履歴を**自分で `get_messages` / `search_messages` を
 
 #### Tealus MCP ツール（Light/Deep 共通、v0.2.0〜）
 
-[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.20.0` を使い、22 ツールすべてが使えます（v0.13.0〜。`send_file` は出しません）（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
+[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.22.0` を使い、22 ツールすべてが使えます（v0.14.0〜。`send_file` は出しません）（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
 
 | ツール名 | 説明 |
 |---|---|

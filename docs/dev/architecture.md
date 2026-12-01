@@ -115,7 +115,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 | `socket/handlers/` | Socket.IOイベントハンドラ（message・read・typing・call） |
 | `middleware/` | JWT認証・ファイルアップロード |
 | `services/` | プッシュ通知・サムネイル生成等のビジネスロジック |
-| `db/` | DB接続・マイグレーション（001〜050、台帳 `schema_migrations`）。★ 未適用があると本体は名前と `npm run migrate` を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動） |
+| `db/` | DB接続・マイグレーション（001〜052、台帳 `schema_migrations`）。★ 未適用があると本体は名前と `npm run migrate` を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動） |
 | `utils/` | ユーティリティ |
 
 ### AIエージェント（agent-server/）
@@ -153,7 +153,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 |---|---|
 | `voice_transcriptions` | 音声文字起こし（OpenAI 文字起こし API 連携、default `gpt-4o-mini-transcribe`、env `WHISPER_MODEL` で切替可） |
 | `tags` / `message_tags` | タグ・TODO機能 |
-| `tasks` | [タスク一覧](../guide/advanced/tasks.md)（047〜050、v0.13.0）。持ち主・括りの部屋・題・ひとこと・区分・状態・元の投稿・「済んだようです」の印・会社全体の通し番号 `number`・期限 `due_date`（日付だけ） |
+| `tasks` | [タスク一覧](../guide/advanced/tasks.md)（047〜052、v0.13.0〜）。持ち主・括りの部屋・題・ひとこと・区分・状態・元の投稿・「済んだようです」の印・会社全体の通し番号 `number`・期限 `due_date`（日付だけ）・保留にした日 `held_at`（051、保留は区分の 5 つ目）・部屋の人への共有 `shared`（052） |
 | `stamp_packs` / `stamps` | AIスタンプ |
 | `webhooks` | Webhook設定 |
 | `agent_contexts` | AIエージェントセッション |
