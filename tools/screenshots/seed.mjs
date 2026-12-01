@@ -77,8 +77,14 @@ const sharedByTaro = { title: 'トナーを発注する', section: 'do', room_id
 
 for (const [who, list] of [[HANAKO, hanakoTasks], [TARO, [sharedByTaro]]]) {
   const have = await api(who, 'GET', '/tasks?status=all');
-  const titles = new Set((have.tasks ?? have).map(t => t.title));
+  const byTitle = new Map((have.tasks ?? have).map(t => [t.title, t]));
   let k = 0;
-  for (const t of list) if (!titles.has(t.title)) { await api(who, 'POST', '/tasks', t); k++; }
+  for (const t of list) {
+    const cur = byTitle.get(t.title);
+    if (!cur) { await api(who, 'POST', '/tasks', t); k++; }
+    else if ((cur.due_date ?? null)?.slice(0, 10) !== (t.due_date ?? null)) {
+      await api(who, 'PATCH', `/tasks/${cur.id}`, { due_date: t.due_date ?? null });   // 期限を今日に合わせ直す
+    }
+  }
   console.log(`タスクを足した: ${k} 件`);
 }
