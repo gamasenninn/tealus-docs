@@ -1,4 +1,6 @@
 // 見本の部屋に見本の会話を書く。もう書いてある文は書かない (何度走らせてもよい)。
+// ★ REST で書いた文は「置くだけ」: 配信・通知・AI への知らせ (webhook) が無い (本体 routes/messages.mts の #9、意図)。
+//   見本の会話にはそれで足りる。AI に頼む文は ask-ai.mjs が画面から送る
 // 使い方: node seed.mjs
 import fs from 'node:fs';
 import { api, upload, sampleRoom, TARO, HANAKO, JIRO } from './lib.mjs';
