@@ -1,0 +1,32 @@
+# 画面の写真の台本
+
+docs に載せる画面の写真を、**本番の見本の口座**で撮り直すための台本です（2026-12-01、ドキュメント検証の部屋で小野さんと決めた）。
+
+## 決めごと
+
+- 撮るのは本番。実在の人が写らないよう、**見本の口座 3 つ**（見本太郎＝管理者・見本花子・見本次郎）と、その 3 人だけの部屋「**見本-窓口業務**」で撮る
+- 口座は `~/.tealus/docs-demo.json` に置く（repo には入れない）。形は `{"url": "...", "accounts": [{"role", "display_name", "username", "password"}, ...]}`、順番は太郎・花子・次郎
+- ホームのお知らせは全員に同じ本物が出るので、**撮る前に中身をぼかす**（`lib.mjs` の `blurAnnouncements`）
+- スマホ幅 390px を 2 倍で撮り、要る所だけ切り出す。docs では `{ .screenshot }`（幅 280px、`docs/stylesheets/extra.css`）で出す
+
+## 使い方
+
+```sh
+cd tools/screenshots
+npm install            # 初回だけ (playwright-core。ブラウザは入っている Chrome を使う)
+node seed.mjs          # 見本の会話を書く (書いてある文は書かない) + 太郎・次郎の既読
+node shoot.mjs         # 全部撮る。場面だけなら: node shoot.mjs chat
+git diff --stat ../../docs/images/screens
+```
+
+Chrome の場所が違うときは `CHROME_PATH` で渡す。
+
+## 場面を足す
+
+`scenes/<名前>.mjs` に `export default async function` を書き、`shoot.mjs` の `ORDER` に足す。写真は `docs/images/screens/<名前>.png`。
+
+★ 順番に意味がある。`login` はトーク一覧の未読の数を写すので、花子が部屋を開く場面より先に撮る。
+
+## 撮り直せない写真
+
+- `login-first-password.png`（最初のパスワード変更）: 見本の口座はもうパスワードを変えたので出ない。撮り直すときは、管理者がパスワードを入れ直した口座で撮る

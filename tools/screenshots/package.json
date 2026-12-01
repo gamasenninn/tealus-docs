@@ -1,0 +1,12 @@
+{
+  "name": "tealus-docs-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "docs の画面の写真を本番の見本口座で撮り直す台本",
+  "scripts": {
+    "shoot": "node shoot.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.0"
+  }
+}

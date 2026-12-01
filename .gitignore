@@ -7,3 +7,6 @@ site/
 .claude/cc-tealus.json
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# 写真の台本の依存
+tools/screenshots/node_modules/
