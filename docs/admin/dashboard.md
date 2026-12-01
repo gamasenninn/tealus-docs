@@ -19,12 +19,23 @@ Tealus のシステムダッシュボード（`/system`）は、管理者がエ�
 
 どちらも admin ロールが必要です。
 
+<figure markdown>
+  ![管理ダッシュボードの「ポータル」タブ。上に ユーザー・Webhook・ポータル・アクセスログ・辞書育成・削除された投稿・AIの班 のタブ、ポータルリンク管理の表に 社内ポータル (有効・通行証)・webトランシーバー・マニュアル、右上に「+ リンク追加」](../images/screens/admin-portal.png){ .screenshot .wide }
+  <figcaption>管理ダッシュボード（`/admin`）の「ポータル」タブ。ここに足したリンクがホームのタブに並びます（URL はぼかしています）</figcaption>
+</figure>
+
 ### アクセスログ（`/admin`、[#301](https://github.com/gamasenninn/tealus/issues/301)）
 
 「**最終投稿 / 最終閲覧の集計ビュー**」です。user 単位の運用状況（最後にいつ post したか / 最後にいつ閲覧したか）を一覧化できます。
 
 - 採用者が「ゲスト user の最終 access」を確認する運用に活用
 - 将来の Audit log / 採用者保護 trap 分析の基盤として位置付け
+- 行を押すと、その人の部屋ごとの内訳が開きます
+
+<figure markdown>
+  ![「アクセスログ」タブ。説明文の下に、表示名・権限・最終投稿・最終閲覧・最終アクティブの表 (見本の口座と BOT の行)](../images/screens/admin-access-log.png){ .screenshot .wide }
+  <figcaption>アクセスログ（写真では見本の口座と BOT 以外の行を外しています）</figcaption>
+</figure>
 
 ### AIの班（`/admin`、v0.13.0） {#courier}
 
@@ -41,6 +52,12 @@ Tealus のシステムダッシュボード（`/system`）は、管理者がエ�
 - 確認待ちの班には、行の下に開き方（`herdr` → その班 → 答える → Ctrl+B → q）が出ます。**Tealus からは答えられません**
 - 確認待ちが 10 分続くと、[見張り](automation.md#watchdogs)が業務メモにも知らせます
 - 配達役を使っていなければ「配達役の鼓動がまだありません」と出るだけです
+- 配達役が何台かあるとき（別のマシンの配達役など）は、**配達役ごとに表が分かれ**、それぞれの「最後の鼓動」が上に出ます
+
+<figure markdown>
+  ![「AIの班」タブ。「バックアップマシン班 の最後の鼓動」の下に dbbackup の行、「配達役 の最後の鼓動」の下に lp・docs (作業中)・hks-ec・kairos・tealus・organon・support・ontology の行。列は 班・状態・新着・この状態はいつから](../images/screens/admin-courier.png){ .screenshot .wide }
+  <figcaption>AIの班（配達役ごとに表が分かれる）</figcaption>
+</figure>
 
 ## エージェント管理
 
