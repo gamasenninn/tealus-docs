@@ -2849,6 +2849,11 @@
 <li>ユーザーを選択</li>
 <li>自動的に1対1のダイレクトルームが作成される</li>
 </ol>
+<figure>
+<p><img alt="「新しいトーク」の画面。「1対1トーク」「グループ作成」「キャンセル」のボタン" class="screenshot" src="../../../images/screens/group-new.png" />
+  </p>
+<figcaption>新規作成（＋）を押したところ</figcaption>
+</figure>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>同じ相手との1対1ルームは重複して作成されません。既にルームが存在する場合は、そのルームが開きます。</p>
@@ -2862,6 +2867,11 @@
 <li>メンバーを選択</li>
 <li>「作成」をタップ</li>
 </ol>
+<figure>
+<p><img alt="「グループ作成」の画面。グループ名の欄に「見本-配送の段取り」、その下のメンバーの一覧で見本太郎と見本次郎にチェック、下に「作成」と「戻る」" class="screenshot" src="../../../images/screens/group-create.png" />
+  </p>
+<figcaption>グループ名を入れ、メンバーを押して選ぶ（チェックが付く）。自分は一覧に出ません。写真では見本の口座以外を外しています</figcaption>
+</figure>
 <p>同じ名前のグループがほかにあるときは、作ったあとに「同じ名前のグループがほかに N つあります」と知らせます（作ることはできます。v0.12.0）。</p>
 <h2 id="room-tabs">トーク一覧のタブ<a class="headerlink" href="#room-tabs" title="Permanent link">&para;</a></h2>
 <p>トーク一覧は「すべて」「1:1 ルーム」「グループ」のタブで絞り込めます。お客様の部屋がある人には「<strong>お客様</strong>」のタブも出ます（v0.12.0）。</p>
@@ -2875,24 +2885,32 @@
 <p>使わなくなった部屋を、<strong>自分のトーク一覧からだけ</strong>隠せます（<a href="https://github.com/gamasenninn/tealus/issues/655">#655</a>）。</p>
 <ol>
 <li>トーク一覧で部屋を<strong>長押し</strong>（PC では右クリック）</li>
-<li>
-<p>「<strong>🙈 一覧から隠す</strong>」を選ぶ</p>
-</li>
-<li>
-<p>隠した部屋は、一覧のいちばん下に畳んだ「<strong>隠した部屋（n）</strong>」にまとまります。押すと開きます</p>
-</li>
+<li>「<strong>🙈 一覧から隠す</strong>」を選ぶ</li>
+</ol>
+<figure>
+<p><img alt="トーク一覧で部屋を長押ししたメニュー。「すべて既読」「一覧から隠す」「このルームの通知を切る」" class="screenshot" src="../../../images/screens/group-room-menu.png" />
+  </p>
+<figcaption>部屋を長押ししたとき。「すべて既読」はその部屋の未読をまとめて既読に、「このルームの通知を切る」は<a href="../../settings/notification/">通知の設定</a>を参照</figcaption>
+</figure>
+<ul>
+<li>隠した部屋は、一覧のいちばん下に畳んだ「<strong>隠した部屋（n）</strong>」にまとまります。押すと開きます</li>
 <li><strong>新しい投稿が来たら、自動で一覧に戻ります</strong></li>
 <li>自分で戻すときは、隠した部屋を長押し（右クリック）して「<strong>↩ 一覧に戻す</strong>」</li>
 <li>ほかの人の一覧・メッセージ・検索・未読数は変わりません。部屋を抜けるのとは違い、メンバーのままです</li>
-</ol>
+</ul>
 <h2 id="_3">単独グループ（メモ機能）<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>自分だけのグループを作成すると、個人メモとして活用できます。メンバーを選択せずにグループを作成してください。</p>
 <h2 id="_4">グループ名・アイコンの変更<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>グループ管理者は、グループ名やアイコン画像を変更できます（システム管理者も、どのグループでも同じ操作ができます。v0.12.0）。</p>
 <ol>
 <li>トーク画面<strong>右上の ≡</strong> をタップしてルーム設定を開く（1:1 のトークにも ≡ があり、通知などの個人設定を変えられます）</li>
-<li>グループ名を編集、またはアイコン画像をアップロード</li>
+<li>名前の横の<strong>鉛筆</strong>を押して名前を直し <strong>✓</strong>、またはアイコンを押して（「変更」と出ます）画像を選ぶ</li>
 </ol>
+<figure>
+<p><img alt="≡ で開く「メンバー・設定」。上にグループのアイコンと名前、個人設定 (音声の連続再生・このルームの通知)、メンバー一覧 (見本太郎にグループ管理者の印)、「+ メンバーを追加」「このグループを退会」「閉じる」" class="screenshot" src="../../../images/screens/group-settings.png" />
+  </p>
+<figcaption>≡ を一般メンバーが開いたところ。グループ管理者には、名前の横の鉛筆・アイコンの「変更」と、下に「ルーム設定（管理者）」が出ます</figcaption>
+</figure>
 <h2 id="_5">メンバー管理<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>グループ管理者は以下の操作が可能です。</p>
 <table>
