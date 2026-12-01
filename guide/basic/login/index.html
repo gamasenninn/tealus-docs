@@ -55,6 +55,8 @@
       
     
     
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
     <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -769,6 +771,34 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="ユーザーIDでログイン">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#first-password" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        最初にパスワードを変える（v0.12.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#after-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ログインすると
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2628,6 +2658,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="ユーザーIDでログイン">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#first-password" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        最初にパスワードを変える（v0.12.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#after-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ログインすると
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2681,13 +2739,32 @@
 <li><strong>パスワード</strong>を入力</li>
 <li>「ログイン」ボタンをタップ</li>
 </ol>
+<figure>
+<p><img alt="ログイン画面。ユーザーID とパスワードの欄、その下に「ログイン」ボタン" class="screenshot" src="../../../images/screens/login.png" />
+  </p>
+<figcaption>ログイン画面</figcaption>
+</figure>
 <div class="admonition note">
 <p class="admonition-title">初回ログイン</p>
 <p>管理者からアカウントが発行されていない場合は、管理者に問い合わせてください。</p>
 </div>
-<div class="admonition note">
-<p class="admonition-title">最初にパスワードの変更を求められます（v0.12.0）</p>
-<p>管理者が決めたパスワードのままだと、「<strong>はじめに、パスワードを変えてください</strong>」の画面だけが出ます。いまのパスワードと新しいパスワード（<strong>8 文字以上</strong>）を入れて「変更する」を押すと使い始められます。管理者がパスワードを入れ直したときも同じです。</p>
+<h3 id="first-password">最初にパスワードを変える（v0.12.0）<a class="headerlink" href="#first-password" title="Permanent link">&para;</a></h3>
+<p>管理者が決めたパスワードのままだと、「<strong>はじめに、パスワードを変えてください</strong>」の画面だけが出ます。いまのパスワードと新しいパスワード（<strong>8 文字以上</strong>）を 2 回入れて「変更する」を押すと使い始められます。管理者がパスワードを入れ直したときも同じです。</p>
+<figure>
+<p><img alt="「はじめに、パスワードを変えてください」の画面。いまのパスワード・新しいパスワード (8 文字以上)・確認の 3 つの欄と「変更する」ボタン" class="screenshot" src="../../../images/screens/login-first-password.png" />
+  </p>
+<figcaption>最初のパスワード変更</figcaption>
+</figure>
+<h3 id="after-login">ログインすると<a class="headerlink" href="#after-login" title="Permanent link">&para;</a></h3>
+<p>最初は「ホーム」（お知らせ）が開きます。会話は下のタブの「<strong>トーク</strong>」から。自分の入っている部屋が並び、上に自分の名前（ユーザーID）が出ます。</p>
+<figure>
+<p><img alt="トーク一覧。右上に検索・タスク・新規作成のボタン、自分の名前、「すべて」「1:1 ルーム」「グループ」の切り替え、部屋の行には最後の発言と未読の数" class="screenshot" src="../../../images/screens/talk-list.png" />
+  </p>
+<figcaption>トーク一覧（右上のボタンは左から 検索・<a href="../../advanced/tasks/">タスク</a>・新規作成。PC ではこの左にマルチトークも出ます）</figcaption>
+</figure>
+<div class="admonition tip">
+<p class="admonition-title">通知の案内</p>
+<p>はじめてログインすると、画面の下に「通知を受け取る」の案内が出ます。押すとブラウザの確認が出るので「許可」を選びます。「あとで」を押すと、次に開くまで出なくなります。あとからでも、設定の「この端末で通知を受け取る」で受け取れるようにできます。iPhone では「ホーム画面に追加」から開くよう案内が出ます。詳しくは<a href="../../settings/notification/">通知の設定</a>。</p>
 </div>
 <h2 id="sso">ほかのサイトに Tealus でログインする<a class="headerlink" href="#sso" title="Permanent link">&para;</a></h2>
 <p>社内のポータルなど、管理者が決めたサイトには、Tealus の ID で入れます（v0.12.0、<a href="https://github.com/gamasenninn/tealus/issues/648">#648</a>）。</p>
