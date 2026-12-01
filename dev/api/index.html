@@ -1387,7 +1387,7 @@
   <span class="md-ellipsis">
     
   
-    プロフィール
+    設定・プロフィール
   
 
     
@@ -3991,7 +3991,8 @@
 </tbody>
 </table>
 <h2 id="_21">タスク一覧<a class="headerlink" href="#_21" title="Permanent link">&para;</a></h2>
-<p><a href="../../guide/advanced/tasks/">タスク一覧</a>（v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/661">#661</a>、migration <code>047</code>〜<code>050</code>）の本人の口です。★ <strong>ゲストは 403</strong>。読めるのは自分のタスクだけです。</p>
+<p><a href="../../guide/advanced/tasks/">タスク一覧</a>（v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/661">#661</a>、migration <code>047</code>〜<code>052</code>）の本人の口です。★ <strong>ゲストは 403</strong>。読めるのは自分のタスクと、自分が入っている部屋で人が共有したタスクだけです。</p>
+<p>★ v0.14.0 から、状態（<code>status</code>）は <code>open</code> / <code>done</code> の 2 つで、<strong>保留は区分</strong>（<code>section: held</code>）です。<code>status: 'held'</code> を書くと 400。各タスクは元の投稿のある部屋 <code>source_room_id</code> / <code>source_room_name</code> を返します（「元の会話」の行き先。持ち主がその部屋にいなければ返しません）。</p>
 <table>
 <thead>
 <tr>
@@ -4005,19 +4006,25 @@
 <tr>
 <td>GET</td>
 <td><code>/api/tasks</code></td>
-<td>自分の一覧（<code>status</code>: 省略で <code>open</code> と <code>held</code>／<code>done</code>／<code>held</code>／<code>all</code>、<code>room_id</code> で絞る）</td>
+<td>自分の一覧（<code>status</code>: 省略で残り全部（保留を含む）／<code>done</code>／<code>held</code>（残りのうち区分が保留のもの）／<code>all</code>、<code>room_id</code> で絞る）</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/tasks/shared</code></td>
+<td>自分が入っている部屋で、ほかの人が共有したタスク（見るだけ。済んだものは 7 日まで。<code>room_id</code> で絞る。v0.14.0）</td>
 <td>必要</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/api/tasks</code></td>
-<td>足す（<code>title</code>・<code>note</code>・<code>section</code>（<code>decide</code>/<code>do</code>/<code>waiting</code>/<code>later</code>）・<code>room_id</code>（自分が入っている部屋だけ）・<code>source_message_ids</code>・<code>due_date</code>（<code>YYYY-MM-DD</code>））。201</td>
+<td>足す（<code>title</code>・<code>note</code>・<code>section</code>（<code>decide</code>/<code>do</code>/<code>waiting</code>/<code>later</code>/<code>held</code>）・<code>room_id</code>（自分が入っている部屋だけ）・<code>source_message_ids</code>・<code>due_date</code>（<code>YYYY-MM-DD</code>））。201</td>
 <td>必要</td>
 </tr>
 <tr>
 <td>PATCH</td>
 <td><code>/api/tasks/:taskId</code></td>
-<td>直す（上の欄と <code>status</code>（<code>open</code>/<code>done</code>/<code>held</code>）・<code>sort_order</code>。<code>due_date: null</code> で期限を外す）。無ければ 404</td>
+<td>直す（上の欄と <code>status</code>（<code>open</code>/<code>done</code>）・<code>sort_order</code>・<code>shared</code>（部屋の人に共有。部屋なしでは付けられない、v0.14.0）。<code>due_date: null</code> で期限を外す。<code>room_id</code> を空にすると部屋なし）。無ければ 404</td>
 <td>必要</td>
 </tr>
 <tr>
@@ -4136,6 +4143,10 @@
 </table>
 <h2 id="bot-api">Bot API<a class="headerlink" href="#bot-api" title="Permanent link">&para;</a></h2>
 <p>Bot用ユーザーとしてJWT認証が必要です。</p>
+<div class="admonition warning">
+<p class="admonition-title">★ 「頼んだ人の印」付きの呼び出しは、許した口だけ（v0.14.0、<a href="https://github.com/gamasenninn/tealus/issues/564">#564</a>）</p>
+<p>AI の道具が付ける <code>X-Tealus-Requester</code>（頼んだ人の印）付きの呼び出しは、ログイン・<code>/api/bot</code> 全部・投稿の口・部屋の作成・部屋の削除だけを通し、ほかの口は 403 にします。agent-server の中継も本体の <code>/api/</code> の道だけを流します。人の画面・cc ブリッジ・LINE は印を付けないので変わりません。自前の道具から印を付けて別の口を呼んでいた場合は、ここで断られます。</p>
+</div>
 <table>
 <thead>
 <tr>
@@ -4193,7 +4204,7 @@
 <tr>
 <td>GET</td>
 <td><code>/api/bot/messages/:id/edit-history</code></td>
-<td><strong>メッセージ編集履歴の取得</strong>（v0.3.0〜、text edits + voice / video transcription versions を統合返却、<a href="https://github.com/gamasenninn/tealus/issues/208">#208</a> follow-up、organon daily cycle の edit history 観察用）</td>
+<td><strong>メッセージ編集履歴の取得</strong>（v0.3.0〜、text edits + voice / video transcription versions を統合返却、<a href="https://github.com/gamasenninn/tealus/issues/208">#208</a> follow-up、organon daily cycle の edit history 観察用）。v0.14.0 から本文そのもの <code>text_content</code> も返し、音声・動画の <code>current_content</code> は最新の文字起こし</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -4223,12 +4234,12 @@
 <tr>
 <td>POST</td>
 <td><code>/api/bot/mark-read</code></td>
-<td>既読マーク</td>
+<td>既読マーク。部屋ごとにいちばん新しい 1 件まで既読を進め、<code>count</code>（効いた件数）・<code>ignored</code>・<code>rooms</code> を返す（v0.14.0）</td>
 </tr>
 <tr>
 <td>GET / POST / PATCH</td>
 <td><code>/api/bot/tasks</code>（<code>/:taskId</code>）</td>
-<td><strong>頼んだ人のタスク一覧</strong>を読む・足す・直す（v0.13.0、tealus-mcp v0.19.0 の道具が使う）。★ <strong>機械の口座（<code>is_bot</code>）だけ</strong>（人は 403）・誰の一覧かは <code>X-Tealus-Requester</code> で必須（無ければ 400）・頼んだ人がゲストなら 403。★ <code>status</code> は変えられない（400。済んだと思ったら <code>ai_suggests_done: true</code>）・足すときは <code>status</code>・<code>ai_suggests_done</code> を無視して open から・消す口は無い</td>
+<td><strong>頼んだ人のタスク一覧</strong>を読む・足す・直す（v0.13.0、tealus-mcp v0.19.0 の道具が使う）。<code>:taskId</code> は UUID か画面の番号。<code>GET /api/bot/tasks/shared?room_id=</code> で部屋の共有タスクを読む（AI と頼んだ人の両方がその部屋にいるときだけ、v0.14.0）。★ 保留に入れる・出す・共有の印を変えるのは 400（本人だけ）。頼んだ人が居ない・無効・機械の口座なら 403。★ <strong>機械の口座（<code>is_bot</code>）だけ</strong>（人は 403）・誰の一覧かは <code>X-Tealus-Requester</code> で必須（無ければ 400）・頼んだ人がゲストなら 403。★ <code>status</code> は変えられない（400。済んだと思ったら <code>ai_suggests_done: true</code>）・足すときは <code>status</code>・<code>ai_suggests_done</code> を無視して open から・消す口は無い</td>
 </tr>
 <tr>
 <td>PATCH</td>

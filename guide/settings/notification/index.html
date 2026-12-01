@@ -1399,7 +1399,7 @@
   <span class="md-ellipsis">
     
   
-    プロフィール
+    設定・プロフィール
   
 
     
@@ -2854,7 +2854,7 @@
 <h2 id="_2">プッシュ通知<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p>Tealus はPWAのService Workerを利用したプッシュ通知に対応しています。</p>
 <h3 id="_3">通知の有効化<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
-<p>初めて開くと、画面の上に案内の帯が出ます（v0.12.0）。「<strong>通知を受け取る</strong>」を押すと確認が出るので「許可」を選んでください。「あとで」で閉じても、プロフィールの「この端末で通知を受け取る」からいつでも登録できます。</p>
+<p>初めて開くと、画面の上に案内の帯が出ます（v0.12.0）。「<strong>通知を受け取る</strong>」を押すと確認が出るので「許可」を選んでください。「あとで」で閉じても、設定画面（下のタブの「設定」）の「この端末で通知を受け取る」からいつでも登録できます。</p>
 <div class="admonition warning">
 <p class="admonition-title">iPhone / iPad は、先にホーム画面に追加してください</p>
 <p>Safari のままでは通知が届きません。共有ボタン（□↑）→「<strong>ホーム画面に追加</strong>」で追加し、ホーム画面から Tealus を開いてから登録してください。案内の帯もそう表示します。</p>
@@ -2865,6 +2865,10 @@
 <li>メンション（<code>@名前</code>）</li>
 <li>通話の着信</li>
 </ul>
+<div class="admonition info">
+<p class="admonition-title">音声メッセージの通知は、文字起こしのあとに鳴ります（v0.14.0）</p>
+<p>音声メッセージ（トランシーバーを含む）のプッシュ通知は、文字起こしが終わるのを待ってから鳴らします。<strong>文字起こしが空（無音）なら鳴らしません</strong>。文字起こしに失敗したときや、30 秒を過ぎても終わらないときは鳴らします。開いている画面の中の音は、今までどおりすぐ鳴ります。</p>
+</div>
 <h3 id="_5">通知が来ないとき（意図した動き）<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2891,10 +2895,10 @@
 <h3 id="_6">通知をタップすると<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
 <p>その部屋が開きます。すでに Tealus を開いている窓があれば、その窓で移ります（<a href="https://github.com/gamasenninn/tealus/issues/544">#544</a>）。</p>
 <h3 id="_7">通知が届かない端末<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
-<p>この端末に通知の宛先が無い場合（iPhone で許可をやり直したときなど）、プロフィールに「<strong>この端末で通知を受け取る</strong>」ボタンが出ます。押して登録し直してください（<a href="https://github.com/gamasenninn/tealus/issues/546">#546</a>）。v0.12.0 からは、宛先が 0 本になると画面の上の帯でも案内します（許可の状態に関係なく）。</p>
-<p>宛先があるのに届かないときは、プロフィールの「<strong>登録し直す</strong>」を押してください。</p>
+<p>この端末に通知の宛先が無い場合（iPhone で許可をやり直したときなど）、設定画面に「<strong>この端末で通知を受け取る</strong>」ボタンが出ます。押して登録し直してください（<a href="https://github.com/gamasenninn/tealus/issues/546">#546</a>）。v0.12.0 からは、宛先が 0 本になると画面の上の帯でも案内します（許可の状態に関係なく）。</p>
+<p>宛先があるのに届かないときは、設定画面の「<strong>登録し直す</strong>」を押してください。</p>
 <h2 id="463">ルームごとの通知（<a href="https://github.com/gamasenninn/tealus/issues/463">#463</a>）<a class="headerlink" href="#463" title="Permanent link">&para;</a></h2>
-<p>トーク画面右上の <strong>≡</strong> → 「<strong>このルームの通知</strong>」で、部屋ごとにオン / オフできます（自分の分だけ。1:1 のトークにもあります）。オフにすると、プッシュ通知も画面の中の通知音も止まります。</p>
+<p>トーク画面右上の <strong>≡</strong> → 「<strong>このルームの通知</strong>」で、部屋ごとにオン / オフできます（自分の分だけ。1:1 のトークにもあります）。v0.14.0 から、≡ の中ではこのルームの通知・音声の連続再生（自分の設定）がメンバー一覧より上に出ます。トーク一覧で部屋を<strong>長押し</strong>（PC では右クリック）して「<strong>🔕 このルームの通知を切る</strong>」／「<strong>🔔 このルームの通知を戻す</strong>」でも切り替えられます。オフにすると、プッシュ通知も画面の中の通知音も止まります。</p>
 <p>部屋の管理者は、ルーム設定（管理者）の「<strong>機械の投稿の通知</strong>」で、AI・Bot の投稿でも鳴らすかを選べます（既定は鳴らさない）。各自が「このルームの通知」をオフにしていれば、そちらが優先します。</p>
 <h2 id="pwa-app-badgev024">ホーム画面アイコンの未読バッジ（PWA App Badge、v0.2.4〜）<a class="headerlink" href="#pwa-app-badgev024" title="Permanent link">&para;</a></h2>
 <p>PWA としてホーム画面に追加している場合、<strong>ホーム画面アイコンに未読件数のバッジが表示</strong>されます。Tealus を開かなくても、未読の有無と件数が一目で分かります。</p>
@@ -2916,7 +2920,7 @@
 <li>Tealus を開いて既読化するとバッジは自動で消える</li>
 </ol>
 <h2 id="_9">通知音<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
-<p>新しいメッセージを受信すると通知音が鳴ります。プロフィールの「<strong>メッセージ受信時に通知音を鳴らす</strong>」で切り替えます。</p>
+<p>新しいメッセージを受信すると通知音が鳴ります。設定画面の「<strong>メッセージ受信時に通知音を鳴らす</strong>」で切り替えます。</p>
 <ul>
 <li><strong>アカウントごとの設定</strong>です。どの端末で切り替えても、<strong>すべての端末に効きます</strong>（<a href="https://github.com/gamasenninn/tealus/issues/516">#516</a>）</li>
 <li>切っても<strong>プッシュ通知は届きます</strong>（音だけ鳴らなくなります）。Android では画面の上に帯が出ず、通知の欄に静かに入ります（<a href="https://github.com/gamasenninn/tealus/issues/518">#518</a>）</li>

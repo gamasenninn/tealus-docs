@@ -1385,7 +1385,7 @@
   <span class="md-ellipsis">
     
   
-    プロフィール
+    設定・プロフィール
   
 
     
@@ -2536,6 +2536,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0140-2026121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.14.0 — タスクの保留と共有・音声の通知は文字起こしのあとに（2026年12月1日）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0130-20261127" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3189,6 +3200,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0140-2026121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.14.0 — タスクの保留と共有・音声の通知は文字起こしのあとに（2026年12月1日）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0130-20261127" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3838,6 +3860,31 @@
 <p>以前は本体 CHANGELOG とほぼ同じ内容を二重に持っていましたが、<strong>二重管理は必ず片方が腐り、腐ったときに読者がどちらを信じてよいか判断できません</strong>。そのため詳細は CHANGELOG に一元化し、このページは要約とリンクに絞る方針へ切り替えました。</p>
 <p><strong>v0.4.0 以降</strong>がこの新しい形式です。<strong>v0.3.0 以前</strong>は当時の詳細な記述をそのまま残しています。</p>
 </div>
+<h2 id="v0140-2026121">v0.14.0 — タスクの保留と共有・音声の通知は文字起こしのあとに（2026年12月1日）<a class="headerlink" href="#v0140-2026121" title="Permanent link">&para;</a></h2>
+<p>タスク一覧に<strong>保留</strong>と<strong>部屋の人への共有</strong>を足し、音声メッセージの通知は文字起こしを待ってから鳴らすようにしました（無音なら鳴らしません）。後半はリファクタリングを 48 回重ね、その中で見つけた「黙って困ったことが起きる」所を直しています。</p>
+<p><strong>主な変更</strong></p>
+<ul>
+<li><strong>タスクの保留</strong>（区分の 5 つ目）— 部屋の中のいちばん最後に、題だけ薄く「保留 11/28〜」と出ます。残りの数・期限切れの数には入りません。<strong>部屋の人への共有</strong> — 「直す」で「部屋の人に共有する」。同じ部屋の人の一覧の下に「共有されたもの」として見えます（見るだけ）。ほかに、説明をたたむ・「直す」で部屋を変える・絞った部屋に足す。<a href="../guide/advanced/tasks/">タスク一覧</a></li>
+<li><strong>音声メッセージの通知は文字起こしのあとに</strong>（無音なら鳴らさない。失敗・30 秒を超えたら鳴らす）。トーク一覧の長押しに「<strong>このルームの通知を切る／戻す</strong>」。<a href="../guide/settings/notification/">通知設定</a></li>
+<li>下のタブの「<strong>プロフィール</strong>」が「<strong>設定</strong>」に（画面の見出しは「設定・プロフィール」）。部屋の ≡ では、自分の設定（このルームの通知・音声の連続再生）がメンバー一覧より上に。<a href="../guide/settings/profile/">設定・プロフィール</a></li>
+<li><strong>通行証つきのアプリを足す・URL を変えるのはシステム管理者だけ</strong>（部屋の管理者は残す・外すだけ）。<a href="../admin/app-pass/">アプリの通行証</a></li>
+<li><strong>AI の道具の「頼んだ人の印」付きの呼び出しは、許した口だけ</strong>（<a href="https://github.com/gamasenninn/tealus/issues/564">#564</a>）。<a href="../dev/api/#bot-api">API &gt; Bot API</a></li>
+<li>アシスタントに今日の日付（日本時間）を渡す（期限を「明日まで」から直すときなどに見当で決めなくなりました）</li>
+<li>直した不具合の例: 確認の窓で取り消せない操作も Enter で実行された・日本語の変換中の Enter で窓が閉じた／失敗した口が応答を返さず画面が時間切れまで待った／部屋の作成で知らせが失敗すると同じ部屋が 2 つできた／設定ファイルの先頭の BOM で配達役やルームトリガーが止まった／0 時を越えて開きっぱなしの画面の「今日」「期限切れ」が古いままだった</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">★ 更新時の急所（全員に作業があります。この順で）</p>
+<ol>
+<li>★ <strong>server で <code>npm install</code> し直す</strong>（<code>n3</code> が実行時の依存に移りました。<code>npm ci --omit=dev</code> の環境は入れ直さないと起動直後に落ちます）。client の <code>npm install</code> はその場でビルドするので <code>--ignore-scripts</code> を付けます</li>
+<li>★★ <strong><code>npm run migrate</code></strong>（<code>051</code>・<code>052</code> の 2 本）→ 本体の再起動。未適用があると本体は起動しません</li>
+<li>★ <strong>client のビルドは本体の再起動のあと</strong>（<code>npm run build</code>）。古い画面は保留を描かず、<strong>保留にしたタスクが一覧から消えて見えます</strong>。本体より先にビルドすると、タスクの「元の会話」が別の部屋へ飛びます</li>
+<li>★★ <strong>tealus-mcp が v0.22.0 に</strong>（道具の数は 22 のまま）。再起動の前に <code>npx -y github:gamasenninn/tealus-mcp#v0.22.0 &lt; /dev/null</code> を<strong>最後まで</strong>。PowerShell 5.1 は <code>cmd /c "npx -y github:gamasenninn/tealus-mcp#v0.22.0 &lt; NUL"</code>、Docker は <code>docker exec tealus_agent_server_prod</code> で同じ 1 行。そのあと agent-server を再起動</li>
+<li>★ v0.13.0 の手引きは <code>TRANSCRIPTION_ROOM_EXAMPLES</code> の置き場を agent-server と誤っていました。正しくは <code>server/.env</code>。agent-server 側に書いた人は書き移して本体を再起動</li>
+<li>配達役を使っていれば起こし直す</li>
+<li>★ <strong>051 のあとに v0.13.0 へ切り戻すと、保留にしたタスクは画面に出ません</strong>（データは消えません）。戻すなら先に保留を外しておきます</li>
+</ol>
+</div>
+<p><a href="https://github.com/gamasenninn/tealus/compare/v0.13.0...v0.14.0">変更履歴 v0.13.0...v0.14.0（92 コミット）</a> ／ <a href="https://github.com/gamasenninn/tealus/releases/tag/v0.14.0">リリースページ</a></p>
 <h2 id="v0130-20261127">v0.13.0 — 会話から拾った「人のやること」を、生きている一覧にする（2026年11月27日）<a class="headerlink" href="#v0130-20261127" title="Permanent link">&para;</a></h2>
 <p>会話から AI がまとめたやることを、更新され続ける<strong>タスク一覧</strong>にしました。AI のセッションに <code>@cc-</code> の便を届ける<strong>配達役</strong>と、<strong>CC ブリッジの受け付けを本体で持つ</strong>形も入りました。既読は<strong>人が使っている窓</strong>だけで付くようになりました。</p>
 <p><strong>主な変更</strong></p>

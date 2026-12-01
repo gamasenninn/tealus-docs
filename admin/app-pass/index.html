@@ -1387,7 +1387,7 @@
   <span class="md-ellipsis">
     
   
-    プロフィール
+    設定・プロフィール
   
 
     
@@ -3021,7 +3021,11 @@
 再起動: <strong>要りません</strong>（鍵ファイルは頼まれるたびに読みます）。ただし <code>APP_PASS_KEY_DIR</code> 自体を変えたときは、本体の再起動が要ります。</p>
 </div>
 <h3 id="enable-pass">2. アプリに「通行証を添える」を付ける<a class="headerlink" href="#enable-pass" title="Permanent link">&para;</a></h3>
-<p><strong>部屋のアプリパネル</strong> — 部屋の管理者（またはシステム管理者）が、トーク画面右上の <strong>≡</strong> → ルーム設定の「<strong>ルーム設定（管理者）</strong>」→「<strong>アプリパネル</strong>」で、アプリごとに「<strong>Tealus の通行証を添える</strong>」をオンにします。既定はオフです。グループの部屋だけで設定できます。</p>
+<p><strong>部屋のアプリパネル</strong> — システム管理者が（v0.13.0 までは部屋の管理者も。下の注意）、トーク画面右上の <strong>≡</strong> → ルーム設定の「<strong>ルーム設定（管理者）</strong>」→「<strong>アプリパネル</strong>」で、アプリごとに「<strong>Tealus の通行証を添える</strong>」をオンにします。既定はオフです。グループの部屋だけで設定できます。</p>
+<div class="admonition warning">
+<p class="admonition-title">★ 通行証を新しく付けられるのはシステム管理者だけです（v0.14.0）</p>
+<p>通行証つきのアプリを足す・通行証つきのアプリの URL を変えるのは、システム管理者だけです。部屋の管理者が行うと「通行証つきのアプリを足す・URL を変えるのはシステム管理者だけです」と断られます（403）。部屋の管理者は、すでに付いているものを残す・外すことはできます。画面でも、システム管理者でなければ付いていない「Tealus の通行証を添える」は押せません。</p>
+</div>
 <p><strong>ホーム画面のタブ</strong> — システム管理者が、管理ダッシュボード（<code>/admin</code>）の「<strong>ポータル</strong>」タブで、リンクの登録・編集に出る「<strong>Tealus の通行証を添える</strong>」をオンにします。一覧の「状態」に「<strong>通行証</strong>」の印が付きます。</p>
 <div class="admonition warning">
 <p class="admonition-title">★ <code>http://</code> のアプリには通行証が出ません（<a href="https://github.com/gamasenninn/tealus/issues/607">#607</a>）</p>

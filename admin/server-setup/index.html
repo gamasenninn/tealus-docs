@@ -1387,7 +1387,7 @@
   <span class="md-ellipsis">
     
   
-    プロフィール
+    設定・プロフィール
   
 
     
@@ -3514,11 +3514,11 @@
 <h3 id="db">DBマイグレーション<a class="headerlink" href="#db" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>npm<span class="w"> </span>run<span class="w"> </span>migrate
 </code></pre></div>
-<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜050</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
+<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜052</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
 <div class="admonition danger">
 <p class="admonition-title">★ 更新するときは、必ず migrate を<strong>再起動の前</strong>に</p>
-<p>v0.11.0 以降、<strong><code>034</code> を流さずにサーバーを再起動すると、ログインそのものが失敗します</strong>（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の <code>042</code>（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と <code>npm run migrate</code> を出して起動しません（v0.13.0 は <code>046</code>〜<code>050</code> の 5 本）。</p>
-<p>更新の正しい順序は「コード取得 → 各パッケージで <code>npm install</code>（server・agent-server・rtc-server・client・dashboard。client と dashboard はこれで本番ビルドされます）→ <strong>migrate</strong> → 再起動」です。★ <code>npm run dev</code>（nodemon）で動かしていると、<code>git pull</code> の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの <a href="https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md">upgrade-guide.md</a> にあります。</p>
+<p>v0.11.0 以降、<strong><code>034</code> を流さずにサーバーを再起動すると、ログインそのものが失敗します</strong>（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の <code>042</code>（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と <code>npm run migrate</code> を出して起動しません（v0.13.0 は <code>046</code>〜<code>050</code> の 5 本、v0.14.0 は <code>051</code>・<code>052</code> の 2 本）。</p>
+<p>更新の正しい順序は「コード取得 → 各パッケージで <code>npm install</code>（server・agent-server・rtc-server・dashboard。★ client の <code>npm install</code> はその場で本番ビルドするので <code>--ignore-scripts</code> を付ける）→ <strong>migrate</strong> → 本体の再起動 → <strong>client のビルド</strong>（<code>npm run build</code>）」です。v0.14.0 からは、client を本体より先にビルドしないでください（タスクの「元の会話」が本体の新しい値に頼るため）。★ v0.14.0 では server の <code>npm install</code> を <code>--omit=dev</code> の環境でも入れ直します（<code>n3</code> が実行時の依存に移り、入っていないと起動直後に落ちます）。★ <code>npm run dev</code>（nodemon）で動かしていると、<code>git pull</code> の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの <a href="https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md">upgrade-guide.md</a> にあります。</p>
 </div>
 <div class="admonition danger">
 <p class="admonition-title">★ 台帳より前から動かしている DB は、<code>--baseline-through</code> が要ります</p>
@@ -3583,8 +3583,10 @@
 <p>エージェントサーバーは <code>http://localhost:4000</code> で起動します。</p>
 <div class="admonition warning">
 <p class="admonition-title">★ 更新のあと最初の起動は、tealus-mcp の取得で遅くなります</p>
-<p>本体の agent-server は tealus-mcp を <strong>v0.20.0</strong> に固定して起動します（v0.13.0〜。v0.12.0 は v0.17.0）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を<strong>最後まで</strong> 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、<strong>AI の道具が全部つながりません</strong>。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>npx<span class="w"> </span>-y<span class="w"> </span>github:gamasenninn/tealus-mcp#v0.20.0<span class="w"> </span>&lt;<span class="w"> </span>/dev/null<span class="w">   </span><span class="c1"># Git Bash / Linux / Mac</span>
+<p>本体の agent-server は tealus-mcp を <strong>v0.22.0</strong> に固定して起動します（v0.14.0〜。v0.13.0 は v0.20.0、v0.12.0 は v0.17.0）。版が上がったあとの最初の起動は npx のダウンロードで遅いので、先に次を<strong>最後まで</strong> 1 回流してください。途中で止めるとキャッシュが欠けたまま残り、<strong>AI の道具が全部つながりません</strong>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>npx<span class="w"> </span>-y<span class="w"> </span>github:gamasenninn/tealus-mcp#v0.22.0<span class="w"> </span>&lt;<span class="w"> </span>/dev/null<span class="w">   </span><span class="c1"># Git Bash / Linux / Mac</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>cmd<span class="w"> </span>/c<span class="w"> </span><span class="s2">"npx -y github:gamasenninn/tealus-mcp#v0.22.0 &lt; NUL"</span><span class="w">  </span><span class="c1"># PowerShell 5.1（&lt; が使えないため）</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>tealus_agent_server_prod<span class="w"> </span>npx<span class="w"> </span>-y<span class="w"> </span>github:gamasenninn/tealus-mcp#v0.22.0<span class="w"> </span>&lt;<span class="w"> </span>/dev/null<span class="w">   </span><span class="c1"># Docker（ホストで流してもコンテナには効きません）</span>
 </code></pre></div>
 </div>
 <h3 id="_6">エージェント環境変数<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
