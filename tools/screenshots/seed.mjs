@@ -88,3 +88,19 @@ for (const [who, list] of [[HANAKO, hanakoTasks], [TARO, [sharedByTaro]]]) {
   }
   console.log(`タスクを足した: ${k} 件`);
 }
+
+// リアクションの見本 (付いていなければ付ける。付け外しの切り替えなので、自分の分を見てから)
+const reactionPlan = [
+  ['発注しました。金曜に届く予定です。', HANAKO, '👍'],
+  ['発注しました。金曜に届く予定です。', JIRO, '👍'],
+  ['トナー交換しました。発注をお願いします。', TARO, '🙏'],
+  ['次からは 2 段目の棚ですね。覚えておきます。', TARO, '❤️'],
+];
+for (const [text, who, emoji] of reactionPlan) {
+  const list = await api(who, 'GET', `/rooms/${room.id}/messages?limit=100`);
+  const m = (Array.isArray(list) ? list : list.messages).find(x => x.content === text);
+  if (!m) continue;
+  if ((m.reactions ?? []).some(r => r.emoji === emoji && r.me)) continue;
+  await api(who, 'POST', `/rooms/${room.id}/messages/${m.id}/reactions`, { emoji });
+}
+console.log('リアクションを付けた');

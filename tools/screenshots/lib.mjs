@@ -84,7 +84,7 @@ export async function open(who = HANAKO, { mobile = true, keepBanner = false } =
 }
 
 export async function openTalkList(page) {
-  await page.getByText('トーク', { exact: true }).last().click();
+  await page.goto(cfg.url + '/talk', { waitUntil: 'networkidle' });   // 下のタブが無い画面 (検索など) からでも
   await page.waitForTimeout(1500);
 }
 

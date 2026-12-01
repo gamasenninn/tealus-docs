@@ -11,6 +11,11 @@
 2. コンテキストメニューから「TODO」を選択
 3. TODOタグを選択、または新しいタグを作成
 
+<figure markdown>
+  ![「TODO タグ」の小さな画面。「TODO」のチェック欄と、下に「新しい TODO タグ...」の入力欄と ＋](../../images/screens/todo-add.png){ .screenshot }
+  <figcaption>長押し →「TODO」で出る画面。チェックを付けるとその TODO タグが付き、下の欄で新しい TODO タグを作れます</figcaption>
+</figure>
+
 ## TODOの管理
 
 検索ページのTODOフィルタから、TODOの一覧を管理できます。
