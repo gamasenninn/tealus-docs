@@ -9,7 +9,7 @@ Tealus は **LINE Official Account** からの投稿を Tealus ルームに取�
 ```
 [LINE Official Account]                 [Tealus]
     │                                      │
-    │  ──── webhook (POST /api/line) ──►   │
+    │  ── webhook (POST /api/line/webhook/<秘密のパス>) ──►
     │   text / image / audio / video       │   既存の messages / voice / media
     │   file / sticker / location          │   pipeline に投影
     │                                      │
@@ -84,7 +84,10 @@ step-by-step は本体 repo の **[`setup-line-bridge.md`](https://github.com/ga
 1. LINE Official Account 作成（[LINE Official Account Manager](https://manager.line.biz/) 経由）
 2. Messaging API 有効化 + Channel secret / Channel access token 取得
 3. webhook URL（ngrok / cloudflare tunnel / 公開 HTTPS）を LINE Developers Console に登録
-4. Tealus 側で `.env` に `LINE_CHANNEL_SECRET` / `LINE_CHANNEL_ACCESS_TOKEN` 設定
+4. Tealus 側で `server/.env` に次の 4 つを設定（`server/.env.example` に説明があります）
+    - `LINE_CHANNEL_SECRET`（署名の確かめ）・`LINE_CHANNEL_ACCESS_TOKEN`（画像・音声の取得）
+    - `LINE_WEBHOOK_SECRET_PATH`: 推測されにくい文字列。webhook の URL は `/api/line/webhook/<この値>` になります（3 で登録する URL）
+    - `LINE_BOT_USER_ID`: 投稿者として出す Tealus の機械の口座の ID。**取り込み先の部屋のメンバーに入れておく**必要があります
 5. `server/config/line-group-mappings.json` で LINE group → Tealus room の mapping を書く
 6. dogfood 投稿で 7 type すべての投影を確認
 
