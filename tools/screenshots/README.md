@@ -15,6 +15,7 @@ docs に載せる画面の写真を、**本番の見本の口座**で撮り直�
 cd tools/screenshots
 npm install            # 初回だけ (playwright-core。ブラウザは入っている Chrome を使う)
 node seed.mjs          # 見本の会話・写真・音声を送る (送ってあるものは送らない) + 太郎・次郎の既読
+node ask-ai.mjs        # アシスタントへの見本の頼みごと (画面から送り、返事を待つ)
 node shoot.mjs         # 全部撮る。場面だけなら: node shoot.mjs chat
 git diff --stat ../../docs/images/screens
 ```
@@ -37,6 +38,10 @@ Chrome の場所が違うときは `CHROME_PATH` で渡す。
 
   文字起こしは本体が作る（「見本次郎」が「ミホンツギロウ」になるのは読み違いの見本としてそのまま使っている）
 - 録音の画面は、Chrome の偽のマイク（`--use-fake-device-for-media-stream`）で撮る。送らずにキャンセルする
+
+## ★ REST で書いた文は AI に届かない
+
+本体の `POST /api/rooms/:id/messages` は、本文を置くだけで配信・通知・AI への知らせ (webhook) をしない（本体 `routes/messages.mts` の #9、意図）。画面は Socket.IO で送っている。見本の会話は置くだけで足りるので `seed.mjs` は REST、AI に頼む文は `ask-ai.mjs` が画面から送る。
 
 ## 場面を足す
 
