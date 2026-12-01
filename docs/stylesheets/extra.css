@@ -15,3 +15,9 @@
 .md-typeset .screenshots figure {
   margin: 0;
 }
+
+/* PC 幅で撮った写真 (マルチトークなど) は本文の幅いっぱい */
+.md-typeset img.screenshot.wide {
+  width: 100%;
+  border-radius: 6px;
+}
