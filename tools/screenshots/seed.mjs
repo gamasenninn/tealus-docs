@@ -59,3 +59,26 @@ const after = await api(HANAKO, 'GET', `/rooms/${room.id}/messages?limit=100`);
 const ids = (Array.isArray(after) ? after : after.messages).map(m => m.id);
 for (const who of [TARO, JIRO]) await api(who, 'POST', `/rooms/${room.id}/read`, { message_ids: ids });
 console.log('既読を付けた');
+
+// タスク一覧の見本 (花子の一覧 + 太郎が部屋に共有したもの)。同じ題があれば足さない
+// ★ 期限は撮る日に合わせて動かす (期限切れ・今日まで の印を写すため)
+const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }); };
+const byText = (t) => msgs.find(m => m.content?.startsWith(t))?.id;
+const hanakoTasks = [
+  { title: '来週火曜の予約を予約表で確かめる', section: 'decide', note: '10 時の方の次回。時間が決まっていない', room_id: room.id, source_message_ids: [byText('10 時の方、受付が終わりました')].filter(Boolean), due_date: day(3) },
+  { title: '控えの用紙を 2 部用意する', section: 'do', note: '10 時の田中様の分', room_id: room.id, source_message_ids: [byText('ありがとうございます。10 時の田中様')].filter(Boolean), due_date: day(-1) },
+  { title: '午前の予約 3 件の受付', section: 'do', room_id: room.id, due_date: day(0) },
+  { title: 'トナーの届く日を見本太郎さんに確かめる', section: 'waiting', note: '金曜に届く予定と聞いている', room_id: room.id, source_message_ids: [byText('発注しました。金曜に届く予定です')].filter(Boolean) },
+  { title: '窓口の掲示を新しくする', section: 'later', room_id: room.id },
+  { title: '受付の手順書を見直す', section: 'held', room_id: room.id },
+  { title: '休みの希望を出す', section: 'do' },
+];
+const sharedByTaro = { title: 'トナーを発注する', section: 'do', room_id: room.id, shared: true, source_message_ids: [byText('トナー交換しました')].filter(Boolean) };
+
+for (const [who, list] of [[HANAKO, hanakoTasks], [TARO, [sharedByTaro]]]) {
+  const have = await api(who, 'GET', '/tasks?status=all');
+  const titles = new Set((have.tasks ?? have).map(t => t.title));
+  let k = 0;
+  for (const t of list) if (!titles.has(t.title)) { await api(who, 'POST', '/tasks', t); k++; }
+  console.log(`タスクを足した: ${k} 件`);
+}
