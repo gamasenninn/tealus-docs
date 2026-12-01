@@ -5,7 +5,7 @@
 // ★ 順番に意味がある: login (トーク一覧の未読の数を写す) は、花子が部屋を開く場面より先。
 //   全部撮り直すときは先に `node seed.mjs` (太郎・次郎の既読を付け直す)。
 import fs from 'node:fs';
-const ORDER = ['login', 'chat', 'group'];
+const ORDER = ['login', 'chat', 'group', 'media', 'voice'];
 const all = fs.readdirSync(new URL('./scenes/', import.meta.url)).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4));
 const missing = all.filter(n => !ORDER.includes(n));
 if (missing.length) { console.error(`ORDER に無い場面: ${missing.join(', ')}`); process.exit(1); }

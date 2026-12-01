@@ -30,6 +30,15 @@ export async function api(who, method, p, body) {
   if (!r.ok) throw new Error(`${method} ${p} → ${r.status} ${await r.text()}`);
   return r.status === 204 ? null : r.json();
 }
+/** multipart で送る。files は [[名前, Blob], ...] */
+export async function upload(who, p, field, files) {
+  const token = await tokenOf(who);
+  const fd = new FormData();
+  for (const [name, blob] of files) fd.append(field, blob, name);
+  const r = await fetch(cfg.url + '/api' + p, { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: fd });
+  if (!r.ok) throw new Error(`POST ${p} → ${r.status} ${await r.text()}`);
+  return r.json();
+}
 const tokens = {};
 async function tokenOf(who) {
   if (tokens[who]) return tokens[who];
@@ -52,10 +61,13 @@ export async function sampleRoom(who = HANAKO) {
 
 /** ブラウザを開いて口座でログインした page を返す。mobile=false で PC 幅 */
 export async function open(who = HANAKO, { mobile = true, keepBanner = false } = {}) {
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+  // 録音の画面を撮るために、偽のマイク (ピー音) を許可しておく
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true,
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctx = await browser.newContext(mobile
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
     : { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+  await ctx.grantPermissions(['microphone'], { origin: cfg.url });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   await page.goto(cfg.url, { waitUntil: 'networkidle' });

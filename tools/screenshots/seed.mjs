@@ -1,6 +1,7 @@
 // 見本の部屋に見本の会話を書く。もう書いてある文は書かない (何度走らせてもよい)。
 // 使い方: node seed.mjs
-import { api, sampleRoom, TARO, HANAKO, JIRO } from './lib.mjs';
+import fs from 'node:fs';
+import { api, upload, sampleRoom, TARO, HANAKO, JIRO } from './lib.mjs';
 
 const script = [
   [TARO, 'おはようございます。今日の窓口は 9 時から花子さん、13 時から次郎さんでお願いします。'],
@@ -37,6 +38,20 @@ for (const [who, content, opt] of script) {
   await new Promise(r => setTimeout(r, 1200));
 }
 console.log(`書いた: ${n} 通`);
+
+// 写真 (1 枚と 3 枚) と音声。種類ごとに、まだ無ければ送る
+const kinds = new Set(msgs.map(m => m.type));
+const file = (p, type) => new Blob([fs.readFileSync(new URL(p, import.meta.url))], { type });
+if (!kinds.has('image')) {
+  await upload(TARO, `/rooms/${room.id}/media`, 'files', [['photo-2.png', file('./assets/photo-2.png', 'image/png')]]);
+  await new Promise(r => setTimeout(r, 1200));
+  await upload(JIRO, `/rooms/${room.id}/media`, 'files', ['photo-1.png', 'photo-2.png', 'photo-3.png'].map(f => [f, file('./assets/' + f, 'image/png')]));
+  console.log('写真を送った');
+}
+if (!kinds.has('voice')) {
+  await upload(JIRO, `/rooms/${room.id}/voice`, 'voice', [['voice-sample.wav', file('./assets/voice-sample.wav', 'audio/wav')]]);
+  console.log('音声を送った (文字起こしは本体が続けて作る)');
+}
 
 // 太郎と次郎が最後まで読んだことにする (トーク画面の「既読」の数を出すため)。
 // ★ 花子 (撮る口座) には付けない。トーク一覧の未読の数を写すため

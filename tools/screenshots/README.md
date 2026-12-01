@@ -14,12 +14,29 @@ docs に載せる画面の写真を、**本番の見本の口座**で撮り直�
 ```sh
 cd tools/screenshots
 npm install            # 初回だけ (playwright-core。ブラウザは入っている Chrome を使う)
-node seed.mjs          # 見本の会話を書く (書いてある文は書かない) + 太郎・次郎の既読
+node seed.mjs          # 見本の会話・写真・音声を送る (送ってあるものは送らない) + 太郎・次郎の既読
 node shoot.mjs         # 全部撮る。場面だけなら: node shoot.mjs chat
 git diff --stat ../../docs/images/screens
 ```
 
 Chrome の場所が違うときは `CHROME_PATH` で渡す。
+
+## 見本の写真と音声
+
+- `assets/photo-*.png`: `node make-assets.mjs` で作る見本の写真（実物の写真は使わない）
+- `assets/voice-sample.wav`: Windows の音声合成（Microsoft Haruka）で作った。作り直すとき:
+
+  ```powershell
+  Add-Type -AssemblyName System.Speech
+  $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+  $s.SelectVoice('Microsoft Haruka Desktop')
+  $s.SetOutputToWaveFile("$PWDassetsoice-sample.wav")
+  $s.Speak('見本次郎です。午後の配送が届きました。伝票は窓口の棚に置いておきます。')
+  $s.Dispose()
+  ```
+
+  文字起こしは本体が作る（「見本次郎」が「ミホンツギロウ」になるのは読み違いの見本としてそのまま使っている）
+- 録音の画面は、Chrome の偽のマイク（`--use-fake-device-for-media-stream`）で撮る。送らずにキャンセルする
 
 ## 場面を足す
 
