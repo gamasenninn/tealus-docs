@@ -30,7 +30,7 @@ Chrome の場所が違うときは `CHROME_PATH` で渡す。
   Add-Type -AssemblyName System.Speech
   $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
   $s.SelectVoice('Microsoft Haruka Desktop')
-  $s.SetOutputToWaveFile("$PWDassetsoice-sample.wav")
+  $s.SetOutputToWaveFile("$PWD/assets/voice-sample.wav")
   $s.Speak('見本次郎です。午後の配送が届きました。伝票は窓口の棚に置いておきます。')
   $s.Dispose()
   ```
