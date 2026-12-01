@@ -2952,12 +2952,23 @@
 </tbody>
 </table>
 <p>どちらも admin ロールが必要です。</p>
+<figure>
+<p><img alt="管理ダッシュボードの「ポータル」タブ。上に ユーザー・Webhook・ポータル・アクセスログ・辞書育成・削除された投稿・AIの班 のタブ、ポータルリンク管理の表に 社内ポータル (有効・通行証)・webトランシーバー・マニュアル、右上に「+ リンク追加」" class="screenshot wide" src="../../images/screens/admin-portal.png" />
+  </p>
+<figcaption>管理ダッシュボード（`/admin`）の「ポータル」タブ。ここに足したリンクがホームのタブに並びます（URL はぼかしています）</figcaption>
+</figure>
 <h3 id="admin301">アクセスログ（<code>/admin</code>、<a href="https://github.com/gamasenninn/tealus/issues/301">#301</a>）<a class="headerlink" href="#admin301" title="Permanent link">&para;</a></h3>
 <p>「<strong>最終投稿 / 最終閲覧の集計ビュー</strong>」です。user 単位の運用状況（最後にいつ post したか / 最後にいつ閲覧したか）を一覧化できます。</p>
 <ul>
 <li>採用者が「ゲスト user の最終 access」を確認する運用に活用</li>
 <li>将来の Audit log / 採用者保護 trap 分析の基盤として位置付け</li>
+<li>行を押すと、その人の部屋ごとの内訳が開きます</li>
 </ul>
+<figure>
+<p><img alt="「アクセスログ」タブ。説明文の下に、表示名・権限・最終投稿・最終閲覧・最終アクティブの表 (見本の口座と BOT の行)" class="screenshot wide" src="../../images/screens/admin-access-log.png" />
+  </p>
+<figcaption>アクセスログ（写真では見本の口座と BOT 以外の行を外しています）</figcaption>
+</figure>
 <h3 id="courier">AIの班（<code>/admin</code>、v0.13.0）<a class="headerlink" href="#courier" title="Permanent link">&para;</a></h3>
 <p><strong>配達役</strong>（<code>@cc-{班}</code> の便を、herdr の中で動く Claude Code のセッションに届ける別プロセス。本体 docs/12）が届けている班ごとの様子を並べます。システム管理者だけが見られ（<code>GET /api/admin/courier</code>）、開いているあいだ 10 秒ごとに読み直します。</p>
 <table>
@@ -2991,7 +3002,13 @@
 <li>確認待ちの班には、行の下に開き方（<code>herdr</code> → その班 → 答える → Ctrl+B → q）が出ます。<strong>Tealus からは答えられません</strong></li>
 <li>確認待ちが 10 分続くと、<a href="../automation/#watchdogs">見張り</a>が業務メモにも知らせます</li>
 <li>配達役を使っていなければ「配達役の鼓動がまだありません」と出るだけです</li>
+<li>配達役が何台かあるとき（別のマシンの配達役など）は、<strong>配達役ごとに表が分かれ</strong>、それぞれの「最後の鼓動」が上に出ます</li>
 </ul>
+<figure>
+<p><img alt="「AIの班」タブ。「バックアップマシン班 の最後の鼓動」の下に dbbackup の行、「配達役 の最後の鼓動」の下に lp・docs (作業中)・hks-ec・kairos・tealus・organon・support・ontology の行。列は 班・状態・新着・この状態はいつから" class="screenshot wide" src="../../images/screens/admin-courier.png" />
+  </p>
+<figcaption>AIの班（配達役ごとに表が分かれる）</figcaption>
+</figure>
 <h2 id="_3">エージェント管理<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <h3 id="_4">エージェント一覧<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
 <p>登録済みのエージェント（Botユーザー）が一覧表示されます。</p>

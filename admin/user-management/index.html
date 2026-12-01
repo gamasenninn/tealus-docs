@@ -2913,7 +2913,12 @@
 <h2 id="_2">管理画面へのアクセス<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p>管理者ロール（<code>admin</code>）を持つユーザーのみアクセス可能です。</p>
 <h2 id="_3">ユーザー一覧<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>登録済みのすべてのユーザーが一覧表示されます。</p>
+<p>登録済みのすべてのユーザーが一覧表示されます。列はユーザーID・表示名・権限（管理者／一般／BOT）・状態（有効／無効）・作成日で、右の <strong>︙</strong> から編集などを選びます。新しく作るのは右上の「<strong>+ ユーザー追加</strong>」です。</p>
+<figure>
+<p><img alt="管理ダッシュボードの「ユーザー」タブ。ユーザー管理の表 (ユーザーID・表示名・権限・状態・作成日・操作) に BOT の口座と見本太郎・見本花子・見本次郎、右上に「+ ユーザー追加」" class="screenshot wide" src="../../images/screens/admin-users.png" />
+  </p>
+<figcaption>ユーザー一覧（写真では見本の口座と BOT 以外の行を外しています）</figcaption>
+</figure>
 <h2 id="_4">ユーザーの作成<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2971,6 +2976,11 @@
 </ul>
 <h2 id="deleted-messages">削除された投稿を戻す<a class="headerlink" href="#deleted-messages" title="Permanent link">&para;</a></h2>
 <p>消された投稿の本文は、システム管理者だけが見られる所に残ります（v0.12.0。migration <code>043</code>）。管理ダッシュボード（<code>/admin</code>）の「<strong>削除された投稿</strong>」に新しい順で 100 件出て、確かめてから「戻す」で元の場所に戻せます。検索・AI など本文を読む口からは、今までどおり見えません。v0.12.0 より前に消したものは戻せません。</p>
+<figure>
+<p><img alt="「削除された投稿」タブ。消した日時・部屋・送った人・消した人・本文の表に、見本の部屋で消した 3 件 (@アシスタント 宛ての頼みごと)、右に「戻す」" class="screenshot wide" src="../../images/screens/admin-deleted.png" />
+  </p>
+<figcaption>削除された投稿（写真では見本の部屋の行だけを残しています）</figcaption>
+</figure>
 <h2 id="bot-admin-rights">機械のアカウントとシステム管理者の権限<a class="headerlink" href="#bot-admin-rights" title="Permanent link">&para;</a></h2>
 <ul>
 <li>機械（AIエージェント）のアカウントは、メンバーを招待できません（上の「社外の窓口」が自分の部屋に社員を足す場合だけ例外）</li>
