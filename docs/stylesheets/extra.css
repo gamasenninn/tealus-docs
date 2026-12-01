@@ -1,0 +1,17 @@
+/* 画面の写真 (スマホ幅 390px を 2 倍で撮ったもの) */
+.md-typeset img.screenshot {
+  width: 280px;
+  max-width: 100%;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.md-typeset .screenshots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.md-typeset .screenshots figure {
+  margin: 0;
+}
