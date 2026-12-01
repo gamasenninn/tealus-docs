@@ -110,3 +110,14 @@ export async function shot(page, name, clip) {
   await page.screenshot({ path: path.join(OUT, name + '.png'), clip: c });
   console.log('  ' + name + '.png');
 }
+
+/** 要素 1 つだけを撮る (周りに少し余白を付ける) */
+export async function shotEl(page, locator, name, pad = 8) {
+  await locator.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const b = await locator.boundingBox();
+  const vp = page.viewportSize();
+  await page.screenshot({ path: path.join(OUT, name + '.png'),
+    clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: Math.min(vp.width, b.width + pad * 2), height: b.height + pad * 2 } });
+  console.log('  ' + name + '.png');
+}

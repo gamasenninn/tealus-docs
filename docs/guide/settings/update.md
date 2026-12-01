@@ -24,6 +24,12 @@ v0.7.0（[#355](https://github.com/gamasenninn/tealus/issues/355) / [#356](https
 
 **設定画面（下のタブの「設定」）の下部にビルド ID が常時表示されています。**
 
+
+<figure markdown>
+  ![設定画面のいちばん下。「キャッシュクリア&リロード」「ログアウト」のボタンと、その下に「build 2026-12-01 13:45 a3eed0e0」](../../images/screens/settings-bottom.png){ .screenshot }
+  <figcaption>いちばん下の「build …」がビルド ID（日時とコミットの印）</figcaption>
+</figure>
+
 実機が新旧どちらの版なのかを目視で確かめられる唯一の手段です。「更新したはずなのに直っていない」というときは、まずここを確認してください。
 
 ## それでも更新されないとき
