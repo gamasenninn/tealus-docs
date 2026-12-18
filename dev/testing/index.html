@@ -2806,7 +2806,7 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># 型検査（tsc --noEmit）</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>npm<span class="w"> </span>run<span class="w"> </span>test:rls<span class="w">   </span><span class="c1"># RLS を効かせた口座 3 つで流す（v0.15.0。下の前準備が要る）</span>
 </code></pre></div>
-<p><code>test:rls</code> の前準備（1 回だけ。口座の名前とパスワードは <code>scripts/test-rls.mjs</code> の既定に合わせる）:</p>
+<p><code>test:rls</code> の前準備（1 回だけ、<strong>リポジトリ直下で</strong>。口座の名前とパスワードは <code>scripts/test-rls.mjs</code> の既定に合わせる）:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-p<span class="w"> </span><span class="m">5433</span><span class="w"> </span>-U<span class="w"> </span>tealus_test<span class="w"> </span>-d<span class="w"> </span>tealus_test<span class="w"> </span>-v<span class="w"> </span><span class="nv">app_password</span><span class="o">=</span>tealus_app<span class="w"> </span>-v<span class="w"> </span><span class="nv">system_password</span><span class="o">=</span>tealus_system<span class="w"> </span>-v<span class="w"> </span><span class="nv">agent_password</span><span class="o">=</span>tealus_agent<span class="w"> </span>-f<span class="w"> </span>server/scripts/rls-roles.sql
 </code></pre></div>
 <p>テスト用DBは Docker Compose で Port 5433 に起動されます。テストは <code>--runInBand</code>（直列実行）で走ります。</p>
