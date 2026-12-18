@@ -1322,6 +1322,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2887,6 +2915,14 @@
 </tbody>
 </table>
 <p>mappings file は object form（D2 推奨）と pure string form（後方互換）の <strong>両形式に対応</strong>しています。</p>
+<div class="admonition warning">
+<p class="admonition-title">環境変数 <code>LINE_GROUP_TO_ROOM</code> で対応表を書いている場合（v0.15.0）</p>
+<p>本体の記録に「ファイルへ移して」の warn が 1 回出ます。<code>server/config/line-group-mappings.json</code> へ移してください（今は止まりません）。</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">同じ便の再送は捨てます（v0.15.0）</p>
+<p>LINE が同じ便をもう一度届けたときに 2 回投稿されていたのを直しました。画像・音声の取得にも時間切れが付き、取得が詰まって後ろの便が遅れることがなくなりました。</p>
+</div>
 <h2 id="line-spec">LINE 公式 spec 準拠 — 「ダンマリ」回避設計<a class="headerlink" href="#line-spec" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

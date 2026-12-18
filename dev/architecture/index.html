@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2257,7 +2285,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#row-level-securityrls" class="md-nav__link">
+  <a href="#rls" class="md-nav__link">
     <span class="md-ellipsis">
       
         Row Level Security（RLS）
@@ -2296,60 +2324,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#default-url-socketio" class="md-nav__link">
+  <a href="#url-socketio" class="md-nav__link">
     <span class="md-ellipsis">
       
-        default 経路: URL を Socket.IO で配信
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#legacy-mediasoup-plaintransport" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        legacy 経路: mediasoup PlainTransport
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="legacy 経路: mediasoup PlainTransport">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#plaintransport" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PlainTransport の仕組み
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ffmpeg" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ffmpeg パラメータ
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        経路の選択
+        経路: URL を Socket.IO で配信
       
     </span>
   </a>
@@ -2362,7 +2340,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         本体の設計書
@@ -2983,7 +2961,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#row-level-securityrls" class="md-nav__link">
+  <a href="#rls" class="md-nav__link">
     <span class="md-ellipsis">
       
         Row Level Security（RLS）
@@ -3022,60 +3000,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#default-url-socketio" class="md-nav__link">
+  <a href="#url-socketio" class="md-nav__link">
     <span class="md-ellipsis">
       
-        default 経路: URL を Socket.IO で配信
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#legacy-mediasoup-plaintransport" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        legacy 経路: mediasoup PlainTransport
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="legacy 経路: mediasoup PlainTransport">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#plaintransport" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PlainTransport の仕組み
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ffmpeg" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ffmpeg パラメータ
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        経路の選択
+        経路: URL を Socket.IO で配信
       
     </span>
   </a>
@@ -3088,7 +3016,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         本体の設計書
@@ -3121,7 +3049,7 @@
 <h1 id="_1">アーキテクチャ<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <h2 id="phase-4">システム全体構成 — Phase 4 中盤<a class="headerlink" href="#phase-4" title="Permanent link">&para;</a></h2>
 <p><img alt="Phase 4 中盤 アーキテクチャ" src="../../images/phase4-architecture.svg" /></p>
-<p>Phase 4 中盤 (2026-05) の構成図。Light v1 / Light v2 (codex SDK backed) / Deep agent の 3 tier、cc-tealus bridge、HTTP transport (cross-machine 構成、<code>/mcp</code> proxy) を含む完成 phase。詳細な component 説明は本 page 以降を参照。</p>
+<p>Phase 4 中盤 (2026-05) の構成図。Light v1 / Light v2 (codex SDK backed) / Deep agent の 3 tier、cc-tealus bridge、HTTP transport (cross-machine 構成、<code>/mcp</code> proxy) を含む完成 phase。詳細な component 説明は本 page 以降を参照。★ 図の <code>/mcp</code> proxy（HTTP transport の中継）は v0.15.0 で消えました（今は stdio + <code>TEALUS_API_URL</code> でつなぐ。<a href="../mcp/">MCP Server</a>）。</p>
 <div class="admonition note">
 <p class="admonition-title">図は 2026-05 時点のスナップショットです</p>
 <p>サービス構成そのものは現在も同じですが、図中の細部にはその後変わったものがあります。<strong>MCP ツールは 19</strong>（tealus-mcp v0.15.0 以降、<a href="../mcp/">MCP Server</a>）、<strong>コードは全レイヤー TypeScript 化</strong>され <code>.mts</code> を直接実行する構成（下記「実行モデル」）、<strong>画像生成は <code>gpt-image-1</code></strong> です。</p>
@@ -3140,7 +3068,7 @@
 <p>詳細な architecture は <a href="../../concepts/organic-ontology/">organic ontology 概念設計</a> を参照。Codex Deep agent + Light v1/v2 すべての agent path で <strong>5/16 4 round → 0 round transition</strong> が N=2 evidence として再現された <strong>「組織記憶辞書が動作する道具に転化した」</strong> v0.3.0 release narrative の core 技術構成です。</p>
 <div class="admonition info">
 <p class="admonition-title">RTC Server はオプショナル</p>
-<p>RTC Server は <strong>通話機能</strong> および <strong>TTS の legacy 配信経路</strong>（<code>TTS_BROADCAST_MEDIASOUP=true</code>）で利用されます。default の TTS 配信は Socket.IO で URL を配る形のため、TTS のみ利用するなら RTC Server なしで動作します。Mac / Windows ホスト含めた幅広い環境で立ち上げやすくなりました。</p>
+<p>RTC Server は <strong>通話・トランシーバー</strong>で利用されます。TTS 配信は Socket.IO で URL を配る形のため、TTS のみ利用するなら RTC Server なしで動作します（mediasoup へ流す古い経路は v0.15.0 で消えました）。Mac / Windows ホスト含めた幅広い環境で立ち上げやすくなりました。</p>
 </div>
 <h3 id="ascii-reference">詳細 ASCII reference<a class="headerlink" href="#ascii-reference" title="Permanent link">&para;</a></h3>
 <p>SVG 図の構造を grep 可能な形で残した詳細 reference (基本 service 構成、port、proxy 関係):</p>
@@ -3168,7 +3096,7 @@
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│  │     :5432             │  │  Socket.IO の中)  │ │
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│  └───────────────────────┘  └─────────────────┘ │
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>└──────────┬──────────────────────┬────────────────┘
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>           │ Webhook              │ Proxy（通話 / TTS legacy / /mcp HTTP transport）
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>           │ Webhook              │ Proxy（通話）
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>           ▼                      ▼
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>┌──────────────────┐   ┌──────────────────────────┐
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│  Agent Server    │   │  RTC Server (オプショナル) │
@@ -3313,7 +3241,7 @@
 </tr>
 <tr>
 <td><code>db/</code></td>
-<td>DB接続・マイグレーション（001〜052、台帳 <code>schema_migrations</code>）。★ 未適用があると本体は名前と <code>npm run migrate</code> を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動）</td>
+<td>DB接続・マイグレーション（001〜057、台帳 <code>schema_migrations</code>）。★ 未適用があると本体は名前と <code>npm run migrate</code> を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動）</td>
 </tr>
 <tr>
 <td><code>utils/</code></td>
@@ -3366,11 +3294,11 @@
 <tbody>
 <tr>
 <td><code>users</code></td>
-<td>ユーザー（ユーザーID・表示名・アバター・ロール）</td>
+<td>ユーザー（ユーザーID・表示名・アバター・ロール）。管理者がパスワードを入れ直した時刻 <code>password_changed_at</code>（056、v0.15.0。それより前の鍵は断る）</td>
 </tr>
 <tr>
 <td><code>rooms</code></td>
-<td>トークルーム（direct/group）</td>
+<td>トークルーム（direct/group）。モニターに出さない印 <code>hide_from_monitor</code>（057、v0.15.0）</td>
 </tr>
 <tr>
 <td><code>room_members</code></td>
@@ -3433,8 +3361,14 @@
 </tr>
 </tbody>
 </table>
-<h3 id="row-level-securityrls">Row Level Security（RLS）<a class="headerlink" href="#row-level-securityrls" title="Permanent link">&para;</a></h3>
-<p><code>messages</code>、<code>room_members</code>、<code>message_reads</code> テーブルにRLSが有効です。<code>current_setting('app.current_user_id', true)</code> でユーザーを識別し、自分が参加しているルームのデータのみアクセス可能です。</p>
+<h3 id="rls">Row Level Security（RLS）<a class="headerlink" href="#rls" title="Permanent link">&para;</a></h3>
+<p>v0.15.0 の migration <code>053</code>〜<code>055</code> で、<strong>20 表</strong>に「部屋に入っていない人には行を見せない・書かせない」決まりを張りました（<a href="https://github.com/gamasenninn/tealus/issues/673">#673</a>・<a href="https://github.com/gamasenninn/tealus/issues/674">#674</a>、本体 docs/17）。<code>app.current_user_id</code> で利用者を識別します。</p>
+<ul>
+<li>★ <strong>効くのは、口座を分けて <code>RLS_CONTEXT=1</code> にしたときだけ</strong>です（任意）。表の持ち主・全権の口座には決まりが効かないので、DB の口座が 1 つのまま（今までどおり）なら動きは変わりません</li>
+<li>効かせるときは、表の持ち主（<code>DB_OWNER_USER</code>）・人のいない仕事用（<code>DB_SYSTEM_USER</code>）・agent-server 用（<code>DB_AGENT_USER</code>。読むのは 9 表・書くのは <code>agent_contexts</code> だけ）の口座を分けます（<a href="../../admin/server-setup/#rls">サーバー構築 &gt; RLS</a>）</li>
+<li>利用者なし（ログインの前の口）には、公開済みのお知らせも見せません（<code>055</code>）</li>
+<li>以前この節は「<code>messages</code>・<code>room_members</code>・<code>message_reads</code> に RLS が有効」と書いていましたが、001 の古い決まりは本体が口座 1 つで動いていたため効いていませんでした。053 で外して張り直しています</li>
+</ul>
 <h2 id="_6">認証フロー<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>POST /api/auth/login { login_id, password }
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    ↓ bcryptで検証
@@ -3446,9 +3380,13 @@
 </code></pre></div>
 <p>Socket.IO接続時も <code>handshake.auth.token</code> でJWTを検証します。</p>
 <h2 id="tts">TTS 音声合成パイプライン<a class="headerlink" href="#tts" title="Permanent link">&para;</a></h2>
-<p>AIエージェントの回答を音声で読み上げる経路には <strong>default（Socket.IO で URL を配信）</strong> と <strong>legacy（mediasoup PlainTransport）</strong> の 2 種類があります。default は rtc-server なしで動作するため、Mac / Windows を含む全プラットフォームでセットアップが容易です。</p>
-<h3 id="default-url-socketio">default 経路: URL を Socket.IO で配信<a class="headerlink" href="#default-url-socketio" title="Permanent link">&para;</a></h3>
-<p>環境変数 <code>TTS_BROADCAST_MEDIASOUP</code> が未設定または <code>false</code> のときの default 経路です（<a href="https://github.com/gamasenninn/tealus/issues/189">#189</a>）。</p>
+<p>AIエージェントの回答は、<strong>音声の URL を Socket.IO で配り、各端末が取りに行く</strong>形で読み上げます。rtc-server なしで動作します。</p>
+<div class="admonition note">
+<p class="admonition-title">mediasoup へ流す古い経路は v0.15.0 で消えました</p>
+<p>以前は <code>TTS_BROADCAST_MEDIASOUP=true</code> で、mediasoup の PlainTransport（ffmpeg → Opus RTP）へ音声を注入する legacy 経路を選べました。v0.15.0 で、この設定と rtc-server の <code>tts-speak</code>・<code>tts-reader</code>（<code>TTS_READER_*</code>）・声の見本 <code>tts-sample-all</code> を消しました。書いてあっても読みません。影響を受けるのは専用の受信機（トランシーバーゲート）を使っていた環境だけです。あわせて、rtc-server の入口 <code>/ws</code> の「同じマシンから直接なら鍵なしで通す」例外も消えました。</p>
+</div>
+<h3 id="url-socketio">経路: URL を Socket.IO で配信<a class="headerlink" href="#url-socketio" title="Permanent link">&para;</a></h3>
+<p><a href="https://github.com/gamasenninn/tealus/issues/189">#189</a> で入った経路です。v0.15.0 から、自動の読み上げは<strong>その人が最後に触った端末 1 台</strong>だけで鳴り、部屋の設定 <code>tts_read_senders</code> で選んだ人の投稿も読みます（本体 docs/07 §3.4）。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>agent-server: speakMessage(roomId, text)
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  → テキスト前処理（Markdown除去・URL省略・500文字制限）
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  → 部屋の設定でエンジンを決める（Aivis / OpenAI / Gemini、#444）→ 音声バイナリ
@@ -3490,104 +3428,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="legacy-mediasoup-plaintransport">legacy 経路: mediasoup PlainTransport<a class="headerlink" href="#legacy-mediasoup-plaintransport" title="Permanent link">&para;</a></h3>
-<p>環境変数 <code>TTS_BROADCAST_MEDIASOUP=true</code> を設定したとき、または既存運用との互換性が必要な場合に利用します。mediasoup の <strong>PlainTransport</strong> で WebRTC スタックなしに音声を注入する経路です。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>agent-server: speakMessage(roomId, text)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  → テキスト前処理（Markdown除去・URL省略・500文字制限）
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  → Aivis Cloud API (HTTPS POST) → WAV バイナリ
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  → sendViaPlainTransport(wavFile, roomId)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      ├── WebSocket → rtc-server (localhost:3100)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>      ├── join → createPlainTransport(comedia: true)
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>      ├── plainProduce(ssrc: 1111)
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>      ├── Consumer セットアップ待ち 2秒
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>      └── ffmpeg → Opus RTP → PlainTransport → Router
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>          → WebRTC Consumer → ブラウザで再生
-</code></pre></div>
-<h4 id="plaintransport">PlainTransport の仕組み<a class="headerlink" href="#plaintransport" title="Permanent link">&para;</a></h4>
-<p>通常の WebRTC 通話では、ブラウザ間で DTLS/SRTP を使った暗号化通信を行います。一方 PlainTransport は <strong>暗号化なしの RTP/RTCP を直接受け取る</strong>トランスポートで、サーバーサイドの音声ソース（ffmpeg 等）から mediasoup に音声を注入する用途に適しています。</p>
-<p><strong>comedia モード</strong>: 送信元の IP:port を事前に指定する代わりに、最初の RTP パケットから自動検知します。ローカルホスト内の通信で利用しています。</p>
-<h4 id="ffmpeg">ffmpeg パラメータ<a class="headerlink" href="#ffmpeg" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ffmpeg<span class="w"> </span>-re<span class="w"> </span>-i<span class="w"> </span>&lt;wavFile&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>-af<span class="w"> </span><span class="nv">adelay</span><span class="o">=</span><span class="m">300</span><span class="p">|</span><span class="m">300</span>,apad<span class="o">=</span><span class="nv">pad_dur</span><span class="o">=</span>500ms<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-c:a<span class="w"> </span>libopus<span class="w"> </span>-ac<span class="w"> </span><span class="m">2</span><span class="w"> </span>-ar<span class="w"> </span><span class="m">48000</span><span class="w"> </span>-b:a<span class="w"> </span>32k<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-f<span class="w"> </span>rtp<span class="w"> </span>-ssrc<span class="w"> </span><span class="m">1111</span><span class="w"> </span>-payload_type<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>rtp://127.0.0.1:&lt;port&gt;
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>パラメータ</th>
-<th>値</th>
-<th>説明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>-re</code></td>
-<td>—</td>
-<td>リアルタイム速度で送信</td>
-</tr>
-<tr>
-<td><code>adelay=300\|300</code></td>
-<td>300ms</td>
-<td>頭切れ防止の先頭無音</td>
-</tr>
-<tr>
-<td><code>apad=pad_dur=500ms</code></td>
-<td>500ms</td>
-<td>尻切れ防止の末尾無音</td>
-</tr>
-<tr>
-<td><code>-c:a libopus</code></td>
-<td>Opus</td>
-<td>コーデック</td>
-</tr>
-<tr>
-<td><code>-ar 48000</code></td>
-<td>48kHz</td>
-<td>サンプリングレート</td>
-</tr>
-<tr>
-<td><code>-b:a 32k</code></td>
-<td>32kbps</td>
-<td>ビットレート</td>
-</tr>
-<tr>
-<td><code>-ssrc 1111</code></td>
-<td>固定値</td>
-<td>RTP ストリーム識別子</td>
-</tr>
-<tr>
-<td><code>-payload_type 100</code></td>
-<td>100</td>
-<td>mediasoup と合わせた PT 番号</td>
-</tr>
-</tbody>
-</table>
-<h3 id="_7">経路の選択<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>状況</th>
-<th>推奨経路</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>新規導入 / Mac / Windows / Docker で簡素化したい</td>
-<td><strong>default</strong>（URL を Socket.IO で配る）</td>
-</tr>
-<tr>
-<td>既存の mediasoup 運用と互換性を維持したい</td>
-<td>legacy（<code>TTS_BROADCAST_MEDIASOUP=true</code>）</td>
-</tr>
-<tr>
-<td>通話機能と音声 mixing を共通インフラで処理したい</td>
-<td>legacy</td>
-</tr>
-</tbody>
-</table>
-<h2 id="_8">本体の設計書<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h2 id="_7">本体の設計書<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <p>機能ごとの設計と、その判断の理由（実測・やめたこと・受け入れた穴）は本体リポジトリの <code>docs/</code> にあります。新しい機能に手を入れる前に、該当するものを読んでください。</p>
 <table>
 <thead>
@@ -3627,7 +3468,7 @@
 </tr>
 <tr>
 <td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/14_CCブリッジを本体へ.md">14_CCブリッジを本体へ.md</a></td>
-<td><code>@cc-</code> の受け付けを本体で持つ <code>CC_INTAKE=server</code>（<a href="../agents/#cc-intake">受け付けを本体で持つ</a>）</td>
+<td><code>@cc-</code> の受け付けを本体で持つ（v0.15.0 から設定によらず本体だけ。<a href="../agents/#cc-intake">受け付けは本体が持つ</a>）</td>
 </tr>
 <tr>
 <td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/15_部屋の直し例で補正する.md">15_部屋の直し例で補正する.md</a></td>
@@ -3636,6 +3477,18 @@
 <tr>
 <td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/16_タスク一覧設計.md">16_タスク一覧設計.md</a></td>
 <td>会話から AI がまとめた「人のやること」の一覧（<a href="../../guide/advanced/tasks/">タスク一覧</a>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/17_RLSを効かせる.md">17_RLSを効かせる.md</a></td>
+<td>部屋に入っていない人には DB が行を見せない（<a href="#rls">RLS</a>、任意）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/18_ローカルハーネスLH設計.md">18_ローカルハーネスLH設計.md</a></td>
+<td>手元の LLM でアシスタントを試す実験の CLI <code>npm run lh</code>（v0.15.0、既定は切ってある。本番の振り分けは使わない）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gamasenninn/tealus/blob/main/docs/19_モニター画面設計.md">19_モニター画面設計.md</a></td>
+<td>入っている部屋の投稿が流れる壁の画面（<a href="../../guide/advanced/monitor/">モニター画面</a>）</td>
 </tr>
 </tbody>
 </table>

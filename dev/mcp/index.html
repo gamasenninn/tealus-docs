@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3312,6 +3340,10 @@
 <p>症状としては、認証が通らず接続エラーになる、または接続先がローカル開発環境にずれます。設定変更後は MCP クライアント（Claude Code 等）の <strong>再起動</strong> が必要です。</p>
 </div>
 <h2 id="http-transport">HTTP transport（cross-machine 構成、v0.12.0+）<a class="headerlink" href="#http-transport" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">★ 本体の <code>/mcp</code> 中継は v0.15.0 で消えました</p>
+<p>下の「本体の <code>/mcp</code> を通して tealus-mcp の HTTP 待ち受け（3200）へつなぐ」形は、v0.15.0 で本体から中継ごと消えました（今は 404。<code>MCP_HTTP_URL</code>・<code>MCP_HTTP_PORT</code> は書いても読みません）。別のマシンの Claude Code は、<strong>stdio + <code>TEALUS_API_URL</code>（外から届く本体の URL）</strong>でつないでください（本体の <a href="https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-remote.md">setup-cc-remote.md</a>）。stdio で使っている環境（ほぼ全員）は何もしなくてかまいません。以下は経緯として残しています。</p>
+</div>
 <p>tealus-mcp は <strong>stdio</strong>（default）と <strong>HTTP</strong>（opt-in）の 2 transport を提供します（<a href="https://github.com/gamasenninn/tealus/issues/264">tealus #264</a> Phase 1 alpha）。stdio path は <strong>既存採用者環境を無変更で動かす</strong> ために default 維持、HTTP は <strong>cross-machine 構成</strong>（Tealus 本体と MCP クライアントが別マシン）で必要な選択肢です。</p>
 <h3 id="_4">構成図<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[Claude Code (マシン A)]              [Tealus サーバ (マシン B)]

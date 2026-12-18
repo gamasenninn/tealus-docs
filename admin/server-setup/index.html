@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1948,6 +1976,17 @@
     <span class="md-ellipsis">
       
         DBマイグレーション
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RLS（任意、v0.15.0）
       
     </span>
   </a>
@@ -3011,6 +3050,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RLS（任意、v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3242,7 +3292,7 @@
 </div>
 <div class="admonition info">
 <p class="admonition-title">TTS のみなら rtc-server は不要</p>
-<p>v0.1.x の default の TTS 配信は Socket.IO で URL を配る形のため、TTS だけ使うなら <strong>+RTC 構成は不要</strong>です。WebRTC 通話機能を使う場合、または <code>TTS_BROADCAST_MEDIASOUP=true</code> で legacy mediasoup TTS を使う場合のみ rtc-server が必要になります。</p>
+<p>TTS の配信は Socket.IO で URL を配る形のため、TTS だけ使うなら <strong>+RTC 構成は不要</strong>です。rtc-server が要るのは、WebRTC 通話・トランシーバーを使う場合だけです（読み上げを mediasoup へ流す古い道 <code>TTS_BROADCAST_MEDIASOUP</code> は v0.15.0 で消えました）。</p>
 </div>
 <h3 id="dockerfile">各 Dockerfile の概要<a class="headerlink" href="#dockerfile" title="Permanent link">&para;</a></h3>
 <table>
@@ -3462,9 +3512,9 @@
 <td>★ <strong>server が読む</strong>。音声文字起こしモデル（<a href="https://github.com/gamasenninn/tealus/issues/284">#284</a>。<code>gpt-4o-transcribe</code> は無音やノイズで業務無線らしい文を作る幻覚が出たため既定から外した）</td>
 </tr>
 <tr>
-<td><code>AGENT_URL</code> / <code>RTC_URL</code> / <code>MCP_HTTP_URL</code></td>
-<td><code>http://localhost:{AGENT_PORT / RTC_PORT / MCP_HTTP_PORT}</code></td>
-<td>server が中継する先（<a href="https://github.com/gamasenninn/tealus/issues/556">#556</a>）。agent-server・rtc-server・MCP を<strong>別のホストやコンテナ</strong>で動かすときに指定。★ Docker フルデプロイ（<code>docker-compose.full.yml</code>）が設定するのは <strong><code>AGENT_URL</code> だけ</strong>です。rtc-server（<code>docker-compose.rtc.yml</code>、<code>network_mode: host</code>）を併用するときは、<strong>server コンテナから届くアドレスを <code>RTC_URL</code> に</strong>設定してください（コンテナの中の <code>localhost</code> はホストではありません）</td>
+<td><code>AGENT_URL</code> / <code>RTC_URL</code></td>
+<td><code>http://localhost:{AGENT_PORT / RTC_PORT}</code></td>
+<td>server が中継する先（<a href="https://github.com/gamasenninn/tealus/issues/556">#556</a>）。agent-server・rtc-server を<strong>別のホストやコンテナ</strong>で動かすときに指定（★ <code>/mcp</code> の中継は v0.15.0 で消え、<code>MCP_HTTP_URL</code>・<code>MCP_HTTP_PORT</code> は書いても読みません）。★ Docker フルデプロイ（<code>docker-compose.full.yml</code>）が設定するのは <strong><code>AGENT_URL</code> だけ</strong>です。rtc-server（<code>docker-compose.rtc.yml</code>、<code>network_mode: host</code>）を併用するときは、<strong>server コンテナから届くアドレスを <code>RTC_URL</code> に</strong>設定してください（コンテナの中の <code>localhost</code> はホストではありません）</td>
 </tr>
 <tr>
 <td><code>TRANSCRIPTION_MODE</code></td>
@@ -3478,8 +3528,18 @@
 </tr>
 <tr>
 <td><code>CC_INTAKE</code></td>
-<td>未設定（= agent-server が受け付ける）</td>
-<td><code>server</code> で、<code>@cc-{班}</code> の受け付け（cc-queue への書き込みと <code>/agent-api/cc-queue/pending</code>・<code>/stream</code>・<code>/agent-api/agent/cc-projects</code>）を本体が持つ。agent-server が止まっていても班に届く（v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>、本体 docs/14）。★ <strong>本体と agent-server を同じ版に上げてから、両方の <code>.env</code> に書く</strong>（片方だけだと両方が受け箱に書く）。本体が読む <code>CC_QUEUE_DIR</code> などは <code>server/.env.example</code> の同じ節にある</td>
+<td>（v0.15.0 から不要）</td>
+<td>v0.15.0 から、<code>@cc-{班}</code> の受け付け（受け箱への書き込みと <code>/agent-api/cc-queue/*</code>・<code>/agent-api/agent/cc-projects</code>）は<strong>設定によらず本体が持ちます</strong>（<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>、本体 docs/14）。書いてあっても害はありません。★ <code>CC_*</code> の設定（<code>CC_QUEUE_DIR</code>・<code>CC_SKIP_SENDER_IDS</code>・<code>CC_ACK_TTL_MS</code> など）と別名 <code>cc-aliases.json</code> は本体の側（<code>server/.env</code>・<code>server/config/</code>）に置きます。<strong><code>agent-server/.env</code> に書いていた <code>CC_*</code> は warn が出ないので、手で <code>server/.env</code> へ写してください</strong>（写さないと受け箱の場所が既定に戻り、その班には何も届かなくなります）</td>
+</tr>
+<tr>
+<td><code>RLS_CONTEXT</code> ほか</td>
+<td>未設定（口座 1 つ）</td>
+<td><strong>RLS を効かせるとき（任意）だけ</strong>書く: <code>RLS_CONTEXT=1</code>・<code>DB_OWNER_USER</code>（表の持ち主。migrate はこの口座で）・<code>DB_SYSTEM_USER</code>（人のいない仕事用、必須）・<code>DB_AGENT_USER</code>（agent-server 用）とそれぞれのパスワード（v0.15.0、<a href="https://github.com/gamasenninn/tealus/issues/673">#673</a>、<a href="#rls">下</a>）</td>
+</tr>
+<tr>
+<td><code>MONITOR_TERMS_DIR</code></td>
+<td>未設定</td>
+<td><a href="../../guide/advanced/monitor/">モニター画面</a>の言葉のつながりの図に使う organon の entries の置き場（v0.15.0）。無ければ図は出ません</td>
 </tr>
 <tr>
 <td><code>LINE_IMAGESET_FLUSH_MS</code></td>
@@ -3516,12 +3576,23 @@
 <h3 id="db">DBマイグレーション<a class="headerlink" href="#db" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>npm<span class="w"> </span>run<span class="w"> </span>migrate
 </code></pre></div>
-<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜052</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
+<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜057</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
 <div class="admonition danger">
 <p class="admonition-title">★ 更新するときは、必ず migrate を<strong>再起動の前</strong>に</p>
-<p>v0.11.0 以降、<strong><code>034</code> を流さずにサーバーを再起動すると、ログインそのものが失敗します</strong>（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の <code>042</code>（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と <code>npm run migrate</code> を出して起動しません（v0.13.0 は <code>046</code>〜<code>050</code> の 5 本、v0.14.0 は <code>051</code>・<code>052</code> の 2 本）。</p>
-<p>更新の正しい順序は「コード取得 → 各パッケージで <code>npm install</code>（server・agent-server・rtc-server・dashboard。★ client の <code>npm install</code> はその場で本番ビルドするので <code>--ignore-scripts</code> を付ける）→ <strong>migrate</strong> → 本体の再起動 → <strong>client のビルド</strong>（<code>npm run build</code>）」です。v0.14.0 からは、client を本体より先にビルドしないでください（タスクの「元の会話」が本体の新しい値に頼るため）。★ v0.14.0 では server の <code>npm install</code> を <code>--omit=dev</code> の環境でも入れ直します（<code>n3</code> が実行時の依存に移り、入っていないと起動直後に落ちます）。★ <code>npm run dev</code>（nodemon）で動かしていると、<code>git pull</code> の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの <a href="https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md">upgrade-guide.md</a> にあります。</p>
+<p>v0.11.0 以降、<strong><code>034</code> を流さずにサーバーを再起動すると、ログインそのものが失敗します</strong>（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の <code>042</code>（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と <code>npm run migrate</code> を出して起動しません（v0.13.0 は <code>046</code>〜<code>050</code> の 5 本、v0.14.0 は <code>051</code>・<code>052</code> の 2 本、v0.15.0 は <code>053</code>〜<code>057</code> の 5 本）。</p>
+<p>更新の正しい順序は「コード取得 → 各パッケージで <code>npm install</code>（server・agent-server・rtc-server・dashboard。★ client の <code>npm install</code> はその場で本番ビルドするので <code>--ignore-scripts</code> を付ける）→ <strong>migrate</strong> → 本体の再起動 → <strong>client のビルド</strong>（<code>npm run build</code>）」です。v0.14.0 からは、client を本体より先にビルドしないでください（タスクの「元の会話」が本体の新しい値に頼るため）。★ v0.14.0 では server の <code>npm install</code> を <code>--omit=dev</code> の環境でも入れ直します（<code>n3</code> が実行時の依存に移り、入っていないと起動直後に落ちます）。★ <code>npm run dev</code>（nodemon）で動かしていると、<code>git pull</code> の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。★ v0.15.0 では server に依存（<code>heic-decode</code>）が増えたので、server の <code>npm install</code> を飛ばすと本体が起動しません。agent-server（codex-sdk 0.177.4）・rtc-server（mediasoup 3.34.1）も入れ直して再起動します。手順の本文は本体リポジトリの <a href="https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md">upgrade-guide.md</a> にあります。</p>
 </div>
+<div class="admonition warning">
+<p class="admonition-title">★ パッケージごとにフォルダを写して動かしている所は <code>shared/</code> も写す（v0.15.0）</p>
+<p>v0.15.0 から、server・client・agent-server・rtc-server・courier が共有する部品（敬称・BOM 除去・Android の案内・役職語の表）がリポジトリ直下の <strong><code>shared/</code></strong> に入りました（<a href="https://github.com/gamasenninn/tealus/issues/690">#690</a>）。<code>git pull</code> やタグの取得ならそのまま動きますが、<strong>自前の Dockerfile やコピーのスクリプトでパッケージのフォルダだけを写している所は <code>shared/</code> も写してください</strong>。無いと <code>ERR_MODULE_NOT_FOUND</code> で起動しません。同梱の Dockerfile（server・agent-server・rtc-server）は直してあります。</p>
+</div>
+<h3 id="rls">RLS（任意、v0.15.0）<a class="headerlink" href="#rls" title="Permanent link">&para;</a></h3>
+<p>migration <code>053</code>〜<code>055</code> で、<strong>部屋に入っていない人には DB が行を見せない・書かせない</strong>決まり（Row Level Security）を張れるようになりました（<a href="https://github.com/gamasenninn/tealus/issues/673">#673</a>・<a href="https://github.com/gamasenninn/tealus/issues/674">#674</a>、本体 docs/17）。</p>
+<ul>
+<li><strong>効かせるのは任意です。</strong> DB の口座が 1 つのまま（今までどおり）なら、053〜055 を流しても動きは何も変わりません（表の持ち主・全権の口座には決まりが効かないため）</li>
+<li>効かせるときは、本体用の 2 つと agent-server 用の 1 つ、計 3 つの口座を作り、<code>RLS_CONTEXT=1</code> などを書いて migrate をもう一度流します。手順と戻し方は upgrade-guide の「RLS を効かせる（任意）」にあります</li>
+<li>★ 本体のほかに、<strong>持ち主でない DB の口座</strong>（集計・バックアップなど）を自分で作っている所は、053 のあと、その口座から 20 表の行が見えなくなります（pg_dump も断られます）。持ち主の口座を使うか、その口座に BYPASSRLS を付けてください</li>
+</ul>
 <div class="admonition danger">
 <p class="admonition-title">★ 台帳より前から動かしている DB は、<code>--baseline-through</code> が要ります</p>
 <p>台帳（<code>schema_migrations</code>）が導入される前から動かしている DB には適用済みの記録がないため、<strong>通常の <code>npm run migrate</code> は止まります</strong>。このとき案内に出る <code>--baseline</code>（上限なし）を打つと、<strong>まだ流していない migration まで「適用済み」として記録され、静かに壊れます</strong>（<a href="https://github.com/gamasenninn/tealus/issues/500">#500</a>）。</p>
@@ -3666,12 +3737,12 @@
 <td>キュー投入タスクのタイムアウト（<strong>default 540000 = 9 分</strong>、同 <a href="https://github.com/gamasenninn/tealus/issues/314">#314</a>）</td>
 </tr>
 <tr>
-<td><code>CC_ACK_TTL_MS</code></td>
-<td><code>@cc-&lt;project&gt;</code> 投入時に出る受付エコーの表示時間（default 5000 = 5 秒、v0.6.0 <a href="https://github.com/gamasenninn/tealus/issues/335">#335</a>）</td>
+<td><code>CC_*</code></td>
+<td>★ v0.15.0 から agent-server は読みません（<code>CC_INTAKE</code>・<code>CC_SKIP_SENDER_IDS</code>・<code>CC_ACK_TTL_MS</code> など）。本体の <code>server/.env</code> に書きます（<a href="#all-env">上の表</a>）</td>
 </tr>
 <tr>
-<td><code>CC_INTAKE</code></td>
-<td><code>server</code> にすると agent-server は受け箱に書かず、<code>/agent-api/cc-queue/stream</code>・<code>/pending</code> を 410 で断る（受け付けは本体へ、v0.13.0）。★ 本体の <code>server/.env</code> にも同じ値を書く（<a href="#all-env">上の表</a>）</td>
+<td><code>AGENT_KNOWLEDGE_ALWAYS</code></td>
+<td><code>1</code> で、組織の言葉の表を全部の依頼に載せる（v0.15.0 より前の動き）。既定は、要る依頼にだけ載せる</td>
 </tr>
 <tr>
 <td><code>OPENAI_IMAGE_MODEL</code></td>
@@ -3684,10 +3755,6 @@
 <tr>
 <td><code>ENABLE_CROSS_ROOM_DELEGATION</code></td>
 <td><code>true</code> で、部屋をまたいで仕事を頼める（先頭が <code>%&lt;部屋&gt; &lt;頼みごと&gt;</code> の投稿、<a href="https://github.com/gamasenninn/tealus/issues/292">#292</a>）。既定はオフ</td>
-</tr>
-<tr>
-<td><code>TTS_BROADCAST_MEDIASOUP</code></td>
-<td><code>false</code></td>
 </tr>
 </tbody>
 </table>

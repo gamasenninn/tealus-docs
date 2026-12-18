@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2450,6 +2478,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#v0150" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        モニター画面（v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3212,6 +3251,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#v0150" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        モニター画面（v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3568,7 +3618,7 @@
 <tr>
 <td>PUT</td>
 <td><code>/api/rooms/:id</code></td>
-<td>ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ <strong>グループで、メンバーで、部屋の管理者</strong>のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。<code>is_announcement</code> はさらに admin のみ</td>
+<td>ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ <strong>グループで、メンバーで、部屋の管理者</strong>のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。<code>is_announcement</code> はさらに admin のみ。v0.15.0 から <code>hide_from_monitor</code>（<code>true</code> で<a href="../../guide/advanced/monitor/">モニター画面</a>にだけ出さない。migration <code>057</code>）。★ v0.15.0 では <code>ai_local_only</code> を送らないこと（列が無いので 500）</td>
 <td>必要</td>
 </tr>
 <tr>
@@ -3641,7 +3691,7 @@
 <tr>
 <td>POST</td>
 <td><code>/api/rooms/:id/messages</code></td>
-<td>メッセージ送信</td>
+<td>★ <strong>スタンプだけ</strong>（v0.15.0）。文を送ると 400 で <code>/api/bot/push</code> を案内する（以前は通ったが、配信・通知・AI への知らせの無い「誰にも届かない投稿」になっていた）。画面の文の投稿は Socket.IO の <code>message:send</code></td>
 <td>必要</td>
 </tr>
 <tr>
@@ -3992,6 +4042,56 @@
 </tr>
 </tbody>
 </table>
+<h2 id="v0150">モニター画面（v0.15.0）<a class="headerlink" href="#v0150" title="Permanent link">&para;</a></h2>
+<p><a href="../../guide/advanced/monitor/">モニター画面</a>（<a href="https://github.com/gamasenninn/tealus/issues/693">#693</a>、本体 docs/19）の口です。<strong>読むだけ</strong>で、見える範囲はチャットと同じ（入っている部屋だけ・1 対 1 は出さない・<code>hide_from_monitor</code> の部屋は出さない。管理者も同じ）。</p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>パス</th>
+<th>説明</th>
+<th>認証</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/monitor/summary</code></td>
+<td>カードの数（動いているもの・投稿の数・声・班の便・タスクなど）</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/monitor/recent</code></td>
+<td>流れの行（新しい投稿）</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/monitor/context/:messageId</code></td>
+<td>選んだ投稿の前後（会話の窓）</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/monitor/rooms</code></td>
+<td>流れに出る部屋</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/monitor/posts</code></td>
+<td>日ごとの投稿の数（カードの詳細の棒グラフ）</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/monitor/terms</code></td>
+<td>言葉のつながりの図の辞書（<code>MONITOR_TERMS_DIR</code> を置いたときだけ）</td>
+<td>必要</td>
+</tr>
+</tbody>
+</table>
 <h2 id="_21">タスク一覧<a class="headerlink" href="#_21" title="Permanent link">&para;</a></h2>
 <p><a href="../../guide/advanced/tasks/">タスク一覧</a>（v0.13.0、<a href="https://github.com/gamasenninn/tealus/issues/661">#661</a>、migration <code>047</code>〜<code>052</code>）の本人の口です。★ <strong>ゲストは 403</strong>。読めるのは自分のタスクと、自分が入っている部屋で人が共有したタスクだけです。</p>
 <p>★ v0.14.0 から、状態（<code>status</code>）は <code>open</code> / <code>done</code> の 2 つで、<strong>保留は区分</strong>（<code>section: held</code>）です。<code>status: 'held'</code> を書くと 400。各タスクは元の投稿のある部屋 <code>source_room_id</code> / <code>source_room_name</code> を返します（「元の会話」の行き先。持ち主がその部屋にいなければ返しません）。</p>
@@ -4146,6 +4246,15 @@
 <h2 id="bot-api">Bot API<a class="headerlink" href="#bot-api" title="Permanent link">&para;</a></h2>
 <p>Bot用ユーザーとしてJWT認証が必要です。</p>
 <div class="admonition warning">
+<p class="admonition-title">★ 機械用の口を、使う口座に合わせて閉じました（v0.15.0）</p>
+<ul>
+<li><strong>ゲスト（<code>role=guest</code>）はこの口を全部使えません</strong>（403）</li>
+<li><code>POST /api/bot/tts-speak</code>・<code>/tts-audio</code>・<code>/status</code>・<code>/heartbeat</code> は<strong>機械の口座（<code>is_bot</code>）だけ</strong>。人の口座で鼓動や状態を送っていた自作の部品は 403 になるので、その口座に「AIエージェント」の印を入れます（<a href="../../admin/user-management/">ユーザー管理</a>）</li>
+<li>人と同じ扱いの口座で読む・投稿する連携（<code>GET /messages</code>・<code>POST /push</code> など）は今までどおり</li>
+<li><code>room_id</code> が文字でない（同じ欄を重ねた配列など）ときは 400</li>
+</ul>
+</div>
+<div class="admonition warning">
 <p class="admonition-title">★ 「頼んだ人の印」付きの呼び出しは、許した口だけ（v0.14.0、<a href="https://github.com/gamasenninn/tealus/issues/564">#564</a>）</p>
 <p>AI の道具が付ける <code>X-Tealus-Requester</code>（頼んだ人の印）付きの呼び出しは、ログイン・<code>/api/bot</code> 全部・投稿の口・部屋の作成・部屋の削除だけを通し、ほかの口は 403 にします。agent-server の中継も本体の <code>/api/</code> の道だけを流します。人の画面・cc ブリッジ・LINE は印を付けないので変わりません。自前の道具から印を付けて別の口を呼んでいた場合は、ここで断られます。</p>
 </div>
@@ -4261,7 +4370,7 @@
 <tr>
 <td>POST</td>
 <td><code>/api/bot/push-file</code></td>
-<td>text 内容を file（.txt / .md 等）として投稿（v0.2.3〜、tealus-mcp v0.11.0 の <code>send_text_as_file</code> の wrapper）。種類が <code>image/*</code> のときは push-image と同じく読めるかを見る</td>
+<td>text 内容を file（.txt / .md 等）として投稿（v0.2.3〜、tealus-mcp v0.11.0 の <code>send_text_as_file</code> の wrapper）。種類が <code>image/*</code> のときは push-image と同じく読めるかを見る。★ v0.15.0 から、頼んだ人の印（<code>X-Tealus-Requester</code>）付きのときは成果物の種類（表・文書・画像・文字のファイル）だけ（ほかは 400。アシスタントの <code>send_file</code> が使う）</td>
 </tr>
 </tbody>
 </table>

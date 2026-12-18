@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2565,7 +2593,7 @@
   <a href="#cc-intake" class="md-nav__link">
     <span class="md-ellipsis">
       
-        受け付けを本体で持つ（CC_INTAKE=server、v0.13.0）
+        受け付けは本体が持つ（v0.13.0 で選べるように、v0.15.0 から本体だけ）
       
     </span>
   </a>
@@ -3434,7 +3462,7 @@
   <a href="#cc-intake" class="md-nav__link">
     <span class="md-ellipsis">
       
-        受け付けを本体で持つ（CC_INTAKE=server、v0.13.0）
+        受け付けは本体が持つ（v0.13.0 で選べるように、v0.15.0 から本体だけ）
       
     </span>
   </a>
@@ -3735,7 +3763,7 @@
 <tr>
 <td>実装基盤</td>
 <td>OpenAI Agents SDK</td>
-<td>codex SDK（<code>@openai/codex-sdk</code> <code>^0.162.1</code>。★ 上げたら <code>npm install</code> が必要）</td>
+<td>codex SDK（<code>@openai/codex-sdk</code> 0.177.4、v0.15.0。★ 上げたら <code>npm install</code> が必要）</td>
 </tr>
 <tr>
 <td>起動形態</td>
@@ -3784,7 +3812,7 @@
 </tr>
 <tr>
 <td><code>/light2</code></td>
-<td>Light v2（codex SDK、backend 設定を無視して明示指定）</td>
+<td>★ v0.15.0 から <code>/light</code> の別名（<code>AGENT_LIGHT_BACKEND</code> の Light を使う）。それまでは backend 設定を無視して Light v2 を明示指定</td>
 </tr>
 <tr>
 <td><code>/deep</code></td>
@@ -3821,7 +3849,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">AGENT_LIGHT_BACKEND</span><span class="o">=</span>v2<span class="w">   </span><span class="c1"># v0.4.0〜 default</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># AGENT_LIGHT_BACKEND=v1 # 旧 default に戻す</span>
 </code></pre></div>
-<p><code>/light2</code> (明示指定 prefix) は <strong>常に Light v2</strong> で動作するため、v1/v2 を併用したい場合に有用です。</p>
+<p>★ v0.15.0 で <code>/light2</code> は <code>/light</code> の別名になりました（Light v2 へ直接流す別の道を消した）。<code>AGENT_LIGHT_BACKEND=v1</code> にしている所では <code>/light2</code> も v1 で動きます。以前は「<code>/light2</code> は常に Light v2 で動くので、v1/v2 を併用したい場合に有用」と書いていました。</p>
 <div class="admonition info">
 <p class="admonition-title">default flip の背景</p>
 <p>v0.3.0 後の dogfood で <strong>「サブスクリプション保有なら v2 が当たり前」</strong> という採用者 voice が surface。v2 の cross-room 探索完結率の優位性と組み合わせ、新規 onboarding は v2 default が自然と判断され flip しました。v1 は <strong>cost 効率重視</strong> や <strong>既存 prompt 投資の継続活用</strong> のための opt-in 選択肢として残存します。</p>
@@ -4265,7 +4293,7 @@
 <tbody>
 <tr>
 <td><strong>tools 呼び出し</strong>（Claude Code → Tealus、Outbound）</td>
-<td>HTTP 単独で動作（JWT auth、<code>/mcp</code> proxy 経由）</td>
+<td>★ v0.15.0 で本体の <code>/mcp</code> 中継が消えたので、<strong>stdio + <code>TEALUS_API_URL</code></strong> でつなぐ（<a href="../mcp/#http-transport">MCP Server &gt; HTTP transport</a>）</td>
 </tr>
 <tr>
 <td><strong>mention 通知 wake-up</strong>（Tealus → Claude Code、Inbound）</td>
@@ -4287,12 +4315,19 @@
 <li>起動は <code>courier/scripts/start.ps1</code>（herdr のサーバ → 居ないセッションを同じ会話で起こし直す → 配達役）。<code>cd courier &amp;&amp; npm install</code> は使う環境だけで構いません</li>
 <li>様子は管理ダッシュボードの「<a href="../../admin/dashboard/#courier">AIの班</a>」、止まったときは<a href="../../admin/automation/#watchdogs">見張り</a>の <code>heartbeat: "courier"</code> で分かります</li>
 </ul>
-<h3 id="cc-intake">受け付けを本体で持つ（<code>CC_INTAKE=server</code>、v0.13.0）<a class="headerlink" href="#cc-intake" title="Permanent link">&para;</a></h3>
-<p>既定では <code>@cc-{班}</code> を受け箱（<code>~/.tealus/cc-queue/{班}.jsonl</code>）に入れるのは agent-server です。<code>server/.env</code> と <code>agent-server/.env</code> の<strong>両方</strong>に <code>CC_INTAKE=server</code> を書くと、本体が受け付け、<code>/agent-api/cc-queue/pending</code>・<code>/stream</code>・<code>/agent-api/agent/cc-projects</code> にも本体が答えます（<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>、本体 docs/14）。</p>
+<h3 id="cc-intake">受け付けは本体が持つ（v0.13.0 で選べるように、v0.15.0 から本体だけ）<a class="headerlink" href="#cc-intake" title="Permanent link">&para;</a></h3>
+<p><code>@cc-{班}</code> を受け箱（<code>~/.tealus/cc-queue/{班}.jsonl</code>）に入れ、<code>/agent-api/cc-queue/pending</code>・<code>/stream</code>・<code>/agent-api/agent/cc-projects</code> に答えるのは<strong>本体</strong>です（<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>、本体 docs/14）。v0.13.0 では <code>CC_INTAKE=server</code> で選ぶ形でしたが、<strong>v0.15.0 で agent-server の古い受け付けを消し、設定によらず本体が受け付けます</strong>（<code>CC_INTAKE</code> は要りません。書いてあっても害はありません）。</p>
 <ul>
-<li><strong>agent-server が止まっていても班に届きます</strong>。アシスタントを使わない採用者は、本体だけで CC ブリッジが使えます</li>
+<li>★ <strong>本体と agent-server を同じ版で上げてください。</strong> 古い agent-server は <code>CC_INTAKE=server</code> が無いと受け箱に書きます（本体は札で書き合いを止め、起動ログに <code>agent-server がまだ CC ブリッジを受け付けているようです</code> の warn を出します）</li>
+<li>★ 別名（<code>cc-aliases.json</code>）と <code>CC_*</code> の設定は本体の側（<code>server/config/</code>・<code>server/.env</code>）に置きます。別名が agent-server 側に残っていると warn が出ますが、<strong><code>agent-server/.env</code> の <code>CC_*</code>（特に <code>CC_QUEUE_DIR</code>・<code>CC_SKIP_SENDER_IDS</code>）は warn が出ません</strong>。手で <code>server/.env</code> へ写してください。古い <code>CLAUDE_DEFAULT_PROJECT</code> は読みません</li>
+<li>
+<p>受け箱の古い便は <code>npm run cc-queue:trim</code>（server）で手で片付けます（<a href="../../admin/operations/#cc-queue-trim">運用・保守</a>）</p>
+</li>
+<li>
+<p><strong>agent-server が止まっていても班に届きます</strong>。アシスタントを使わない採用者は、本体だけで CC ブリッジが使えます</p>
+</li>
 <li>受け箱のファイル・1 行の形・URL は変わらないので、受け手の手順はそのままです</li>
-<li>受け箱を書くのは 1 プロセスだけで、受け箱のフォルダの <code>.writer.json</code>（持ち主の札）を書くたびに見ます。★ <strong>本体と agent-server を同じ版に上げてから</strong>両方に書いてください。古い agent-server は札を知らないので、両方が書きます</li>
+<li>受け箱を書くのは 1 プロセスだけで、受け箱のフォルダの <code>.writer.json</code>（持ち主の札）を書くたびに見ます</li>
 <li>このとき、アシスタントの投稿は班を起こしません。「届きました」の受付表示はアシスタントのいない部屋でも出ます</li>
 </ul>
 <h3 id="phase-b">Phase B 展望<a class="headerlink" href="#phase-b" title="Permanent link">&para;</a></h3>

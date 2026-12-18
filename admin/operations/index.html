@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2060,6 +2088,17 @@
     <span class="md-ellipsis">
       
         設定の点検（npm run doctor）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cc-queue-trim" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        受け箱の古い便を片付ける（npm run cc-queue:trim、v0.15.0）
       
     </span>
   </a>
@@ -2900,6 +2939,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cc-queue-trim" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        受け箱の古い便を片付ける（npm run cc-queue:trim、v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3094,6 +3144,7 @@
 </table>
 <h3 id="_7">セキュリティ<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
 <p>Webhookペイロードは <code>X-Tealus-Signature: sha256=HMAC(secret, body)</code> ヘッダで署名されます。受信側で署名を検証することで改ざんを防止できます。</p>
+<p>★ v0.15.0 から、agent-server は署名を<strong>届いた生の本文</strong>で確かめます（以前は組み直した JSON で確かめていたので、空白や数の書き方が違うだけで正しい便を 401 にしていました）。自作の送り手が署名を付けているときは、<strong>送る文字列そのもの</strong>に署名してください。</p>
 <div class="admonition danger">
 <p class="admonition-title">★ agent-server を使う場合、secret は両側に同じ値が要ります</p>
 <p><a href="https://github.com/gamasenninn/tealus/issues/478">#478</a> から、agent-server の受け口も署名を検証します。<strong>本体の Webhook 登録に入れた secret と、<code>agent-server/.env</code> の <code>WEBHOOK_SECRET</code> に同じ値</strong>を設定してください。</p>
@@ -3108,28 +3159,40 @@
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>npm<span class="w"> </span>run<span class="w"> </span>doctor<span class="w">             </span><span class="c1"># 既定: 外部の API は叩かない</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>npm<span class="w"> </span>run<span class="w"> </span>doctor<span class="w"> </span>--<span class="w"> </span>--probe<span class="w">  </span><span class="c1"># 外部（OpenAI 等）への疎通も確かめる</span>
 </code></pre></div>
-<p>起動時の 1 行と同じ判定を、手で確かめたいときに使います。必須の環境変数・<code>WEBHOOK_SECRET</code>・資格情報・Codex のモデル・未適用の migration などを見ます。v0.12.0 からは、メディアの総量・ディスクの空き・常駐のメモリと、「DB が指すのにファイルが無い添付」の数も出します。値そのものは表示しません（指紋のみ）。叩かなかった経路は <code>not-probed</code> と出るので、「確かめて全部だめ」と区別できます。</p>
+<p>起動時の 1 行と同じ判定を、手で確かめたいときに使います。必須の環境変数・<code>WEBHOOK_SECRET</code>・資格情報・Codex のモデル・未適用の migration などを見ます。v0.12.0 からは、メディアの総量・ディスクの空き・常駐のメモリと、「DB が指すのにファイルが無い添付」の数も出します。v0.15.0 からは、本体と agent-server の <code>.env</code> で同じはずの値（<code>JWT_SECRET</code>・<code>LOCAL_TTL_PATH</code>・<code>CC_QUEUE_DIR</code>）の食い違いと、消した部屋に残った AI の設定の数も出します（数えるだけで消しません）。値そのものは表示しません（指紋のみ）。叩かなかった経路は <code>not-probed</code> と出るので、「確かめて全部だめ」と区別できます。</p>
+<h2 id="cc-queue-trim">受け箱の古い便を片付ける（<code>npm run cc-queue:trim</code>、v0.15.0）<a class="headerlink" href="#cc-queue-trim" title="Permanent link">&para;</a></h2>
+<p><code>@cc-</code> の便の控え（受け箱 <code>~/.tealus/cc-queue/&lt;班&gt;.jsonl</code>）は自動では減りません。手で片付ける道具があります。本体は動かしたままでかまいません。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>server
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>npm<span class="w"> </span>run<span class="w"> </span>cc-queue:trim<span class="w">                    </span><span class="c1"># 見るだけ（班ごとに、何件消えるかを出す）</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>npm<span class="w"> </span>run<span class="w"> </span>cc-queue:trim<span class="w"> </span>--<span class="w"> </span>--apply<span class="w">         </span><span class="c1"># 実際に片付ける</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>npm<span class="w"> </span>run<span class="w"> </span>cc-queue:trim<span class="w"> </span>--<span class="w"> </span>--retire<span class="w"> </span>&lt;班&gt;,&lt;班&gt;<span class="w"> </span>--apply<span class="w">   </span><span class="c1"># 使っていない受け箱を _retired-日付 へ移す（消さない）</span>
+</code></pre></div>
+<p>消すのは「90 日より前（<code>--days</code>）」「その班が読み終えた位置より前」「新しい 200 件（<code>--keep</code>）に入らない」の全部がそろった便だけです。読み終えた位置の印（<code>.last_processed-&lt;班&gt;</code>）が無い受け箱は 1 行も消しません。</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>--retire</code> の前に、別の PC の班を確かめる</p>
+<p>別の PC から受け取っている班は、この PC に読み終えた位置の印がありません。移す前に、その班が今も取りに来ていないか（本体の記録）を確かめてください。移してしまうと、本体の記録に警告が出続けます。</p>
+</div>
 <h2 id="_9">ヘルスチェック<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>GET /api/health
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>GET /api/health
 </code></pre></div>
 <p>監視ツールからのヘルスチェック用エンドポイントです。</p>
 <h2 id="_10">バックアップ<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <h3 id="_11">データベース<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h3>
 <p>PostgreSQLの標準的なバックアップ手法を使用します。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 開発用（docker-compose.yml、コンテナ tealus_postgres）</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker-compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>postgres<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>tealus<span class="w"> </span>tealus<span class="w"> </span>&gt;<span class="w"> </span>backup-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.sql
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># フル構成（docker-compose.full.yml、コンテナ tealus_postgres_prod）</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.full.yml<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>postgres<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>tealus<span class="w"> </span>tealus<span class="w"> </span>&gt;<span class="w"> </span>backup-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.sql
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 開発用（docker-compose.yml、コンテナ tealus_postgres）</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker-compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>postgres<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>tealus<span class="w"> </span>tealus<span class="w"> </span>&gt;<span class="w"> </span>backup-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.sql
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># フル構成（docker-compose.full.yml、コンテナ tealus_postgres_prod）</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.full.yml<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>postgres<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>tealus<span class="w"> </span>tealus<span class="w"> </span>&gt;<span class="w"> </span>backup-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.sql
 </code></pre></div>
 <p>★ コンテナ名は構成で違います。<strong>開発用は <code>tealus_postgres</code>、フル構成は <code>tealus_postgres_prod</code></strong> です（下の PowerShell の例もこれに合わせて置き換えてください）。<code>-f docker-compose.full.yml</code> を付け忘れると、フル構成の DB には届きません。</p>
 <div class="admonition danger">
 <p class="admonition-title">★ Windows の PowerShell 5.1 では上の <code>&gt;</code> を使わないでください</p>
 <p>PowerShell の <code>&gt;</code> が<strong>文字コードを変えてしまい、ダンプが壊れます</strong>（<a href="https://github.com/gamasenninn/tealus/issues/566">#566</a>）。<strong>壊れたことは復元しようとするまで分かりません。</strong></p>
 <p>コンテナの中でファイルに書いてから取り出してください（custom 形式）:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># フル構成なら tealus_postgres_prod に置き換える</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">docker</span> <span class="n">exec</span> <span class="n">tealus_postgres</span> <span class="n">pg_dump</span> <span class="n">-U</span> <span class="n">tealus</span> <span class="n">-Fc</span> <span class="o">-f</span> <span class="p">/</span><span class="n">tmp</span><span class="p">/</span><span class="n">backup</span><span class="p">.</span><span class="n">dump</span> <span class="n">tealus</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">docker</span> <span class="nb">cp </span><span class="n">tealus_postgres</span><span class="p">:/</span><span class="n">tmp</span><span class="p">/</span><span class="n">backup</span><span class="p">.</span><span class="n">dump</span> <span class="p">.\</span><span class="n">backup</span><span class="p">.</span><span class="n">dump</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># フル構成なら tealus_postgres_prod に置き換える</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">docker</span> <span class="n">exec</span> <span class="n">tealus_postgres</span> <span class="n">pg_dump</span> <span class="n">-U</span> <span class="n">tealus</span> <span class="n">-Fc</span> <span class="o">-f</span> <span class="p">/</span><span class="n">tmp</span><span class="p">/</span><span class="n">backup</span><span class="p">.</span><span class="n">dump</span> <span class="n">tealus</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">docker</span> <span class="nb">cp </span><span class="n">tealus_postgres</span><span class="p">:/</span><span class="n">tmp</span><span class="p">/</span><span class="n">backup</span><span class="p">.</span><span class="n">dump</span> <span class="p">.\</span><span class="n">backup</span><span class="p">.</span><span class="n">dump</span>
 </code></pre></div>
 </div>
 <div class="admonition warning">
@@ -3166,7 +3229,7 @@
 </tr>
 </tbody>
 </table>
-<p>Windows では <code>scripts/backup/tealus-backup.ps1 -Dest &lt;UNC&gt;</code> で、DB・メディア・鍵と設定・記録・AI の設定をまとめて写せます（<code>-Parts</code> で一部だけ）。DB の控えの横に件数の控え（<code>.counts.json</code>）を置くので、戻す試しで比べられます。</p>
+<p>Windows では <code>scripts/backup/tealus-backup.ps1 -Dest &lt;UNC&gt;</code> で、DB・メディア・鍵と設定・記録・AI の設定をまとめて写せます（<code>-Parts</code> で一部だけ）。v0.15.0 から、<code>~\.tealus</code> の鍵と設定（アプリの通行証の鍵・配達役の名簿など）も「鍵と設定」に入ります（それまではどこにも写していませんでした）。DB の控えの横に件数の控え（<code>.counts.json</code>）を置くので、戻す試しで比べられます。</p>
 <p>復元の具体的な手順は、本体リポジトリの <a href="https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md">upgrade-guide.md</a> の「壊れたときの復元」にあります。</p>
 </div>
 <h2 id="autostart">Windows で自動起動する<a class="headerlink" href="#autostart" title="Permanent link">&para;</a></h2>

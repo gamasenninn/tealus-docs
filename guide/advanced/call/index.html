@@ -1441,6 +1441,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2777,6 +2805,14 @@
 <div class="admonition note">
 <p class="admonition-title">同時接続数</p>
 <p>家庭回線の場合、同時4〜6人が現実的な上限です。</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">通話の歯止め（v0.15.0）</p>
+<p>1 人が使える声と映像の通り道は <strong>4 本まで</strong>、通話を始めるのは <strong>1 人 1 分に 6 回まで</strong>です。超えたときは、理由を添えて断られます。以前は 1 人が通り道（全体で 101 個）を使い切ると、全員がつながらなくなっていました。通話の途中も 30 秒ごとに「その部屋にいてよいか」を確かめ直し、部屋から外された人は切れます。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Android でつながらないとき</p>
+<p>声の通り道が 10 秒つながらないと、「声の通り道がつながりません。Android の場合は、設定 → アプリ → Chrome → 権限 →『付近のデバイス』を『許可』に…」という案内が出ます（v0.15.0、<a href="https://github.com/gamasenninn/tealus/issues/686">#686</a>。通話とトランシーバーの両方）。案内どおりに許可し、Chrome を強制停止して開き直してください。</p>
 </div>
 <h2 id="web-ptt-push-to-talk">Web トランシーバー（PTT: Push-to-Talk）<a class="headerlink" href="#web-ptt-push-to-talk" title="Permanent link">&para;</a></h2>
 <p>部屋にトランシーバーでつないでいる人どうしで、話した声をその場で届け合うモードです。</p>

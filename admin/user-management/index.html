@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2969,6 +2997,10 @@
 <ul>
 <li>自分自身と、最後の有効なシステム管理者は、無効にも一般にもできません</li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">パスワードを入れ直すと、その人の古い端末は入り直しになります（v0.15.0）</p>
+<p>管理者がパスワードを入れ直すと、それより前にログインしていた端末は、次の通信でログイン画面に戻ります（以前はログインの鍵の期限、最長 30 日まで使えました）。端末を落とした・人が替わったときに、まとめて入り直させる用途に使えます。本人に知らせずに入れ直すと「急にログアウトされた」と聞かれるので、先に伝えておきます。migration <code>056</code> が要ります。</p>
+</div>
 <h3 id="external-contact">社外の窓口<a class="headerlink" href="#external-contact" title="Permanent link">&para;</a></h3>
 <p>EC サイトのお客様など、<strong>社外の人の発言を代わりに投稿する口座</strong>に付ける印です（v0.12.0）。付けると、その口座が作った部屋は、トーク一覧のタブ「<strong>お客様</strong>」にまとまり、「すべて」「1:1」「グループ」には出なくなります（社内の人が作った部屋に窓口を入れても移りません）。表示の分け方であって、検索や AI の扱いは変えません。migration <code>045</code> が要ります（忘れると部屋の一覧が全員 500）。</p>
 <ul>
@@ -3001,6 +3033,7 @@
 <div class="admonition note">
 <p class="admonition-title">Botユーザー</p>
 <p>AIエージェント用のBotユーザーは <code>is_bot</code> フラグで識別されます。作成フォームの「<strong>AIエージェント</strong>」にチェックを入れるか、管理 API に <code>"is_bot": true</code> を渡して作れます（<strong>データベースを直接編集する必要はありません</strong>。以前このページはその手順を書いていましたが、古くなっていました）。</p>
+<p>★ v0.15.0 から、読み上げ・状態・鼓動の口（<code>POST /api/bot/tts-speak</code>・<code>/tts-audio</code>・<code>/status</code>・<code>/heartbeat</code>）は <strong><code>is_bot</code> の口座だけ</strong>が使えます。自作の部品が人の口座で鼓動（<a href="../automation/">見張り</a>の <code>heartbeat</code>）を送っていると 403 になり、見張りが「来ない」と知らせます。その口座を編集して「AIエージェント」の印を入れてください。agent-server の口座に印が無いと、読み上げが鳴りません。</p>
 </div>
 <h2 id="guest">ゲスト（<code>guest</code>）<a class="headerlink" href="#guest" title="Permanent link">&para;</a></h2>
 <p>社外の人など、<strong>特定の部屋にだけ参加してもらう</strong>ためのロールです（<a href="https://github.com/gamasenninn/tealus/issues/282">#282</a>）。</p>
@@ -3035,6 +3068,18 @@
 <tr>
 <td>社内アシスタントに応答させる</td>
 <td>ゲストの投稿には応答しない <a href="https://github.com/gamasenninn/tealus/issues/492">#492</a></td>
+</tr>
+<tr>
+<td>機械用の口（<code>/api/bot/*</code>）を使う</td>
+<td>全部 403（v0.15.0）。そのため、アシスタントの返事の自動の読み上げも鳴らない</td>
+</tr>
+<tr>
+<td>グループの管理者になる</td>
+<td>できない（v0.15.0）</td>
+</tr>
+<tr>
+<td>部屋の AI の設定を見る・変える</td>
+<td>画面にも出さない（v0.15.0）</td>
 </tr>
 </tbody>
 </table>

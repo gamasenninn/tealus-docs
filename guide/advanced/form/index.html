@@ -1413,6 +1413,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2712,6 +2740,10 @@
 <figcaption>アシスタントが出したフォーム（見本太郎が「3 人に選んでもらうフォームを出して」と頼んだもの）。* の付いた項目を選ぶまで、ボタンは押せません</figcaption>
 </figure>
 <p>押すと、<strong>回答内容が返信としてそのまま投稿されます</strong>。回答の本文にはフォームのタイトルと全項目が読める形で入るので、後から見返したときに「どの質問への回答か」が分かります。</p>
+<div class="admonition tip">
+<p class="admonition-title">どの投稿の何秒目かを示す問い（v0.15.0）</p>
+<p>AI がフォームを出すとき、問いごとに元の投稿（音声なら何秒目か）を持たせられます。そうした問いには「<strong>✎ 開く m:ss</strong>」（その音声の編集画面を、その秒から開く）と「<strong>↪ 投稿へ</strong>」（元の投稿へ飛ぶ）が出ます。文字起こしの聞き違いを確かめてもらうときなどに使います。</p>
+</div>
 <div class="admonition info">
 <p class="admonition-title">一度回答すると、ボタンは締まります</p>
 <p>回答済みのフォームは、その人にとって入力できない状態になります（v0.6.0 <a href="https://github.com/gamasenninn/tealus/issues/341">#341</a>）。以前はタイムラインに残ったフォームのボタンが何度でも押せてしまい、グループでは本人以外も多重に押せる状態でした。</p>

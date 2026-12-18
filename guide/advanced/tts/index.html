@@ -1310,6 +1310,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#3-v0150" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. ほかの人の投稿も読み上げる（v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1523,6 +1534,34 @@
     
   
     アプリパネル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
   
 
     
@@ -2817,6 +2856,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#3-v0150" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. ほかの人の投稿も読み上げる（v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2957,8 +3007,8 @@
 </code></pre></div>
 <p>テキストメッセージの送信と音声合成は並行して処理されるため、チャットへのテキスト表示がブロックされることはありません。</p>
 <div class="admonition info">
-<p class="admonition-title">配信経路の切替</p>
-<p>上記は default の経路です。環境変数 <code>TTS_BROADCAST_MEDIASOUP=true</code> を設定すると、旧来の <strong>mediasoup PlainTransport 経由</strong>の legacy 経路に切り替わります。詳細は <a href="../../../dev/architecture/">アーキテクチャ</a> の「TTS 音声合成パイプライン」セクションを参照してください。</p>
+<p class="admonition-title">通話の仕組みへ流す古い道は消えました（v0.15.0）</p>
+<p>以前は環境変数 <code>TTS_BROADCAST_MEDIASOUP=true</code> で、読み上げを mediasoup（通話の仕組み）の受信機へも流せましたが、v0.15.0 で消えました。書いてあっても読みません。ブラウザの読み上げ・🔈・自動の読み上げは変わりません。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Aivis 3000 文字 hard cap（v0.3.0 後、<a href="https://github.com/gamasenninn/tealus/issues/300">#300</a>）</p>
@@ -2995,6 +3045,17 @@
 <p>設定画面（下のタブの「設定」）の「AI回答の読み上げ」をONにします。</p>
 <h3 id="2">2. 音声で回答を聞く<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
 <p>AI の回答がチャットに表示されると同時に、<strong>その端末のスピーカーから読み上げられます</strong>。サーバー側で音声合成を設定していればその音声、未設定ならブラウザ標準音声（Web Speech API）です。</p>
+<ul>
+<li><strong>鳴るのは、自分が最後に触った端末 1 台だけ</strong>です（v0.15.0）。スマホで頼んだのに、開きっぱなしの PC でも鳴る、ということはありません。タップ・クリック・キー入力をした端末が「いまの端末」になります（マウスが通っただけでは移りません）。本体の再起動の直後など、まだどの端末も触っていないときは、部屋を開いている端末が全部鳴ります</li>
+<li>読み上げている間は、画面に「<strong>一時停止</strong>」と「<strong>止める</strong>」のボタンが浮かびます（v0.15.0）。一時停止すると「<strong>続き</strong>」に変わり、押すと続きから読みます。マルチトークで別のパネルを聞いてから戻る、といった使い方ができます</li>
+</ul>
+<h3 id="3-v0150">3. ほかの人の投稿も読み上げる（v0.15.0）<a class="headerlink" href="#3-v0150" title="Permanent link">&para;</a></h3>
+<p>部屋の設定の「読み上げエンジン」「声」の下にある「<strong>読み上げる送り主</strong>」を開き、部屋のメンバーを選ぶと、その人の文字の投稿も、届いたときにアシスタントの返事と同じ声で読み上げます。AI の班（<a href="../../integration/claude-code/">Claude Code 連携</a>）の返事を耳で受けたいときのためのものです。</p>
+<ul>
+<li>選ばなければ今までどおり、アシスタントの返事だけを読みます（見出しに「（アシスタントだけ）」と出ます）</li>
+<li>500 文字で切り、先頭の宛先（<code>@…</code>）は読みません</li>
+<li>鳴るのは、読み上げを ON にしている端末だけです</li>
+</ul>
 <div class="admonition note">
 <p class="admonition-title">トランシーバーには接続しません</p>
 <p>以前このページには「送信するとトランシーバーが自動接続され、30 秒で自動切断される」と書いていましたが、<strong>誤りでした</strong>（このページ冒頭の「Socket.IO で配信」という説明とも食い違っていました）。読み上げはトランシーバーを使いません。</p>

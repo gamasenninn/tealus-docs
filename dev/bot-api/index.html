@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3133,7 +3161,7 @@
 <tbody>
 <tr>
 <td>画面からの投稿（Socket.IO の <code>message:send</code>）</td>
-<td><code>POST /api/rooms/:id/messages</code>（REST の新規投稿・スタンプ）</td>
+<td><code>POST /api/rooms/:id/messages</code>（REST。★ v0.15.0 からスタンプだけを受け、文は 400 で <code>/api/bot/push</code> を案内）</td>
 </tr>
 <tr>
 <td>Bot API のテキスト投稿（<code>POST /api/bot/push</code>）・ルームトリガー</td>

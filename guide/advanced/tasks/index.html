@@ -1192,6 +1192,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        部屋のアプリとして開く（v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#multi-talk" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1422,6 +1433,34 @@
     
   
     アプリパネル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
   
 
     
@@ -2710,6 +2749,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        部屋のアプリとして開く（v0.15.0）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#multi-talk" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2749,19 +2799,19 @@
 <h2 id="open">開き方<a class="headerlink" href="#open" title="Permanent link">&para;</a></h2>
 <p>トーク一覧の上の <strong>「タスク」のアイコン</strong>（チェックの付いた一覧の形）を押します。ゲストの口座には出ません。</p>
 <ul>
-<li>期限切れのタスクがあると、アイコンに<strong>赤い数字</strong>（期限切れの件数）が出ます</li>
+<li>アイコンには<strong>残っている件数</strong>が出ます（済みと保留は数えません。v0.15.0）。期限切れのタスクがあると、その横に<strong>赤い数字</strong>（期限切れの件数）も出ます</li>
 <li>一覧の見出し「タスク」の横の数字は、残っている件数です（保留は数えません）。期限切れがあれば、その横に赤い数字も出ます</li>
 <li><strong>マルチトーク</strong>（PC）では画面を移らず、右に帯で出ます（<a href="#multi-talk">下</a>）</li>
 </ul>
 <figure>
-<p><img alt="トーク一覧の上のボタン。真ん中のタスクのアイコンに赤い「1」" class="screenshot" src="../../../images/screens/tasks-icon.png" />
+<p><img alt="トーク一覧の上のボタン。真ん中のタスクのアイコンに、右上の赤い「1」と右下の白い「6」" class="screenshot" src="../../../images/screens/tasks-icon.png" />
   </p>
-<figcaption>真ん中がタスクのアイコン（赤い数字は期限切れの件数）</figcaption>
+<figcaption>真ん中がタスクのアイコン（白い数字は残りの件数、赤い数字は期限切れの件数）</figcaption>
 </figure>
 <h2 id="layout">一覧の見方<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
 <p>部屋の見出し → 区分 → 1 件 1 行、の順に並びます。部屋に括らないタスクは「部屋なし」、消した部屋のタスクは「(消した部屋)」の下に出ます。</p>
 <figure>
-<p><img alt="タスク一覧の全体。見出し「タスク 6」と赤い「1」、右に たたむ・読み直す・印刷。絞りの「残り」「済み」「保留」「すべて」「共有」と「部屋: すべて」。「# 見本-窓口業務 6 件」の下に、決める・手を動かす・待ち・今日でなくてよい・保留の区分ごとに番号 101〜106 の行。102 に「期限切れ」、103 に「今日まで」、106 は薄く「保留 12/1〜」。「部屋なし」に 107。下に「共有されたもの」として見本太郎の「トナーを発注する」(まだ)。いちばん下に「＋ 足す」" class="screenshot" src="../../../images/screens/tasks-list.png" />
+<p><img alt="タスク一覧の全体。見出し「タスク 6」と赤い「1」、右に たたむ・読み直す・印刷。絞りの「残り」「済み」「保留」「すべて」「共有」と「部屋: すべて」。「# 見本-窓口業務 6 件 ＋」の下に、決める・手を動かす・待ち・今日でなくてよい・保留の区分ごとに番号 101〜106 の行。102 に「期限切れ」、103 に「今日まで」、106 は薄く「保留 12/1〜」。「部屋なし 1 件 ＋」に 107。下に「共有されたもの」として見本太郎の「トナーを発注する」(まだ)。いちばん下に「＋ 足す」" class="screenshot" src="../../../images/screens/tasks-list.png" />
   </p>
 <figcaption>見本花子の一覧（右上は左から 説明をたたむ・読み直す・印刷）</figcaption>
 </figure>
@@ -2826,12 +2876,16 @@
 <td>行の「<strong>直す</strong>」で、題・ひとこと・区分・期限・部屋（v0.14.0）を変えて「保存」。期限は「期限なし」で外せます。部屋は自分が入っている部屋と「部屋なし」から選びます。区分を「保留」にする・保留から出すのもここです</td>
 </tr>
 <tr>
+<td>消す</td>
+<td>「直す」の中の「<strong>消す</strong>」。確かめの窓で「消す」を押すと消えます（元には戻せません。v0.15.0）</td>
+</tr>
+<tr>
 <td>共有する</td>
 <td>「直す」で「<strong>部屋の人に共有する</strong>」にチェック（v0.14.0、<a href="#share">下</a>）</td>
 </tr>
 <tr>
 <td>手で足す</td>
-<td>下の「<strong>足す</strong>」で、やることと区分を入れて「追加」。上で部屋を絞っているときはその部屋に入ります（「# 部屋 に足します」と出ます。v0.14.0）。絞っていなければ部屋なし</td>
+<td>下の「<strong>足す</strong>」で、<strong>足す先</strong>（自分が入っている部屋か「部屋なし」）・やること・区分を入れて「追加」。上で部屋を絞っているときは、足す先は最初からその部屋です。部屋の見出しの右端の小さい「<strong>＋</strong>」からも、その部屋に足せます（v0.15.0）。「<strong>くわしく</strong>」を押すと、ひとこと（メモ）と期限も入れられます（v0.15.0）</td>
 </tr>
 <tr>
 <td>絞る</td>
@@ -2852,9 +2906,14 @@
 </tbody>
 </table>
 <figure>
-<p><img alt="「直す」を開いたところ。題・ひとこと・区分 (決める)・期限 (2026/12/04) と「期限なし」・部屋 (見本-窓口業務) と「部屋の人に共有する」・「保存」「やめる」" class="screenshot" src="../../../images/screens/tasks-edit.png" />
+<p><img alt="「直す」を開いたところ。上に部屋の見出し「# 見本-窓口業務 6 件」と右端の「＋」。題・ひとこと・区分 (決める)・期限と「期限なし」・部屋 (見本-窓口業務) と「部屋の人に共有する」・「保存」「やめる」と、右に赤い枠の「消す」" class="screenshot" src="../../../images/screens/tasks-edit.png" />
   </p>
 <figcaption>行の「直す」を開いたところ</figcaption>
+</figure>
+<figure>
+<p><img alt="「足す」で「くわしく」を開いたところ。足す先 (部屋なし)・やること「窓口の棚に見本を並べる」・区分 (手を動かす)・「追加」「やめる」・ひとこと (メモ)・期限" class="screenshot" src="../../../images/screens/tasks-add.png" />
+  </p>
+<figcaption>「足す」で「くわしく」を開いたところ（v0.15.0）</figcaption>
 </figure>
 <div class="admonition warning">
 <p class="admonition-title">AI は済みにしません</p>
@@ -2875,6 +2934,14 @@
 <li>一覧を見られるのは本人だけです（共有したものを除く）。ゲストの一覧には AI も書きません</li>
 <li>AI は保留に入れたり出したりしません。済みにもしません（v0.14.0）</li>
 <li>部屋にいる AI は、その部屋で共有されたタスクを読めます（AI と頼んだ人の両方がその部屋にいるときだけ）</li>
+</ul>
+<h2 id="app">部屋のアプリとして開く（v0.15.0）<a class="headerlink" href="#app" title="Permanent link">&para;</a></h2>
+<p>部屋の設定の「アプリ」（<a href="../app-panel/">アプリパネル</a>）に <code>https://&lt;Tealus の URL&gt;/tasks?room=here</code> を登録すると、その部屋の横でタスク一覧を開けます。</p>
+<ul>
+<li>最初から<strong>その部屋で絞った</strong>一覧が出ます。見出しの数もその部屋の分です</li>
+<li>足す先はその部屋に決まっていて、「# 部屋 に足します」と出ます</li>
+<li>見える範囲は今までどおりです（自分のタスクと、その部屋で共有されたもの）</li>
+<li>開いている間は 30 秒ごとに新しくなります。「元の会話 ›」は外側の画面で開きます</li>
 </ul>
 <h2 id="multi-talk">マルチトークの右の帯<a class="headerlink" href="#multi-talk" title="Permanent link">&para;</a></h2>
 <p>PC の<a href="../multi-talk/">マルチトーク</a>では、トーク一覧の「タスク」か、マルチトークのツールバーのタスクのボタンで、<strong>パネルの右に縦長の帯</strong>を出し入れします。会話のパネルを見ながら、横でタスクを見られます。</p>

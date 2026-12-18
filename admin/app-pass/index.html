@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2963,7 +2991,7 @@
 </tr>
 </tbody>
 </table>
-<p>どちらも、<strong>ゲストと機械のアカウント（bot）には出しません</strong>。</p>
+<p>どちらも、<strong>ゲスト・機械のアカウント（bot）・<a href="../user-management/#external-contact">社外の窓口</a>の口座には出しません</strong>（社外の窓口は v0.15.0 から、<a href="https://github.com/gamasenninn/tealus/issues/672">#672</a>）。社外の窓口の口座でアプリパネルを開かせていた所では、相手のサイトのパスワードの箱がまた出ます。</p>
 <p>Tealus がするのは、<strong>短い期限の署名つきの札を作って相手のサイトへ渡すところまで</strong>です。札を確かめてログインやクッキーを渡すのは、相手のサイトの仕事です（<a href="#receiver">相手のサイトがすること</a>）。</p>
 <h2 id="how-it-works">しくみ<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <h3 id="app-pass-flow">アプリの通行証<a class="headerlink" href="#app-pass-flow" title="Permanent link">&para;</a></h3>
@@ -3151,6 +3179,11 @@
 <td>同じ</td>
 </tr>
 <tr>
+<td><code>login_id</code></td>
+<td>Tealus のログイン ID（v0.15.0 で足した）</td>
+<td>同じ</td>
+</tr>
+<tr>
 <td><code>iat</code> / <code>exp</code></td>
 <td>出した時刻 / <code>iat + 120</code>（2 分）</td>
 <td>出した時刻 / <code>iat + 60</code>（60 秒）</td>
@@ -3191,7 +3224,7 @@
 <tbody>
 <tr>
 <td><code>[app-pass] 出さない: room=… user=… index=… — &lt;理由&gt;</code></td>
-<td><code>通行証を添えるが付いていない</code> / <code>鍵が無い (portal.example.com)</code> / <code>ゲスト</code> / <code>機械のアカウント</code></td>
+<td><code>通行証を添えるが付いていない</code> / <code>鍵が無い (portal.example.com)</code> / <code>ゲスト</code> / <code>機械のアカウント</code> / <code>社外の窓口の口座</code></td>
 </tr>
 <tr>
 <td><code>[app-pass] 出さない: portal=… user=… — &lt;理由&gt;</code></td>

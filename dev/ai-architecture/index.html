@@ -1313,6 +1313,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/advanced/monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    モニター画面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3363,7 +3391,7 @@
 </tr>
 <tr>
 <td><code>/light2</code> コマンド（v0.3.0〜、<a href="https://github.com/gamasenninn/tealus/issues/258">#258</a>）</td>
-<td>Light Agent v2（codex SDK backed）</td>
+<td>v0.15.0 から <code>/light</code> の別名（<code>AGENT_LIGHT_BACKEND</code> の Light。それまでは Light Agent v2 を明示指定）</td>
 </tr>
 <tr>
 <td>挨拶パターン（こんにちは、ありがとう等）</td>
@@ -3687,10 +3715,10 @@
 </tbody>
 </table>
 <h2 id="tts">TTS 音声合成パイプライン<a class="headerlink" href="#tts" title="Permanent link">&para;</a></h2>
-<p>AI の回答をリアルタイムで音声に変換し、ルームの各端末に配信します（既定は Socket.IO で URL を配る形。トランシーバーの音声経路は legacy の <code>TTS_BROADCAST_MEDIASOUP=true</code> のときだけ）。</p>
+<p>AI の回答をリアルタイムで音声に変換し、ルームの各端末に配信します（Socket.IO で URL を配る形。mediasoup へ流す古い経路 <code>TTS_BROADCAST_MEDIASOUP</code> は v0.15.0 で消えました）。</p>
 <div class="admonition info">
 <p class="admonition-title">Info</p>
-<p>PlainTransport・ffmpeg の技術詳細は <a href="../architecture/">アーキテクチャ</a> の「TTS 音声合成パイプライン（PlainTransport）」セクションを参照してください。</p>
+<p>経路の詳細は <a href="../architecture/#tts">アーキテクチャ</a> の「TTS 音声合成パイプライン」を参照してください。</p>
 </div>
 <h3 id="fifo">FIFO キュー管理<a class="headerlink" href="#fifo" title="Permanent link">&para;</a></h3>
 <p><code>isProcessing</code> フラグによる排他制御で、同時読み上げを防止します。</p>
