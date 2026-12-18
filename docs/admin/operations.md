@@ -63,6 +63,8 @@ GET /api/admin/agent-logs    # 応答ログ
 
 Webhookペイロードは `X-Tealus-Signature: sha256=HMAC(secret, body)` ヘッダで署名されます。受信側で署名を検証することで改ざんを防止できます。
 
+★ v0.15.0 から、agent-server は署名を**届いた生の本文**で確かめます（以前は組み直した JSON で確かめていたので、空白や数の書き方が違うだけで正しい便を 401 にしていました）。自作の送り手が署名を付けているときは、**送る文字列そのもの**に署名してください。
+
 !!! danger "★ agent-server を使う場合、secret は両側に同じ値が要ります"
     [#478](https://github.com/gamasenninn/tealus/issues/478) から、agent-server の受け口も署名を検証します。**本体の Webhook 登録に入れた secret と、`agent-server/.env` の `WEBHOOK_SECRET` に同じ値**を設定してください。
 
@@ -84,7 +86,23 @@ npm run doctor             # 既定: 外部の API は叩かない
 npm run doctor -- --probe  # 外部（OpenAI 等）への疎通も確かめる
 ```
 
-起動時の 1 行と同じ判定を、手で確かめたいときに使います。必須の環境変数・`WEBHOOK_SECRET`・資格情報・Codex のモデル・未適用の migration などを見ます。v0.12.0 からは、メディアの総量・ディスクの空き・常駐のメモリと、「DB が指すのにファイルが無い添付」の数も出します。値そのものは表示しません（指紋のみ）。叩かなかった経路は `not-probed` と出るので、「確かめて全部だめ」と区別できます。
+起動時の 1 行と同じ判定を、手で確かめたいときに使います。必須の環境変数・`WEBHOOK_SECRET`・資格情報・Codex のモデル・未適用の migration などを見ます。v0.12.0 からは、メディアの総量・ディスクの空き・常駐のメモリと、「DB が指すのにファイルが無い添付」の数も出します。v0.15.0 からは、本体と agent-server の `.env` で同じはずの値（`JWT_SECRET`・`LOCAL_TTL_PATH`・`CC_QUEUE_DIR`）の食い違いと、消した部屋に残った AI の設定の数も出します（数えるだけで消しません）。値そのものは表示しません（指紋のみ）。叩かなかった経路は `not-probed` と出るので、「確かめて全部だめ」と区別できます。
+
+## 受け箱の古い便を片付ける（`npm run cc-queue:trim`、v0.15.0） {#cc-queue-trim}
+
+`@cc-` の便の控え（受け箱 `~/.tealus/cc-queue/<班>.jsonl`）は自動では減りません。手で片付ける道具があります。本体は動かしたままでかまいません。
+
+```bash
+cd server
+npm run cc-queue:trim                    # 見るだけ（班ごとに、何件消えるかを出す）
+npm run cc-queue:trim -- --apply         # 実際に片付ける
+npm run cc-queue:trim -- --retire <班>,<班> --apply   # 使っていない受け箱を _retired-日付 へ移す（消さない）
+```
+
+消すのは「90 日より前（`--days`）」「その班が読み終えた位置より前」「新しい 200 件（`--keep`）に入らない」の全部がそろった便だけです。読み終えた位置の印（`.last_processed-<班>`）が無い受け箱は 1 行も消しません。
+
+!!! warning "`--retire` の前に、別の PC の班を確かめる"
+    別の PC から受け取っている班は、この PC に読み終えた位置の印がありません。移す前に、その班が今も取りに来ていないか（本体の記録）を確かめてください。移してしまうと、本体の記録に警告が出続けます。
 
 ## ヘルスチェック
 
@@ -131,7 +149,7 @@ docker compose -f docker-compose.full.yml exec -T postgres pg_dump -U tealus tea
     | 鍵と設定 | `.env`（`JWT_SECRET` / VAPID 鍵など） | 全員が再ログイン、プッシュの購読が無効になる |
     | AI の設定 | agent-server の `.env`・`config/`・部屋の設定（`_room-configs/`） | 応答モード・部屋の指示・道具の設定が消える |
 
-    Windows では `scripts/backup/tealus-backup.ps1 -Dest <UNC>` で、DB・メディア・鍵と設定・記録・AI の設定をまとめて写せます（`-Parts` で一部だけ）。DB の控えの横に件数の控え（`.counts.json`）を置くので、戻す試しで比べられます。
+    Windows では `scripts/backup/tealus-backup.ps1 -Dest <UNC>` で、DB・メディア・鍵と設定・記録・AI の設定をまとめて写せます（`-Parts` で一部だけ）。v0.15.0 から、`~\.tealus` の鍵と設定（アプリの通行証の鍵・配達役の名簿など）も「鍵と設定」に入ります（それまではどこにも写していませんでした）。DB の控えの横に件数の控え（`.counts.json`）を置くので、戻す試しで比べられます。
 
     復元の具体的な手順は、本体リポジトリの [upgrade-guide.md](https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md) の「壊れたときの復元」にあります。
 

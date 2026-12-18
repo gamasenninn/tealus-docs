@@ -59,7 +59,7 @@ Agent Server (port 4000)
 |---|---|
 | `/deep` コマンド | Deep Agent |
 | `/light` コマンド | Light Agent（既定は **v2**、v0.4.0〜。`AGENT_LIGHT_BACKEND=v1` で v1） |
-| `/light2` コマンド（v0.3.0〜、[#258](https://github.com/gamasenninn/tealus/issues/258)） | Light Agent v2（codex SDK backed） |
+| `/light2` コマンド（v0.3.0〜、[#258](https://github.com/gamasenninn/tealus/issues/258)） | v0.15.0 から `/light` の別名（`AGENT_LIGHT_BACKEND` の Light。それまでは Light Agent v2 を明示指定） |
 | 挨拶パターン（こんにちは、ありがとう等） | Router が直接応答 |
 | ★ **読んでまとめる依頼**（議事録・要約・まとめて・一覧に・整理して） | **Light**（Deep キーワードより先に見る、[#567](https://github.com/gamasenninn/tealus/issues/567)。以前は「動画から議事録」などが Deep に回っていた） |
 | Deep キーワード（コード、リファクタ、デバッグ、実装、PR等） | Deep Agent |
@@ -243,10 +243,10 @@ v0.12.0 から、待っている間は「順番待ちです。前に N 件あり
 
 ## TTS 音声合成パイプライン
 
-AI の回答をリアルタイムで音声に変換し、ルームの各端末に配信します（既定は Socket.IO で URL を配る形。トランシーバーの音声経路は legacy の `TTS_BROADCAST_MEDIASOUP=true` のときだけ）。
+AI の回答をリアルタイムで音声に変換し、ルームの各端末に配信します（Socket.IO で URL を配る形。mediasoup へ流す古い経路 `TTS_BROADCAST_MEDIASOUP` は v0.15.0 で消えました）。
 
 !!! info
-    PlainTransport・ffmpeg の技術詳細は [アーキテクチャ](architecture.md) の「TTS 音声合成パイプライン（PlainTransport）」セクションを参照してください。
+    経路の詳細は [アーキテクチャ](architecture.md#tts) の「TTS 音声合成パイプライン」を参照してください。
 
 ### FIFO キュー管理
 

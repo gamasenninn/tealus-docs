@@ -25,5 +25,17 @@ export default async function () {
   await shot(page, 'tasks-edit', { y: Math.max(0, b.y - 70), height: b.height + 90 });
   await form.locator('.task-edit-cancel').click();
 
+  // 下の「足す」→「くわしく」を開いたところ (v0.15.0。足す先・ひとこと・期限)。追加は押さない
+  await page.locator('.task-add-open').click();
+  await page.waitForTimeout(500);
+  await page.locator('.task-add-more-open').click();
+  await page.waitForTimeout(400);
+  const add = page.locator('.task-add-form').first();
+  await add.locator('input[placeholder="やること"]').fill('窓口の棚に見本を並べる');
+  await add.scrollIntoViewIfNeeded();
+  const a = await add.boundingBox();
+  await shot(page, 'tasks-add', { y: Math.max(0, a.y - 20), height: a.height + 24 });
+  await add.locator('.task-add-cancel').click();
+
   await browser.close();
 }

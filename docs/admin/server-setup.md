@@ -57,7 +57,7 @@ v0.1.x（[#188](https://github.com/gamasenninn/tealus/issues/188)）から、ser
     以前このページには Redis が構成に含まれると書いていましたが、**誤りでした**。Redis は初期設計の名残で**一度もコードから使われておらず**、[#466](https://github.com/gamasenninn/tealus/issues/466) で依存ごと削除されています。在席状態は Socket.IO が内部で持ち、LINE の画像の束ね・ログイン試行の制限はいずれもプロセス内のメモリで処理しています（「1 台・1 プロセス」構成が前提）。
 
 !!! info "TTS のみなら rtc-server は不要"
-    v0.1.x の default の TTS 配信は Socket.IO で URL を配る形のため、TTS だけ使うなら **+RTC 構成は不要**です。WebRTC 通話機能を使う場合、または `TTS_BROADCAST_MEDIASOUP=true` で legacy mediasoup TTS を使う場合のみ rtc-server が必要になります。
+    TTS の配信は Socket.IO で URL を配る形のため、TTS だけ使うなら **+RTC 構成は不要**です。rtc-server が要るのは、WebRTC 通話・トランシーバーを使う場合だけです（読み上げを mediasoup へ流す古い道 `TTS_BROADCAST_MEDIASOUP` は v0.15.0 で消えました）。
 
 ### 各 Dockerfile の概要
 
@@ -155,10 +155,12 @@ npx web-push generate-vapid-keys
 | `TRUST_PROXY` | — | ★ **リバースプロキシ（Nginx / Cloudflare 等）の内側で動かすなら設定**（[#362](https://github.com/gamasenninn/tealus/issues/362)）。信頼する前段の IP（例 `loopback`）を入れると、そこから来たときだけ `X-Forwarded-For` を見る。未設定だとログインの回数制限が**全員を前段 1 つの IP として数える**（起動時に警告が出ます） |
 | `STT_BACKEND` | `openai` | 文字起こしの経路（[#424](https://github.com/gamasenninn/tealus/issues/424)）。`openai`（`WHISPER_MODEL`）／`local`（自ホスト Qwen3-ASR、`QWEN_WORKER_URL`）／`gemini`（server の `GEMINI_API_KEY` 必須、辞書の語を渡す。★ 読み上げ（agent-server）の `GOOGLE_API_KEY` とは別）。local / gemini が失敗したときは openai に切り替わる |
 | `WHISPER_MODEL` | `gpt-4o-mini-transcribe` | ★ **server が読む**。音声文字起こしモデル（[#284](https://github.com/gamasenninn/tealus/issues/284)。`gpt-4o-transcribe` は無音やノイズで業務無線らしい文を作る幻覚が出たため既定から外した） |
-| `AGENT_URL` / `RTC_URL` / `MCP_HTTP_URL` | `http://localhost:{AGENT_PORT / RTC_PORT / MCP_HTTP_PORT}` | server が中継する先（[#556](https://github.com/gamasenninn/tealus/issues/556)）。agent-server・rtc-server・MCP を**別のホストやコンテナ**で動かすときに指定。★ Docker フルデプロイ（`docker-compose.full.yml`）が設定するのは **`AGENT_URL` だけ**です。rtc-server（`docker-compose.rtc.yml`、`network_mode: host`）を併用するときは、**server コンテナから届くアドレスを `RTC_URL` に**設定してください（コンテナの中の `localhost` はホストではありません） |
+| `AGENT_URL` / `RTC_URL` | `http://localhost:{AGENT_PORT / RTC_PORT}` | server が中継する先（[#556](https://github.com/gamasenninn/tealus/issues/556)）。agent-server・rtc-server を**別のホストやコンテナ**で動かすときに指定（★ `/mcp` の中継は v0.15.0 で消え、`MCP_HTTP_URL`・`MCP_HTTP_PORT` は書いても読みません）。★ Docker フルデプロイ（`docker-compose.full.yml`）が設定するのは **`AGENT_URL` だけ**です。rtc-server（`docker-compose.rtc.yml`、`network_mode: host`）を併用するときは、**server コンテナから届くアドレスを `RTC_URL` に**設定してください（コンテナの中の `localhost` はホストではありません） |
 | `TRANSCRIPTION_MODE` | — | `organon` を指定すると、自ホスト STT（Qwen3-ASR）の生出力を organon 知識で文脈補正する 2 段構成に切替（v0.5.0、[#326](https://github.com/gamasenninn/tealus/issues/326)） |
 | `TRANSCRIPTION_ROOM_EXAMPLES` | 未設定（off） | `1` で、部屋ごとに最近人が直した文字起こしから例を選び、補正段（`TRANSCRIPTION_MODE=organon`）の指示の前に載せる（v0.13.0、本体 docs/15）。例はその部屋の補正にだけ使い、1 日 1 回選び直す。人の直しが 20 便未満の部屋には載せない。★ **server が読む**（agent-server ではありません） |
-| `CC_INTAKE` | 未設定（= agent-server が受け付ける） | `server` で、`@cc-{班}` の受け付け（cc-queue への書き込みと `/agent-api/cc-queue/pending`・`/stream`・`/agent-api/agent/cc-projects`）を本体が持つ。agent-server が止まっていても班に届く（v0.13.0、[#650](https://github.com/gamasenninn/tealus/issues/650)、本体 docs/14）。★ **本体と agent-server を同じ版に上げてから、両方の `.env` に書く**（片方だけだと両方が受け箱に書く）。本体が読む `CC_QUEUE_DIR` などは `server/.env.example` の同じ節にある |
+| `CC_INTAKE` | （v0.15.0 から不要） | v0.15.0 から、`@cc-{班}` の受け付け（受け箱への書き込みと `/agent-api/cc-queue/*`・`/agent-api/agent/cc-projects`）は**設定によらず本体が持ちます**（[#650](https://github.com/gamasenninn/tealus/issues/650)、本体 docs/14）。書いてあっても害はありません。★ `CC_*` の設定（`CC_QUEUE_DIR`・`CC_SKIP_SENDER_IDS`・`CC_ACK_TTL_MS` など）と別名 `cc-aliases.json` は本体の側（`server/.env`・`server/config/`）に置きます。**`agent-server/.env` に書いていた `CC_*` は warn が出ないので、手で `server/.env` へ写してください**（写さないと受け箱の場所が既定に戻り、その班には何も届かなくなります） |
+| `RLS_CONTEXT` ほか | 未設定（口座 1 つ） | **RLS を効かせるとき（任意）だけ**書く: `RLS_CONTEXT=1`・`DB_OWNER_USER`（表の持ち主。migrate はこの口座で）・`DB_SYSTEM_USER`（人のいない仕事用、必須）・`DB_AGENT_USER`（agent-server 用）とそれぞれのパスワード（v0.15.0、[#673](https://github.com/gamasenninn/tealus/issues/673)、[下](#rls)） |
+| `MONITOR_TERMS_DIR` | 未設定 | [モニター画面](../guide/advanced/monitor.md)の言葉のつながりの図に使う organon の entries の置き場（v0.15.0）。無ければ図は出ません |
 | `LINE_IMAGESET_FLUSH_MS` | **60000** | LINE の複数画像同時送信（imageSet）を 1 メッセージに束ねる待ち時間。全枚が揃えば即投稿、揃わなければ**最後の 1 枚から**この時間で届いた分だけ投稿（v0.7.0 [#353](https://github.com/gamasenninn/tealus/issues/353)、既定 15 秒 → 60 秒 [#552](https://github.com/gamasenninn/tealus/issues/552)） |
 | `APP_PASS_KEY_DIR` | `~/.tealus/app-pass` | アプリの通行証と「Tealus でログイン」の鍵 `<ホスト名>.key`（16 進 1 行、32 バイト以上）の置き場。鍵を置かなければどちらも出ません（v0.12.0、[アプリの通行証](app-pass.md#key-file)） |
 | `APP_LOGIN_TARGETS` | 空（だれにも出さない） | 「Tealus でログイン」を出してよい相手と戻り先。相手の origin と戻り先のパスを縦棒でつなぎ、カンマで並べる（書き方は [アプリの通行証 > 相手と戻り先](app-pass.md#login-targets)）。崩れた行は黙って捨てる。変えたら再起動（[#648](https://github.com/gamasenninn/tealus/issues/648)） |
@@ -172,12 +174,23 @@ npx web-push generate-vapid-keys
 npm run migrate
 ```
 
-マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜052**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
+マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜057**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
 
 !!! danger "★ 更新するときは、必ず migrate を**再起動の前**に"
-    v0.11.0 以降、**`034` を流さずにサーバーを再起動すると、ログインそのものが失敗します**（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の `042`（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と `npm run migrate` を出して起動しません（v0.13.0 は `046`〜`050` の 5 本、v0.14.0 は `051`・`052` の 2 本）。
+    v0.11.0 以降、**`034` を流さずにサーバーを再起動すると、ログインそのものが失敗します**（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の `042`（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と `npm run migrate` を出して起動しません（v0.13.0 は `046`〜`050` の 5 本、v0.14.0 は `051`・`052` の 2 本、v0.15.0 は `053`〜`057` の 5 本）。
 
-    更新の正しい順序は「コード取得 → 各パッケージで `npm install`（server・agent-server・rtc-server・dashboard。★ client の `npm install` はその場で本番ビルドするので `--ignore-scripts` を付ける）→ **migrate** → 本体の再起動 → **client のビルド**（`npm run build`）」です。v0.14.0 からは、client を本体より先にビルドしないでください（タスクの「元の会話」が本体の新しい値に頼るため）。★ v0.14.0 では server の `npm install` を `--omit=dev` の環境でも入れ直します（`n3` が実行時の依存に移り、入っていないと起動直後に落ちます）。★ `npm run dev`（nodemon）で動かしていると、`git pull` の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。手順の本文は本体リポジトリの [upgrade-guide.md](https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md) にあります。
+    更新の正しい順序は「コード取得 → 各パッケージで `npm install`（server・agent-server・rtc-server・dashboard。★ client の `npm install` はその場で本番ビルドするので `--ignore-scripts` を付ける）→ **migrate** → 本体の再起動 → **client のビルド**（`npm run build`）」です。v0.14.0 からは、client を本体より先にビルドしないでください（タスクの「元の会話」が本体の新しい値に頼るため）。★ v0.14.0 では server の `npm install` を `--omit=dev` の環境でも入れ直します（`n3` が実行時の依存に移り、入っていないと起動直後に落ちます）。★ `npm run dev`（nodemon）で動かしていると、`git pull` の時点で再起動がかかり、migrate の前なので止まります。migrate のあと、手で起動し直してください。★ v0.15.0 では server に依存（`heic-decode`）が増えたので、server の `npm install` を飛ばすと本体が起動しません。agent-server（codex-sdk 0.177.4）・rtc-server（mediasoup 3.34.1）も入れ直して再起動します。手順の本文は本体リポジトリの [upgrade-guide.md](https://github.com/gamasenninn/tealus/blob/main/docs/upgrade-guide.md) にあります。
+
+!!! warning "★ パッケージごとにフォルダを写して動かしている所は `shared/` も写す（v0.15.0）"
+    v0.15.0 から、server・client・agent-server・rtc-server・courier が共有する部品（敬称・BOM 除去・Android の案内・役職語の表）がリポジトリ直下の **`shared/`** に入りました（[#690](https://github.com/gamasenninn/tealus/issues/690)）。`git pull` やタグの取得ならそのまま動きますが、**自前の Dockerfile やコピーのスクリプトでパッケージのフォルダだけを写している所は `shared/` も写してください**。無いと `ERR_MODULE_NOT_FOUND` で起動しません。同梱の Dockerfile（server・agent-server・rtc-server）は直してあります。
+
+### RLS（任意、v0.15.0） {#rls}
+
+migration `053`〜`055` で、**部屋に入っていない人には DB が行を見せない・書かせない**決まり（Row Level Security）を張れるようになりました（[#673](https://github.com/gamasenninn/tealus/issues/673)・[#674](https://github.com/gamasenninn/tealus/issues/674)、本体 docs/17）。
+
+- **効かせるのは任意です。** DB の口座が 1 つのまま（今までどおり）なら、053〜055 を流しても動きは何も変わりません（表の持ち主・全権の口座には決まりが効かないため）
+- 効かせるときは、本体用の 2 つと agent-server 用の 1 つ、計 3 つの口座を作り、`RLS_CONTEXT=1` などを書いて migrate をもう一度流します。手順と戻し方は upgrade-guide の「RLS を効かせる（任意）」にあります
+- ★ 本体のほかに、**持ち主でない DB の口座**（集計・バックアップなど）を自分で作っている所は、053 のあと、その口座から 20 表の行が見えなくなります（pg_dump も断られます）。持ち主の口座を使うか、その口座に BYPASSRLS を付けてください
 
 !!! danger "★ 台帳より前から動かしている DB は、`--baseline-through` が要ります"
     台帳（`schema_migrations`）が導入される前から動かしている DB には適用済みの記録がないため、**通常の `npm run migrate` は止まります**。このとき案内に出る `--baseline`（上限なし）を打つと、**まだ流していない migration まで「適用済み」として記録され、静かに壊れます**（[#500](https://github.com/gamasenninn/tealus/issues/500)）。
@@ -292,12 +305,11 @@ npm run dev
 | `VOCAB_INJECT` | 業務語彙辞書（別名→正規名）を Light / Deep の prompt にも注入し、画像 OCR・帳票読み取りの表記揺れを正規化（**default OFF の opt-in**、v0.5.0 [#315](https://github.com/gamasenninn/tealus/issues/315)） |
 | `DEEP_TIMEOUT` | Deep agent のタイムアウト（**default 480000 = 8 分**、v0.5.0 [#314](https://github.com/gamasenninn/tealus/issues/314) で 5 分から延長） |
 | `QUEUE_TASK_TIMEOUT` | キュー投入タスクのタイムアウト（**default 540000 = 9 分**、同 [#314](https://github.com/gamasenninn/tealus/issues/314)） |
-| `CC_ACK_TTL_MS` | `@cc-<project>` 投入時に出る受付エコーの表示時間（default 5000 = 5 秒、v0.6.0 [#335](https://github.com/gamasenninn/tealus/issues/335)） |
-| `CC_INTAKE` | `server` にすると agent-server は受け箱に書かず、`/agent-api/cc-queue/stream`・`/pending` を 410 で断る（受け付けは本体へ、v0.13.0）。★ 本体の `server/.env` にも同じ値を書く（[上の表](#all-env)） |
+| `CC_*` | ★ v0.15.0 から agent-server は読みません（`CC_INTAKE`・`CC_SKIP_SENDER_IDS`・`CC_ACK_TTL_MS` など）。本体の `server/.env` に書きます（[上の表](#all-env)） |
+| `AGENT_KNOWLEDGE_ALWAYS` | `1` で、組織の言葉の表を全部の依頼に載せる（v0.15.0 より前の動き）。既定は、要る依頼にだけ載せる |
 | `OPENAI_IMAGE_MODEL` | 画像生成モデルの上書き（default `gpt-image-1`、v0.5.0 [#313](https://github.com/gamasenninn/tealus/issues/313)）。★ 読むのは agent-server ではなく**子の tealus-mcp**（`generate_and_send_image`）。agent-server の `.env` に書けば tealus-mcp に届きます（本体 `db890c7` 以降、agent-server の再起動後から）。**v0.12.0 から届きます**（v0.11.1 以前は子に渡す許可一覧に無く、書いても届きません。[#573](https://github.com/gamasenninn/tealus/issues/573)） |
 | `TAVILY_API_KEY` | Web 検索の道具（Tavily）の鍵。`.env` に置き、部屋の `mcp_config.json` の `env` で `${TAVILY_API_KEY}` と引きます（[#573](https://github.com/gamasenninn/tealus/issues/573) 以後） |
 | `ENABLE_CROSS_ROOM_DELEGATION` | `true` で、部屋をまたいで仕事を頼める（先頭が `%<部屋> <頼みごと>` の投稿、[#292](https://github.com/gamasenninn/tealus/issues/292)）。既定はオフ |
-| `TTS_BROADCAST_MEDIASOUP` | `false` | ★ agent-server が読む。TTS を mediasoup 経由で配信（legacy）。`true` で v0.1.0 以前の rtc-server 経由配信に切替（[#189](https://github.com/gamasenninn/tealus/issues/189)） |
 
 !!! danger "★ 以前このページは逆のことを書いていました"
     「`TEALUS_USER_ID` / `TEALUS_PASSWORD` を推奨、旧名 `TEALUS_BOT_ID` / `TEALUS_BOT_PASS` は fallback」と書いていましたが、**誤りです**。

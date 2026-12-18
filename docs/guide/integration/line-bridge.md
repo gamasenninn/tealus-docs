@@ -49,6 +49,12 @@ LINE グループから Tealus ルームへの mapping は **2 ファイル** �
 
 mappings file は object form（D2 推奨）と pure string form（後方互換）の **両形式に対応**しています。
 
+!!! warning "環境変数 `LINE_GROUP_TO_ROOM` で対応表を書いている場合（v0.15.0）"
+    本体の記録に「ファイルへ移して」の warn が 1 回出ます。`server/config/line-group-mappings.json` へ移してください（今は止まりません）。
+
+!!! info "同じ便の再送は捨てます（v0.15.0）"
+    LINE が同じ便をもう一度届けたときに 2 回投稿されていたのを直しました。画像・音声の取得にも時間切れが付き、取得が詰まって後ろの便が遅れることがなくなりました。
+
 ## LINE 公式 spec 準拠 — 「ダンマリ」回避設計
 
 | 項目 | 設計 |

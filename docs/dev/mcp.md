@@ -114,6 +114,9 @@ Claude Code や他の MCP クライアントの設定ファイル（`mcp_config.
 
 ## HTTP transport（cross-machine 構成、v0.12.0+） {#http-transport}
 
+!!! danger "★ 本体の `/mcp` 中継は v0.15.0 で消えました"
+    下の「本体の `/mcp` を通して tealus-mcp の HTTP 待ち受け（3200）へつなぐ」形は、v0.15.0 で本体から中継ごと消えました（今は 404。`MCP_HTTP_URL`・`MCP_HTTP_PORT` は書いても読みません）。別のマシンの Claude Code は、**stdio + `TEALUS_API_URL`（外から届く本体の URL）**でつないでください（本体の [setup-cc-remote.md](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-remote.md)）。stdio で使っている環境（ほぼ全員）は何もしなくてかまいません。以下は経緯として残しています。
+
 tealus-mcp は **stdio**（default）と **HTTP**（opt-in）の 2 transport を提供します（[tealus #264](https://github.com/gamasenninn/tealus/issues/264) Phase 1 alpha）。stdio path は **既存採用者環境を無変更で動かす** ために default 維持、HTTP は **cross-machine 構成**（Tealus 本体と MCP クライアントが別マシン）で必要な選択肢です。
 
 ### 構成図

@@ -10,6 +10,36 @@
 
     **v0.4.0 以降**がこの新しい形式です。**v0.3.0 以前**は当時の詳細な記述をそのまま残しています。
 
+## v0.15.0 — RLS を効かせられるように・モニター画面・通話の歯止め（2026年12月18日）
+
+部屋に入っていない人には DB が行を見せない仕組み（RLS、任意）、入っている部屋の投稿が流れる**モニター画面**、通話とトランシーバーの歯止めが入りました。使わなくなった古い道（本体の `/mcp` 中継・読み上げを通話へ流す道・声の見本）を片づけています。
+
+**主な変更**
+
+- **モニター画面 `/monitor`**（[#693](https://github.com/gamasenninn/tealus/issues/693)）— 入っている部屋の投稿が 1 行ずつ流れ、上に様子のカード、行を押すと右に前後の会話。見えるのはチャットと同じ範囲（1 対 1 は出さない）で、書くことはできません。[モニター画面](guide/advanced/monitor.md)
+- **タスク一覧**: 足す先の部屋を選べる・部屋の見出しの「＋」・「くわしく」でひとことと期限も・「直す」の中の「消す」・アイコンに残りの件数・**部屋のアプリとして開ける**（`/tasks?room=here`）。[タスク一覧](guide/advanced/tasks.md)
+- **写真・ファイルをまとめて別の部屋へ転送する・移す**（部屋の「ファイル」→「選ぶ」）。HEIC の写真は受け取るときに JPEG に。[画像・動画・ファイル](guide/basic/media.md)
+- **読み上げ**: 鳴るのは最後に触った端末 1 台だけ・「一時停止 / 続き」・部屋ごとの「**読み上げる送り主**」（AI の班の返事を耳で受ける）。[TTS 読み上げ](guide/advanced/tts.md)
+- **管理者がパスワードを入れ直したら、それより前にログインした端末は入り直し**。[ユーザー管理](admin/user-management.md)
+- **通話の歯止め**（1 人の通り道は 4 本まで・通話の開始は 1 人 1 分 6 回まで）と、Android で声の通り道がつながらないときの「付近のデバイス」の案内。[音声・ビデオ通話](guide/advanced/call.md)
+- **アシスタント**: 作ったファイル（Excel・PDF・グラフ）を部屋に渡せる（`send_file`）・誰が頼んだかが分かる・Light と Deep で共通の決まり・部屋の直近を先に読んで速く。Deep に `gpt-6.3-astra` を使える（codex-sdk 0.177.4）。[AIエージェント設定](admin/agent.md#core-rules)
+- **RLS を効かせられるように**（[#673](https://github.com/gamasenninn/tealus/issues/673)、任意）。口座が 1 つのままなら何も変わりません。[サーバー構築 > RLS](admin/server-setup.md#rls)
+- フォームの問いに「✎ 開く m:ss」「↪ 投稿へ」（[フォーム](guide/advanced/form.md)）。アプリの通行証は社外の窓口の口座にも出さない・札に `login_id`（[アプリの通行証](admin/app-pass.md)）。受け箱の古い便を片付ける `npm run cc-queue:trim`（[運用・保守](admin/operations.md#cc-queue-trim)）
+- **消えたもの**: 本体の `/mcp` 中継（別マシンは stdio + `TEALUS_API_URL` に。[MCP Server](dev/mcp.md#http-transport)）・`TTS_BROADCAST_MEDIASOUP` と rtc-server の `tts-speak`・`tts-reader`・`tts-sample-all`・agent-server の古い CC ブリッジの受け付け（設定によらず本体が受け付ける。[受け付けは本体が持つ](dev/agents.md#cc-intake)）。`/light2` は `/light` の別名に
+- 直した不具合の例: 通話の台帳に残った通話で、その部屋が再起動まで「通話中」のままになり次の着信が出なかった／検索に ID や JSON が並んだ／部屋を削除しても残っていた人の画面に残った／LINE の再送で 2 回投稿された／12 月に「1 月 5 日まで」が前の年で入りえた
+
+!!! danger "★ 更新時の急所（全員に作業があります）"
+    1. ★★ **`npm run migrate` を再起動の前に**（`053`〜`057` の 5 本）。未適用があると本体は起動しません。★ 口座が 1 つのままなら、053〜055（RLS）を流しても動きは変わりません。持ち主でない DB の口座（集計・バックアップなど）を自分で作っている所は、053 のあとその口座から行が見えなくなります
+    2. ★ **server・agent-server・rtc-server で `npm install` し直す**（★ server は `heic-decode` が増えた = 飛ばすと本体が起動しない・agent-server は codex-sdk 0.177.4・rtc-server は mediasoup 3.34.1）。client を作り直し、agent-server・rtc-server を再起動（古い rtc-server が口 3100 を持ったまま残っていないか確かめる）。courier・dashboard を使っていれば起こし直し・作り直し
+    3. ★ **本体と agent-server を同じ版で上げる**（古い agent-server は受け箱に書く）。`agent-server/.env` の `CC_*`（`CC_QUEUE_DIR`・`CC_SKIP_SENDER_IDS` など）は **`server/.env` へ手で写す**（warn が出ません）
+    4. ★ **機械用の口（`/api/bot/*`）を口座に合わせて閉じた**: 人の口座で鼓動（`heartbeat`）や状態を送っている自作の部品は 403 になります。その口座に「AIエージェント」の印（`is_bot`）を入れます。ゲストは機械用の口を全部使えません
+    5. ★ **パッケージごとにフォルダを写して動かしている所は、repo 直下の `shared/` も写す**（無いと `ERR_MODULE_NOT_FOUND` で起動しない）
+    - `POST /api/rooms/:id/messages` で文を送っている自作の連携は `POST /api/bot/push` に替える（スタンプだけになりました）
+    - `/mcp` 中継で外から tealus-mcp につないでいた環境は、stdio + `TEALUS_API_URL` に替える
+    - ★ この版で `PUT /api/rooms/:id` に `ai_local_only` を送らない（列が無いので 500。実験の LH `npm run lh` のコードは入っているが、既定では何も起きない）
+
+[変更履歴 v0.14.0...v0.15.0（229 コミット）](https://github.com/gamasenninn/tealus/compare/v0.14.0...v0.15.0) ／ [リリースページ](https://github.com/gamasenninn/tealus/releases/tag/v0.15.0)
+
 ## v0.14.0 — タスクの保留と共有・音声の通知は文字起こしのあとに（2026年12月1日）
 
 タスク一覧に**保留**と**部屋の人への共有**を足し、音声メッセージの通知は文字起こしを待ってから鳴らすようにしました（無音なら鳴らしません）。後半はリファクタリングを 48 回重ね、その中で見つけた「黙って困ったことが起きる」所を直しています。

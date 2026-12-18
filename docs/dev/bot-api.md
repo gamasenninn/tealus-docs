@@ -90,7 +90,7 @@ Tealusのイベントを外部HTTPエンドポイントに通知する機能で�
 
     | 出る | 出ない |
     |---|---|
-    | 画面からの投稿（Socket.IO の `message:send`） | `POST /api/rooms/:id/messages`（REST の新規投稿・スタンプ） |
+    | 画面からの投稿（Socket.IO の `message:send`） | `POST /api/rooms/:id/messages`（REST。★ v0.15.0 からスタンプだけを受け、文は 400 で `/api/bot/push` を案内） |
     | Bot API のテキスト投稿（`POST /api/bot/push`）・ルームトリガー | Bot API の画像・ファイル（`/push-image`・`/push-file`、意図） |
     | 音声メッセージ（`POST /api/rooms/:id/voice`） | 素のメディアアップロード（`POST /api/rooms/:id/media`、意図） |
     | メディアの転送（`POST /api/rooms/:id/media/forward`） | LINE からの投稿・システムメッセージ |

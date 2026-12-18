@@ -71,7 +71,7 @@ v0.3.0 で **Light v2（codex SDK backed）** が `/light2` prefix で並列追�
 
 | 比較軸 | Light v1 | Light v2 |
 |---|---|---|
-| 実装基盤 | OpenAI Agents SDK | codex SDK（`@openai/codex-sdk` `^0.162.1`。★ 上げたら `npm install` が必要） |
+| 実装基盤 | OpenAI Agents SDK | codex SDK（`@openai/codex-sdk` 0.177.4、v0.15.0。★ 上げたら `npm install` が必要） |
 | 起動形態 | プロセス常駐 | ephemeral subprocess via SDK（CLI spawn は SDK が hide） |
 | 認証 | API key（`OPENAI_API_KEY`） | API key OR **ChatGPT サブスクリプション**（`LIGHTV2_AUTH=subscription`） |
 | 単純会話 cost | 低（基準） | 約 2x（input token が膨らむ） |
@@ -84,7 +84,7 @@ v0.3.0 で **Light v2（codex SDK backed）** が `/light2` prefix で並列追�
 | コマンド | 振り分け先 |
 |---|---|
 | `/light` | Light（**default backend は v2**、v0.4.0 以降。`AGENT_LIGHT_BACKEND` env で `v1` / `v2` 切替可） |
-| `/light2` | Light v2（codex SDK、backend 設定を無視して明示指定） |
+| `/light2` | ★ v0.15.0 から `/light` の別名（`AGENT_LIGHT_BACKEND` の Light を使う）。それまでは backend 設定を無視して Light v2 を明示指定 |
 | `/deep` | Deep agent（default は Claude Code、`DEEP_AGENT_PROVIDER=codex` で **Codex Deep** に切替可） |
 | なし（自動判定） | Router が `light` / `deep` を判定（`light` 時は `AGENT_LIGHT_BACKEND` の default に従う） |
 
@@ -105,7 +105,7 @@ AGENT_LIGHT_BACKEND=v2   # v0.4.0〜 default
 # AGENT_LIGHT_BACKEND=v1 # 旧 default に戻す
 ```
 
-`/light2` (明示指定 prefix) は **常に Light v2** で動作するため、v1/v2 を併用したい場合に有用です。
+★ v0.15.0 で `/light2` は `/light` の別名になりました（Light v2 へ直接流す別の道を消した）。`AGENT_LIGHT_BACKEND=v1` にしている所では `/light2` も v1 で動きます。以前は「`/light2` は常に Light v2 で動くので、v1/v2 を併用したい場合に有用」と書いていました。
 
 !!! info "default flip の背景"
     v0.3.0 後の dogfood で **「サブスクリプション保有なら v2 が当たり前」** という採用者 voice が surface。v2 の cross-room 探索完結率の優位性と組み合わせ、新規 onboarding は v2 default が自然と判断され flip しました。v1 は **cost 効率重視** や **既存 prompt 投資の継続活用** のための opt-in 選択肢として残存します。
@@ -360,7 +360,7 @@ tealus-mcp は v0.12.0+ で **HTTP transport** を opt-in 提供しています�
 
 | 経路 | Phase 1 alpha での扱い |
 |---|---|
-| **tools 呼び出し**（Claude Code → Tealus、Outbound） | HTTP 単独で動作（JWT auth、`/mcp` proxy 経由） |
+| **tools 呼び出し**（Claude Code → Tealus、Outbound） | ★ v0.15.0 で本体の `/mcp` 中継が消えたので、**stdio + `TEALUS_API_URL`** でつなぐ（[MCP Server > HTTP transport](mcp.md#http-transport)） |
 | **mention 通知 wake-up**（Tealus → Claude Code、Inbound） | ★ **v0.8.0 から HTTP でも届く**（`/agent-api/cc-queue/stream`、NDJSON、[#214](https://github.com/gamasenninn/tealus/issues/214)） |
 
 以前このページは「Inbound は HTTP 未サポート、Phase 2 で予定」と書いていましたが、**古くなっていました**。別マシンの Claude Code は、往路も復路も HTTP だけで完結します。受け取りは `listen-tealus` skill の http mode、手順は本体の [setup-cc-remote.md](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-remote.md) です。
@@ -378,13 +378,17 @@ Monitor で待つ代わりに、**配達役**（本体の `courier/`、本体 do
 - 起動は `courier/scripts/start.ps1`（herdr のサーバ → 居ないセッションを同じ会話で起こし直す → 配達役）。`cd courier && npm install` は使う環境だけで構いません
 - 様子は管理ダッシュボードの「[AIの班](../admin/dashboard.md#courier)」、止まったときは[見張り](../admin/automation.md#watchdogs)の `heartbeat: "courier"` で分かります
 
-### 受け付けを本体で持つ（`CC_INTAKE=server`、v0.13.0） {#cc-intake}
+### 受け付けは本体が持つ（v0.13.0 で選べるように、v0.15.0 から本体だけ） {#cc-intake}
 
-既定では `@cc-{班}` を受け箱（`~/.tealus/cc-queue/{班}.jsonl`）に入れるのは agent-server です。`server/.env` と `agent-server/.env` の**両方**に `CC_INTAKE=server` を書くと、本体が受け付け、`/agent-api/cc-queue/pending`・`/stream`・`/agent-api/agent/cc-projects` にも本体が答えます（[#650](https://github.com/gamasenninn/tealus/issues/650)、本体 docs/14）。
+`@cc-{班}` を受け箱（`~/.tealus/cc-queue/{班}.jsonl`）に入れ、`/agent-api/cc-queue/pending`・`/stream`・`/agent-api/agent/cc-projects` に答えるのは**本体**です（[#650](https://github.com/gamasenninn/tealus/issues/650)、本体 docs/14）。v0.13.0 では `CC_INTAKE=server` で選ぶ形でしたが、**v0.15.0 で agent-server の古い受け付けを消し、設定によらず本体が受け付けます**（`CC_INTAKE` は要りません。書いてあっても害はありません）。
+
+- ★ **本体と agent-server を同じ版で上げてください。** 古い agent-server は `CC_INTAKE=server` が無いと受け箱に書きます（本体は札で書き合いを止め、起動ログに `agent-server がまだ CC ブリッジを受け付けているようです` の warn を出します）
+- ★ 別名（`cc-aliases.json`）と `CC_*` の設定は本体の側（`server/config/`・`server/.env`）に置きます。別名が agent-server 側に残っていると warn が出ますが、**`agent-server/.env` の `CC_*`（特に `CC_QUEUE_DIR`・`CC_SKIP_SENDER_IDS`）は warn が出ません**。手で `server/.env` へ写してください。古い `CLAUDE_DEFAULT_PROJECT` は読みません
+- 受け箱の古い便は `npm run cc-queue:trim`（server）で手で片付けます（[運用・保守](../admin/operations.md#cc-queue-trim)）
 
 - **agent-server が止まっていても班に届きます**。アシスタントを使わない採用者は、本体だけで CC ブリッジが使えます
 - 受け箱のファイル・1 行の形・URL は変わらないので、受け手の手順はそのままです
-- 受け箱を書くのは 1 プロセスだけで、受け箱のフォルダの `.writer.json`（持ち主の札）を書くたびに見ます。★ **本体と agent-server を同じ版に上げてから**両方に書いてください。古い agent-server は札を知らないので、両方が書きます
+- 受け箱を書くのは 1 プロセスだけで、受け箱のフォルダの `.writer.json`（持ち主の札）を書くたびに見ます
 - このとき、アシスタントの投稿は班を起こしません。「届きました」の受付表示はアシスタントのいない部屋でも出ます
 
 ### Phase B 展望

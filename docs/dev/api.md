@@ -104,7 +104,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | POST | `/api/rooms` | グループ作成。応答に `same_name_rooms`（同じ名前のグループの数、v0.12.0）。新しい部屋の編集の決まりは「送信者のみ」 | 必要 |
 | POST | `/api/rooms/direct` | 1対1ルーム作成 | 必要 |
 | GET | `/api/rooms/:id` | ルーム詳細 | 必要 |
-| PUT | `/api/rooms/:id` | ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ **グループで、メンバーで、部屋の管理者**のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。`is_announcement` はさらに admin のみ | 必要 |
+| PUT | `/api/rooms/:id` | ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ **グループで、メンバーで、部屋の管理者**のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。`is_announcement` はさらに admin のみ。v0.15.0 から `hide_from_monitor`（`true` で[モニター画面](../guide/advanced/monitor.md)にだけ出さない。migration `057`）。★ v0.15.0 では `ai_local_only` を送らないこと（列が無いので 500） | 必要 |
 | PUT | `/api/rooms/:id/notification` | **自分の分だけ**このルームの通知を切り替え（`{ "muted": boolean }`、[#463](https://github.com/gamasenninn/tealus/issues/463)）。通話の着信は止めない | 必要 |
 | DELETE | `/api/rooms/:id` | グループ削除。**メンバーが自分だけなら誰でも**（作成者でなくてよい、v0.12.0 [#643](https://github.com/gamasenninn/tealus/issues/643)）。システム管理者はメンバーが残っていても消せる。メッセージと添付も消える | 必要 |
 | POST | `/api/rooms/:id/icon` | グループアイコンアップロード（グループ・メンバー・部屋の管理者） | 必要 |
@@ -119,7 +119,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | メソッド | パス | 説明 | 認証 |
 |---|---|---|---|
 | GET | `/api/rooms/:id/messages` | メッセージ履歴（ページネーション） | 必要 |
-| POST | `/api/rooms/:id/messages` | メッセージ送信 | 必要 |
+| POST | `/api/rooms/:id/messages` | ★ **スタンプだけ**（v0.15.0）。文を送ると 400 で `/api/bot/push` を案内する（以前は通ったが、配信・通知・AI への知らせの無い「誰にも届かない投稿」になっていた）。画面の文の投稿は Socket.IO の `message:send` | 必要 |
 | PUT | `/api/rooms/:id/messages/:msgId` | メッセージ編集 | 必要 |
 | GET | `/api/rooms/:id/messages/:msgId/edits` | 編集履歴取得 | 必要 |
 | DELETE | `/api/rooms/:id/messages/:msgId` | メッセージ削除（論理削除） | 必要 |
@@ -206,6 +206,19 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | GET | `/api/version` | 本体のビルド ID。画面は自分のビルド ID と突き合わせて「更新あり」を判断する | 不要 |
 | POST | `/api/client-errors` | 画面で起きたエラーを本体の記録へ送る（[#525](https://github.com/gamasenninn/tealus/issues/525)） | 不要 |
 
+## モニター画面（v0.15.0）
+
+[モニター画面](../guide/advanced/monitor.md)（[#693](https://github.com/gamasenninn/tealus/issues/693)、本体 docs/19）の口です。**読むだけ**で、見える範囲はチャットと同じ（入っている部屋だけ・1 対 1 は出さない・`hide_from_monitor` の部屋は出さない。管理者も同じ）。
+
+| メソッド | パス | 説明 | 認証 |
+|---|---|---|---|
+| GET | `/api/monitor/summary` | カードの数（動いているもの・投稿の数・声・班の便・タスクなど） | 必要 |
+| GET | `/api/monitor/recent` | 流れの行（新しい投稿） | 必要 |
+| GET | `/api/monitor/context/:messageId` | 選んだ投稿の前後（会話の窓） | 必要 |
+| GET | `/api/monitor/rooms` | 流れに出る部屋 | 必要 |
+| GET | `/api/monitor/posts` | 日ごとの投稿の数（カードの詳細の棒グラフ） | 必要 |
+| GET | `/api/monitor/terms` | 言葉のつながりの図の辞書（`MONITOR_TERMS_DIR` を置いたときだけ） | 必要 |
+
 ## タスク一覧
 
 [タスク一覧](../guide/advanced/tasks.md)（v0.13.0、[#661](https://github.com/gamasenninn/tealus/issues/661)、migration `047`〜`052`）の本人の口です。★ **ゲストは 403**。読めるのは自分のタスクと、自分が入っている部屋で人が共有したタスクだけです。
@@ -255,6 +268,12 @@ AI の口は [`/api/bot/tasks`](#bot-api) です。
 
 Bot用ユーザーとしてJWT認証が必要です。
 
+!!! warning "★ 機械用の口を、使う口座に合わせて閉じました（v0.15.0）"
+    - **ゲスト（`role=guest`）はこの口を全部使えません**（403）
+    - `POST /api/bot/tts-speak`・`/tts-audio`・`/status`・`/heartbeat` は**機械の口座（`is_bot`）だけ**。人の口座で鼓動や状態を送っていた自作の部品は 403 になるので、その口座に「AIエージェント」の印を入れます（[ユーザー管理](../admin/user-management.md)）
+    - 人と同じ扱いの口座で読む・投稿する連携（`GET /messages`・`POST /push` など）は今までどおり
+    - `room_id` が文字でない（同じ欄を重ねた配列など）ときは 400
+
 !!! warning "★ 「頼んだ人の印」付きの呼び出しは、許した口だけ（v0.14.0、[#564](https://github.com/gamasenninn/tealus/issues/564)）"
     AI の道具が付ける `X-Tealus-Requester`（頼んだ人の印）付きの呼び出しは、ログイン・`/api/bot` 全部・投稿の口・部屋の作成・部屋の削除だけを通し、ほかの口は 403 にします。agent-server の中継も本体の `/api/` の道だけを流します。人の画面・cc ブリッジ・LINE は印を付けないので変わりません。自前の道具から印を付けて別の口を呼んでいた場合は、ここで断られます。
 
@@ -280,7 +299,7 @@ Bot用ユーザーとしてJWT認証が必要です。
 | PATCH | `/api/bot/messages/:id/tags/:tag_name/done` | タグの完了状態（is_done）を更新（v0.1.x） |
 | GET | `/api/bot/rooms` | ルーム一覧 |
 | POST | `/api/bot/rooms/:id/join` | bot が自分でルームに入る。★ **bot（`is_bot`）だけ**。人は 403（招待で入る） |
-| POST | `/api/bot/push-file` | text 内容を file（.txt / .md 等）として投稿（v0.2.3〜、tealus-mcp v0.11.0 の `send_text_as_file` の wrapper）。種類が `image/*` のときは push-image と同じく読めるかを見る |
+| POST | `/api/bot/push-file` | text 内容を file（.txt / .md 等）として投稿（v0.2.3〜、tealus-mcp v0.11.0 の `send_text_as_file` の wrapper）。種類が `image/*` のときは push-image と同じく読めるかを見る。★ v0.15.0 から、頼んだ人の印（`X-Tealus-Requester`）付きのときは成果物の種類（表・文書・画像・文字のファイル）だけ（ほかは 400。アシスタントの `send_file` が使う） |
 
 ## Bot API 拡張（v0.1.x）
 

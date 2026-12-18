@@ -7,7 +7,7 @@ v0.12.0 で入った、**ほかのサイトに Tealus の ID で入る**ため�
 | **アプリの通行証**（[#607](https://github.com/gamasenninn/tealus/issues/607)） | アプリパネルとホームのタブで開くアプリの、ベーシック認証のパスワードを打たずに済む | 部屋のアプリ: **その部屋のメンバー**。ホームのタブ: ログイン中の人 |
 | **ブラウザから「Tealus でログイン」**（[#648](https://github.com/gamasenninn/tealus/issues/648)） | Tealus のアプリを開いていない人も、ブラウザで相手のサイト（社内のポータルなど）に Tealus の ID で入れる | ログイン中の人 |
 
-どちらも、**ゲストと機械のアカウント（bot）には出しません**。
+どちらも、**ゲスト・機械のアカウント（bot）・[社外の窓口](user-management.md#external-contact)の口座には出しません**（社外の窓口は v0.15.0 から、[#672](https://github.com/gamasenninn/tealus/issues/672)）。社外の窓口の口座でアプリパネルを開かせていた所では、相手のサイトのパスワードの箱がまた出ます。
 
 Tealus がするのは、**短い期限の署名つきの札を作って相手のサイトへ渡すところまで**です。札を確かめてログインやクッキーを渡すのは、相手のサイトの仕事です（[相手のサイトがすること](#receiver)）。
 
@@ -146,6 +146,7 @@ v1.<base64url(中身の JSON)>.<base64url(HMAC-SHA256(鍵, "v1." + base64url(中
 | `to` | 行き先のパスと問い合わせ（例 `/app/?mode=a`） | 無い |
 | `state` | 無い | 相手が作った合言葉（そのまま返す） |
 | `sub` / `name` | Tealus の利用者 ID / 表示名 | 同じ |
+| `login_id` | Tealus のログイン ID（v0.15.0 で足した） | 同じ |
 | `iat` / `exp` | 出した時刻 / `iat + 120`（2 分） | 出した時刻 / `iat + 60`（60 秒） |
 
 ### 確かめる順番 {#verify}
@@ -172,7 +173,7 @@ v1.<base64url(中身の JSON)>.<base64url(HMAC-SHA256(鍵, "v1." + base64url(中
 
 | 行 | 例 |
 |---|---|
-| `[app-pass] 出さない: room=… user=… index=… — <理由>` | `通行証を添えるが付いていない` / `鍵が無い (portal.example.com)` / `ゲスト` / `機械のアカウント` |
+| `[app-pass] 出さない: room=… user=… index=… — <理由>` | `通行証を添えるが付いていない` / `鍵が無い (portal.example.com)` / `ゲスト` / `機械のアカウント` / `社外の窓口の口座` |
 | `[app-pass] 出さない: portal=… user=… — <理由>` | ホームのタブ |
 | `[app-login] 出した: aud=… user=…` / `[app-login] 出さない: aud=… user=… — <理由>` | `許可表に無い aud` / `鍵が無い` |
 
