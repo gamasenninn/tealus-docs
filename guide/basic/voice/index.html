@@ -2978,8 +2978,9 @@
 <ol>
 <li>音声メッセージの文字起こしの下の「<strong>編集</strong>」をタップ（自分の音声。部屋の「文字起こし編集」が「メンバー全員」なら他の人の音声も）</li>
 <li>テキストエリアで内容を修正</li>
-<li>「<strong>確定</strong>」を押す（やめるときは「戻る」）</li>
+<li>「<strong>確定</strong>」で保存します（画面は開いたまま、続けて前／次へ進めます）</li>
 </ol>
+<p>★ 「<strong>戻る</strong>」は、直した分を<strong>保存してから</strong>閉じます（Esc・画面の外側のクリックも同じ）。直しを捨てたいときは、文を元に戻してから閉じてください。</p>
 <figure>
 <p><img alt="「文字起こしを編集」の画面。上に音声の再生バー (0:00 / 0:07)、その下に文字起こしの文の入る大きな欄、下に「← 前」「次 →」、いちばん下に「戻る」「確定」" class="screenshot" src="../../../images/screens/voice-edit.png" />
   </p>
@@ -3021,7 +3022,7 @@
 </tr>
 <tr>
 <td><strong>Esc</strong></td>
-<td>戻る（閉じる）</td>
+<td>戻る（直していれば保存して閉じる）</td>
 </tr>
 <tr>
 <td><strong>Ctrl + Space</strong></td>
@@ -3049,7 +3050,7 @@
 <p>文字起こしが失敗した（<code>status=error</code>）場合や、結果が不適切な場合に、<strong>手動で retry</strong> できます（v0.2.2〜、<a href="https://github.com/gamasenninn/tealus/issues/216">#216</a>）。</p>
 <ol>
 <li>音声メッセージの「再文字起こし」ボタンをタップ（自分の音声。部屋の「文字起こし編集」が「メンバー全員」なら他の人の音声も）</li>
-<li>確認ダイアログで OK</li>
+<li>確認ダイアログで「実行」</li>
 <li>新しいバージョンの文字起こしが生成され、Socket.IO 経由でリアルタイムに UI が更新される</li>
 </ol>
 <table>
