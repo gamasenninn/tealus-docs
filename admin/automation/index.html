@@ -2816,6 +2816,11 @@
 <td>置き場（<code>path</code>）の空き</td>
 <td>空きが <code>min_free_gb</code> を切った</td>
 </tr>
+<tr>
+<td><code>replication</code></td>
+<td>待機機への DB の写し（二重化を使うときだけ）</td>
+<td>主系につながっている待機が <code>min_standbys</code>（既定 1）より少ない。DB を読めないときは異常にせず、記録（warn）にだけ残す（v0.15.0）</td>
+</tr>
 </tbody>
 </table>
 <p>どの見方にも <strong><code>alert_after</code></strong>（何回続けて異常なら ⚠ を出すか、既定 1）を付けられます（v0.12.0）。置き場がときどき数分見えなくなる環境では <code>"alert_after": 2</code> にすると、10 分続いたときだけ知らせます。✅ は待ちません。</p>
@@ -2829,6 +2834,10 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>node<span class="w"> </span>scripts/tealus-cli.ts<span class="w"> </span>send<span class="w"> </span><span class="s2">"&lt;部屋&gt;"</span><span class="w"> </span>--voice<span class="w"> </span>--watch<span class="w"> </span>&lt;dir&gt;<span class="w"> </span>--heartbeat<span class="w"> </span>radio-sender
 </code></pre></div>
 <p>1 分ごとに、監視しているフォルダの最新のファイルの時刻と、最後に送った時刻を送ります。鼓動は部屋には流れません。</p>
+<div class="admonition warning">
+<p class="admonition-title">★ 鼓動を送る口座には「AIエージェント」の印が要ります（v0.15.0）</p>
+<p><code>POST /api/bot/heartbeat</code> は機械の口座（<code>is_bot</code>）だけが使えます。CLI・配達役・自作の部品が人の口座で送っていると 403 になり、見張りが「来ない」と知らせます。<code>from_user_id</code> の口座を編集して「AIエージェント」の印を入れてください（<a href="../user-management/">ユーザー管理</a>）。</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Tealus が見るのは自分の境界まで</p>
 <p>見張りが見るのは、Tealus の部品・Tealus の部屋・Tealus のバックアップだけです。外部の機器の中（録音・文字起こしの装置など）が動いているかは、その機器の側から Tealus へ投稿して知らせる形にします。</p>

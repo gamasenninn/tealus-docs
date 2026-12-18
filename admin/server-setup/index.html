@@ -1964,7 +1964,7 @@
   <a href="#all-env" class="md-nav__link">
     <span class="md-ellipsis">
       
-        全環境変数一覧
+        主な環境変数
       
     </span>
   </a>
@@ -3031,7 +3031,7 @@
   <a href="#all-env" class="md-nav__link">
     <span class="md-ellipsis">
       
-        全環境変数一覧
+        主な環境変数
       
     </span>
   </a>
@@ -3261,7 +3261,7 @@
 <tr>
 <td>開発（DB のみ）</td>
 <td><code>docker-compose up -d</code></td>
-<td>postgres / postgres-test</td>
+<td>postgres / postgres_test</td>
 <td>Mac / Windows / Linux</td>
 </tr>
 <tr>
@@ -3271,7 +3271,7 @@
 <td>Mac / Windows / Linux</td>
 </tr>
 <tr>
-<td>+ RTC（通話・legacy TTS）</td>
+<td>+ RTC（通話・トランシーバー）</td>
 <td><code>docker-compose -f docker-compose.full.yml -f docker-compose.rtc.yml up -d</code></td>
 <td>上記 + rtc-server:3100</td>
 <td><strong>Linux のみ</strong></td>
@@ -3402,7 +3402,8 @@
 <h4 id="vapid">VAPID鍵の生成<a class="headerlink" href="#vapid" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>npx<span class="w"> </span>web-push<span class="w"> </span>generate-vapid-keys
 </code></pre></div>
-<h3 id="all-env">全環境変数一覧<a class="headerlink" href="#all-env" title="Permanent link">&para;</a></h3>
+<h3 id="all-env">主な環境変数<a class="headerlink" href="#all-env" title="Permanent link">&para;</a></h3>
+<p>本体（server）が読む主なものです。<strong>全部は <code>server/.env.example</code></strong> にあります（LINE 連携の <code>LINE_*</code> は <a href="../../guide/integration/line-bridge/">LINE Bridge 連携</a>、スタンプの <code>STAMP_*</code>、文字起こしの <code>STT_*</code> の細かい設定なども、そちらに説明があります）。</p>
 <div class="admonition danger">
 <p class="admonition-title">本番運用前の必須変更</p>
 <p>下表の <strong>「開発用デフォルト」列は localhost 検証用の値</strong> です。<strong>本番ではすべて固有の値に置換してください</strong>。特に <code>JWT_SECRET</code> / <code>DB_PASSWORD</code> を未変更のまま外部公開した場合、トークン偽造や DB 侵入の対象になります。</p>
@@ -3564,7 +3565,22 @@
 <tr>
 <td><code>PUSH_INACTIVE_DELETE_DAYS</code></td>
 <td>90</td>
-<td>無効になってからこの日数たったプッシュの宛先の行を、毎日消す（<code>.env.example</code> には載っていません。v0.12.0）</td>
+<td>無効になってからこの日数たったプッシュの宛先の行を、毎日消す（v0.12.0）</td>
+</tr>
+<tr>
+<td><code>TEALUS_LOG_DIR</code></td>
+<td><code>server/logs</code></td>
+<td>本体の記録の置き場</td>
+</tr>
+<tr>
+<td><code>APP_TIMEZONE</code></td>
+<td><code>Asia/Tokyo</code></td>
+<td>履歴の API が添える <code>created_at_local</code> の時間帯（<a href="https://github.com/gamasenninn/tealus/issues/485">#485</a>。AI が UTC を書き写さないため）</td>
+</tr>
+<tr>
+<td><code>CC_QUEUE_DIR</code> / <code>CC_ALIASES_FILE</code></td>
+<td><code>~/.tealus/cc-queue</code> / <code>server/config/cc-aliases.json</code></td>
+<td><code>@cc-</code> の受け箱の置き場と、別名の設定ファイル（v0.15.0 から本体だけが読む）</td>
 </tr>
 <tr>
 <td><code>LINE_IMAGESET_MAX_WAIT_MS</code></td>
@@ -3874,9 +3890,9 @@
 <td>本番は server が <code>/system</code> で配信（<code>app.…/system</code>）。<code>localhost:5174</code> は開発用の dev server</td>
 </tr>
 <tr>
-<td><code>api.your-domain.example</code></td>
+<td>（不要）</td>
 <td>Agent Server</td>
-<td>localhost:4000</td>
+<td>本体が <code>/agent-api</code> で中継するので、4000 を外へ出す必要はありません</td>
 </tr>
 </tbody>
 </table>

@@ -2764,8 +2764,8 @@
 <h2 id="ai">AIアシスタントとの連携<a class="headerlink" href="#ai" title="Permanent link">&para;</a></h2>
 <p>PC で、<strong>アシスタントのいる部屋の入力欄が空のときに <code>/</code> を打つ</strong>と、「最近の指示」のパネルが開きます（スマートフォンは 🤖 ボタン）。詳しくは <a href="../agent-entry/">エージェントの呼び出し口</a> を参照してください。</p>
 <h3 id="cc-proj-v023253"><code>cc-proj</code> 仮想ユーザー（v0.2.3〜、<a href="https://github.com/gamasenninn/tealus/issues/253">#253</a>）<a class="headerlink" href="#cc-proj-v023253" title="Permanent link">&para;</a></h3>
-<p>メンション picker には、Bot メンバー以外に <strong><code>@cc-{project}</code> 形式の仮想ユーザー</strong>が候補として表示されます。Tealus 上のメッセージから採用者の手元 <a href="../../../dev/agents/#claude-code-session-cc-tealus">Claude Code session（cc-tealus）</a> を呼び出すための mention で、実体は agent-server の dispatcher が file beacon に追記して Claude Code 側を sub-second で wake する仕組みです。</p>
-<p><code>agent-server/config/cc-aliases.json</code> で alias を設定すれば、<code>@Claude</code> のような自然な mention 名でも同じ session に routing できます（<a href="https://github.com/gamasenninn/tealus/issues/263">#263</a>、設定方法は <a href="../../../dev/agents/#cc-aliases-json">Agent ガイド</a> を参照）。</p>
+<p>メンション picker には、Bot メンバー以外に <strong><code>@cc-{project}</code> 形式の仮想ユーザー</strong>が候補として表示されます。Tealus 上のメッセージから採用者の手元 <a href="../../../dev/agents/#claude-code-session-cc-tealus">Claude Code session（cc-tealus）</a> を呼び出すための mention で、実体は<strong>本体（server）</strong>が受け箱（<code>~/.tealus/cc-queue/{班}.jsonl</code>）に追記し、Claude Code 側がそれを見て起きる仕組みです（v0.15.0 から受け付けは本体だけ。agent-server が止まっていても届きます）。</p>
+<p><code>server/config/cc-aliases.json</code>（本体の側。v0.15.0 から agent-server 側のファイルは読みません）で alias を設定すれば、<code>@Claude</code> のような自然な mention 名でも同じ session に routing できます（<a href="https://github.com/gamasenninn/tealus/issues/263">#263</a>、設定方法は <a href="../../../dev/agents/#cc-aliases-json">Agent ガイド</a> を参照）。</p>
 <div class="admonition danger">
 <p class="admonition-title">★ <code>@cc-…</code> は「1 行目の行頭に、飾らずに」書いてください</p>
 <p><code>@cc-{project}</code> が相手を起こすのは、<strong>投稿の 1 行目の先頭に、そのまま書いたとき</strong>です（<a href="https://github.com/gamasenninn/tealus/issues/393">#393</a> / <a href="https://github.com/gamasenninn/tealus/issues/450">#450</a>）。次の書き方は<strong>起こしません</strong>:</p>

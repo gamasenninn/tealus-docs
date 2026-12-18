@@ -2975,7 +2975,7 @@
 </ul>
 <p>タグ命名と運用ルールは利用者の裁量です。Tealus はタグの意味を固定せず、<code>mark_tag_done</code> / <code>search_messages</code> という primitive のみを提供します。チームの運用に合わせて自由に設計してください。</p>
 <h2 id="v070">タグの削除（v0.7.0）<a class="headerlink" href="#v070" title="Permanent link">&para;</a></h2>
-<p>不要になったタグは、タグ画面の <strong>「管理」トグル</strong>から削除できます（<a href="https://github.com/gamasenninn/tealus/issues/351">#351</a>）。以前は追加のみで削除する手段がありませんでした。</p>
+<p>不要になったタグは、タグ画面の <strong>「管理」トグル</strong>から削除できます（<a href="https://github.com/gamasenninn/tealus/issues/351">#351</a>）。以前は追加のみで削除する手段がありませんでした。消せるのは、そのタグを作った人・部屋の管理者・システム管理者だけです（<a href="https://github.com/gamasenninn/tealus/issues/496">#496</a>）。</p>
 <div class="admonition warning">
 <p class="admonition-title">使用中のタグを消すと、付いていたメッセージからも外れます</p>
 <p>削除は確認ダイアログを挟みますが、<strong>そのタグが付いているメッセージからも一括で外れます</strong>（メッセージ自体は消えません）。運用中のタグを整理するときは、<a href="../search/">メッセージ検索</a> で使用状況を確認してから消すのが安全です。</p>

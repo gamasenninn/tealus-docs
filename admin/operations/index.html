@@ -2153,23 +2153,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Windows で自動起動する">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#_12" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        メディアファイル
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
     </ul>
@@ -2997,23 +2980,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Windows で自動起動する">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#_12" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        メディアファイル
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
     </ul>
@@ -3081,7 +3047,7 @@
 </tr>
 </tbody>
 </table>
-<p>agent-server にも同じ行があります。</p>
+<p>agent-server にも <code>[http-denied]</code>（理由 <code>reason=</code> は付きません）・<code>[change]</code>・<code>[http]</code> があります（<code>[http-flood]</code> はありません）。</p>
 <h3 id="_4">ログビューア<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
 <p>システムダッシュボード（<code>/system</code>）の <strong>モニタリング → サーバーログ</strong> タブで確認できます。</p>
 <h2 id="_5">エージェント監視<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -3178,7 +3144,7 @@
 <p>監視ツールからのヘルスチェック用エンドポイントです。</p>
 <h2 id="_10">バックアップ<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <h3 id="_11">データベース<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h3>
-<p>PostgreSQLの標準的なバックアップ手法を使用します。</p>
+<p>PostgreSQLの標準的なバックアップ手法を使用します。メディア（アップロードされたファイル）は <code>MEDIA_ROOT</code> の置き場にあるので、DB と一緒に定期的に写してください（下の「DB だけでは戻せません」）。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 開発用（docker-compose.yml、コンテナ tealus_postgres）</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker-compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>postgres<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>tealus<span class="w"> </span>tealus<span class="w"> </span>&gt;<span class="w"> </span>backup-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.sql
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -3197,7 +3163,7 @@
 </div>
 <div class="admonition warning">
 <p class="admonition-title">DB だけでは戻せません</p>
-<p>復元には次の 3 つが揃っている必要があります。1 つでも欠けると、戻したつもりで欠けた状態になります。</p>
+<p>復元には次の 4 つが揃っている必要があります。1 つでも欠けると、戻したつもりで欠けた状態になります。</p>
 <table>
 <thead>
 <tr>
@@ -3234,8 +3200,6 @@
 </div>
 <h2 id="autostart">Windows で自動起動する<a class="headerlink" href="#autostart" title="Permanent link">&para;</a></h2>
 <p><code>scripts/startup/tealus-autostart.ps1</code> は、ログオン時に本体・agent-server・rtc-server を上げます（v0.12.0）。タスクスケジューラへの登録は各自で行います。<code>-DryRun</code> で何を起動するか試せます。環境ごとに違う起動は、リポジトリの外の <code>~\.tealus\startup\extras.ps1</code> に書きます。</p>
-<h3 id="_12">メディアファイル<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h3>
-<p><code>media/</code> ディレクトリにアップロードされたファイルが保存されています。定期的にバックアップしてください。</p>
 
 
 

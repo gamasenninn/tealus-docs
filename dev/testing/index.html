@@ -2795,6 +2795,7 @@
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">           </span><span class="c1"># 全テスト実行</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>npm<span class="w"> </span>run<span class="w"> </span>test:watch<span class="w"> </span><span class="c1"># ウォッチモード</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># 型検査（tsc --noEmit）</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>npm<span class="w"> </span>run<span class="w"> </span>test:rls<span class="w">   </span><span class="c1"># RLS を効かせた口座 3 つで流す（v0.15.0）</span>
 </code></pre></div>
 <p>テスト用DBは Docker Compose で Port 5433 に起動されます。テストは <code>--runInBand</code>（直列実行）で走ります。</p>
 <h2 id="vitest">クライアントテスト（Vitest）<a class="headerlink" href="#vitest" title="Permanent link">&para;</a></h2>
@@ -2841,7 +2842,7 @@
 <tr>
 <td>client</td>
 <td>Vitest + React Testing Library</td>
-<td><code>client/__tests__/</code>（111 本）</td>
+<td><code>client/__tests__/</code>（214 本）</td>
 <td><code>*.test.ts(x)</code></td>
 </tr>
 <tr>
@@ -2866,7 +2867,7 @@
 </ul>
 <p>★ 以前の agent-server には同じガードが無く、2026-10-10 に作業中のテストが<strong>本番の DB に問い合わせていました</strong>（アプリ側は try/catch で黙るので、Postgres のログにだけ残った）。テストを書くときに DB の接続先を自分で組み立てないでください。</p>
 <h2 id="ci">CI<a class="headerlink" href="#ci" title="Permanent link">&para;</a></h2>
-<p>GitHub Actions（<code>.github/workflows/test.yml</code>）で <strong>6 ジョブ</strong>が走ります。すべて <strong>Node 24</strong> のみで、22 系以下は matrix に含まれません。</p>
+<p>GitHub Actions（<code>.github/workflows/test.yml</code>）で次のジョブが走ります（v0.15.0）。すべて <strong>Node 24</strong> のみで、22 系以下は matrix に含まれません。</p>
 <table>
 <thead>
 <tr>
@@ -2877,7 +2878,11 @@
 <tbody>
 <tr>
 <td><code>server-test</code></td>
-<td>ライセンス確認 → 型検査 → テスト</td>
+<td>ライセンス確認 → 型検査 → テスト。RLS off / on × 3 分割（<code>jest --shard</code>）の 6 本</td>
+</tr>
+<tr>
+<td><code>server-test-all</code></td>
+<td><code>server-test</code> が全部通ったかをまとめる</td>
 </tr>
 <tr>
 <td><code>client-build</code></td>
@@ -2896,11 +2901,16 @@
 <td>ライセンス確認 → 型検査 → 入口の守りのテスト（<code>wsAccess.test.mts</code>。mediasoup の worker は使わない）</td>
 </tr>
 <tr>
+<td><code>courier-test</code></td>
+<td>配達役（<code>courier/</code>）のテスト</td>
+</tr>
+<tr>
 <td><code>cli-test</code></td>
 <td>型検査 → テスト（ルートの <code>scripts/</code> は他プロジェクトの依存を引かず、root の依存だけで実行）</td>
 </tr>
 </tbody>
 </table>
+<p>ほかに <code>upgrade-walk</code>（前のタグから migration を順に流して上げる）と、<code>e2e</code>（本物のブラウザでログイン → 投稿 → 届く → 既読。まだ必須のチェックではない）があります。</p>
 <p>各ジョブで <strong>GPL / AGPL 混入の検査</strong>（<code>npm run license-fail-on-gpl</code>）も実行されます。</p>
 
 

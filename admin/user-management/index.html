@@ -2941,7 +2941,7 @@
 <h2 id="_2">管理画面へのアクセス<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p>管理者ロール（<code>admin</code>）を持つユーザーのみアクセス可能です。</p>
 <h2 id="_3">ユーザー一覧<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>登録済みのすべてのユーザーが一覧表示されます。列はユーザーID・表示名・権限（管理者／一般／BOT）・状態（有効／無効）・作成日で、右の <strong>︙</strong> から編集などを選びます。新しく作るのは右上の「<strong>+ ユーザー追加</strong>」です。</p>
+<p>登録済みのすべてのユーザーが一覧表示されます。列はユーザーID・表示名・権限（管理者／一般／ゲスト／BOT）・状態（有効／無効）・作成日で、右の <strong>︙</strong> から編集などを選びます。新しく作るのは右上の「<strong>+ ユーザー追加</strong>」です。</p>
 <figure>
 <p><img alt="管理ダッシュボードの「ユーザー」タブ。ユーザー管理の表 (ユーザーID・表示名・権限・状態・作成日・操作) に BOT の口座と見本太郎・見本花子・見本次郎、右上に「+ ユーザー追加」" class="screenshot wide" src="../../images/screens/admin-users.png" />
   </p>
@@ -2995,7 +2995,7 @@
 <h2 id="_5">ユーザーの編集<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>表示名やロール・パスワードの入れ直しができます。編集のときだけ「<strong>社外の窓口</strong>」の印も出ます（下記）。</p>
 <ul>
-<li>自分自身と、最後の有効なシステム管理者は、無効にも一般にもできません</li>
+<li>自分自身は無効にできません。最後の有効なシステム管理者は、無効にも一般（ゲスト）にもできません（ほかに管理者がいれば、自分を一般にはできます）</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">パスワードを入れ直すと、その人の古い端末は入り直しになります（v0.15.0）</p>
