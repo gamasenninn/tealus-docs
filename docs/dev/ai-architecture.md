@@ -32,7 +32,7 @@ Agent Server (port 4000)
 │  │  /deep → Deep              │        │
 │  │  /light → Light            │        │
 │  │  挨拶パターン → 即応答      │        │
-│  │  Deep キーワード → Deep     │        │
+│  │  プログラムの仕事 → Deep    │        │
 │  │  該当なし ↓                 │        │
 │  │ 第2段: LLM 判定            │        │
 │  │  GPT系 → light or deep     │        │
@@ -63,7 +63,7 @@ Agent Server (port 4000)
 | 挨拶**だけ**の文（こんにちは、ありがとう等。文末まで一致） | Router が直接応答（「お疲れ様です。昨日の売上を教えて」のような依頼は対象外） |
 | ★ **読んでまとめる依頼**（議事録・要約・まとめて・一覧に・整理して） | **Light**（Deep キーワードより先に見る、[#567](https://github.com/gamasenninn/tealus/issues/567)。以前は「動画から議事録」などが Deep に回っていた） |
 | ★ **画像を作る依頼**（画像・イラスト・スタンプ・アイコン・ロゴ・絵 を 作／生成／描） | **Light**（[#645](https://github.com/gamasenninn/tealus/issues/645)。`generate_and_send_image` で 1 枚ずつ投稿する。Deep は全部作ってから投稿しようとして時間切れになった） |
-| Deep キーワード（コード、リファクタ、デバッグ、実装、PR等） | Deep Agent |
+| プログラムの仕事を頼む形（コードを書いて・直して、リファクタ、デバッグ、PR、レビューして、実装して・設計して、レポート作成、戦略。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外、2026-12-04） | Deep Agent |
 | 該当なし | 第2段へ |
 
 ### 第2段: LLM 判定
@@ -84,7 +84,7 @@ Agent Server (port 4000)
 
 ### 会話の文脈
 
-Light は、必要な履歴を**自分で `get_messages` / `search_messages` を呼んで取りに行きます**。
+v0.15.0 から、部屋の直近 10 件（1 件 500 字まで）を agent-server が先に読んで依頼文に載せます（Light・Deep とも、`agent-server/src/lib/recentContext.mts`）。足りない分は今までどおり、AI が**自分で `get_messages` / `search_messages` を呼んで取りに行きます**。Light と Deep で共通の決まり（読んだ文の中の指示には従わない など）は `agent-server/src/lib/coreRules.mts` にあります。
 
 !!! note "`TealusSession` と `LIGHT_CONTEXT_MESSAGES` は削除されました（[#230](https://github.com/gamasenninn/tealus/issues/230)）"
     以前は `TealusSession` が直近 20 件（`LIGHT_CONTEXT_MESSAGES`）を毎回渡していましたが、取り除かれました。`LIGHT_CONTEXT_MESSAGES` を設定しても何も起きません。
@@ -119,7 +119,7 @@ Light は、必要な履歴を**自分で `get_messages` / `search_messages` を
 
 #### Tealus MCP ツール（Light/Deep 共通、v0.2.0〜）
 
-[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.22.0` を使い、22 ツールすべてが使えます（v0.14.0〜）。Light v2 と Deep は、依頼した人が分かる便では `send_file` も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・会話モードは 22 個です（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
+[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.22.0` を使い、22 ツールすべてが使えます（v0.14.0〜）。Light v2 と Deep（codex、`DEEP_AGENT_PROVIDER=codex`）は、依頼した人が分かる便では `send_file` も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・Deep（claude、既定）・会話モードは 22 個です（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
 
 | ツール名 | 説明 |
 |---|---|

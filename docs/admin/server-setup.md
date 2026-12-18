@@ -44,7 +44,7 @@ v0.1.x（[#188](https://github.com/gamasenninn/tealus/issues/188)）から、ser
 | 構成 | 起動コマンド | 含まれるサービス | 対応OS |
 |---|---|---|---|
 | 開発（DB のみ） | `docker-compose up -d` | postgres / postgres_test | Mac / Windows / Linux |
-| **フル**（server + agent 含む） | `docker-compose -f docker-compose.full.yml up -d` | 上記 + server:3000 + agent-server:4000 | Mac / Windows / Linux |
+| **フル**（server + agent 含む） | `docker-compose -f docker-compose.full.yml up -d` | postgres + server:3000 + agent-server:4000 | Mac / Windows / Linux |
 | + RTC（通話・トランシーバー） | `docker-compose -f docker-compose.full.yml -f docker-compose.rtc.yml up -d` | 上記 + rtc-server:3100 | **Linux のみ** |
 
 !!! warning "★ コードを更新したら `--build` が要ります"
@@ -161,7 +161,7 @@ npx web-push generate-vapid-keys
 | `TRANSCRIPTION_MODE` | — | `organon` を指定すると、自ホスト STT（Qwen3-ASR）の生出力を organon 知識で文脈補正する 2 段構成に切替（v0.5.0、[#326](https://github.com/gamasenninn/tealus/issues/326)） |
 | `TRANSCRIPTION_ROOM_EXAMPLES` | 未設定（off） | `1` で、部屋ごとに最近人が直した文字起こしから例を選び、補正段（`TRANSCRIPTION_MODE=organon`）の指示の前に載せる（v0.13.0、本体 docs/15）。例はその部屋の補正にだけ使い、1 日 1 回選び直す。人の直しが 20 便未満の部屋には載せない。★ **server が読む**（agent-server ではありません） |
 | `CC_INTAKE` | （v0.15.0 から不要） | v0.15.0 から、`@cc-{班}` の受け付け（受け箱への書き込みと `/agent-api/cc-queue/*`・`/agent-api/agent/cc-projects`）は**設定によらず本体が持ちます**（[#650](https://github.com/gamasenninn/tealus/issues/650)、本体 docs/14）。書いてあっても害はありません。★ `CC_*` の設定（`CC_QUEUE_DIR`・`CC_SKIP_SENDER_IDS`・`CC_ACK_TTL_MS` など）と別名 `cc-aliases.json` は本体の側（`server/.env`・`server/config/`）に置きます。**`agent-server/.env` に書いていた `CC_*` は warn が出ないので、手で `server/.env` へ写してください**（写さないと受け箱の場所が既定に戻り、その班には何も届かなくなります） |
-| `RLS_CONTEXT` ほか | 未設定（口座 1 つ） | **RLS を効かせるとき（任意）だけ**書く: `RLS_CONTEXT=1`・`DB_OWNER_USER`（表の持ち主。migrate はこの口座で）・`DB_SYSTEM_USER`（人のいない仕事用、必須）・`DB_AGENT_USER`（agent-server 用）とそれぞれのパスワード（v0.15.0、[#673](https://github.com/gamasenninn/tealus/issues/673)、[下](#rls)） |
+| `RLS_CONTEXT` ほか | 未設定（口座 1 つ） | **RLS を効かせるとき（任意）だけ**書く: `RLS_CONTEXT=1`・`DB_OWNER_USER`/`DB_OWNER_PASSWORD`（表の持ち主。migrate はこの口座で）・`DB_SYSTEM_USER`/`DB_SYSTEM_PASSWORD`（人のいない仕事用、必須）・`DB_AGENT_USER`（agent-server 用の口座の**名前だけ**。migrate が権限を渡すのに読む）。あわせて `DB_USER`/`DB_PASSWORD` を本体用の口座（`tealus_app`）に替え、agent-server の側は `agent-server/.env` の `DB_USER`/`DB_PASSWORD` を替える（v0.15.0、[#673](https://github.com/gamasenninn/tealus/issues/673)、[下](#rls)） |
 | `MONITOR_TERMS_DIR` | 未設定 | [モニター画面](../guide/advanced/monitor.md)の言葉のつながりの図に使う organon の entries の置き場（v0.15.0）。無ければ図は出ません |
 | `LINE_IMAGESET_FLUSH_MS` | **60000** | LINE の複数画像同時送信（imageSet）を 1 メッセージに束ねる待ち時間。全枚が揃えば即投稿、揃わなければ**最後の 1 枚から**この時間で届いた分だけ投稿（v0.7.0 [#353](https://github.com/gamasenninn/tealus/issues/353)、既定 15 秒 → 60 秒 [#552](https://github.com/gamasenninn/tealus/issues/552)） |
 | `APP_PASS_KEY_DIR` | `~/.tealus/app-pass` | アプリの通行証と「Tealus でログイン」の鍵 `<ホスト名>.key`（16 進 1 行、32 バイト以上）の置き場。鍵を置かなければどちらも出ません（v0.12.0、[アプリの通行証](app-pass.md#key-file)） |
@@ -342,6 +342,7 @@ server {
         proxy_pass http://localhost:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;   # TRUST_PROXY=loopback と組で要る
     }
 
     # REST API
@@ -349,6 +350,7 @@ server {
         proxy_pass http://localhost:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;   # 本体が見るのはこちら（X-Real-IP は読まない）
     }
 
     # Socket.IO（WebSocket upgrade 必須）

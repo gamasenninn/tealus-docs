@@ -69,9 +69,9 @@ v0.3.0 で **ゲストユーザ role** が追加 ([#282](https://github.com/gama
 |---|---|
 | **ゲストにホーム surface を見せない fail-closed**（`ad41620`） | お知らせ / ポータルをゲストには表示しない、`is_published` 等の意図せぬ露出を構造的に防止 |
 | **招待ガードの穴を fail-closed 修正**（`4c54dfe`） | ゲスト招待時の権限チェック gap を fail-closed で塞ぐ |
-| **`%委譲%` 構文 + 委譲権限 gate**（[#295](https://github.com/gamasenninn/tealus/issues/295) 連動、`592491f`） | bot membership 確認 endpoint で **委譲先メンバーシップを bot 単位で検証**、未参加 room への委譲は拒否（cross-room delegation の権限境界） |
+| **`%<部屋名>` 委譲構文 + 委譲権限 gate**（[#295](https://github.com/gamasenninn/tealus/issues/295) 連動、`592491f`） | bot membership 確認 endpoint で **委譲先メンバーシップを bot 単位で検証**、未参加 room への委譲は拒否（cross-room delegation の権限境界） |
 
-ゲストユーザは **AI = 同僚** 思想の外部 user 拡張、multi-agent dock 構想（[#275](https://github.com/gamasenninn/tealus/issues/275)）の構造基盤。詳細は [Agent ガイド > `%委譲%` syntax](../dev/agents.md#delegation-syntax) も参照。
+ゲストユーザは **AI = 同僚** 思想の外部 user 拡張、multi-agent dock 構想（[#275](https://github.com/gamasenninn/tealus/issues/275)）の構造基盤。詳細は [Agent ガイド > `%<部屋名>` 委譲構文](../dev/agents.md#delegation-syntax) も参照。
 
 ## Agent Server
 

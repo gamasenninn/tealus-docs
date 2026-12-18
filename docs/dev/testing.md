@@ -17,7 +17,7 @@ cd server
 npm test           # 全テスト実行
 npm run test:watch # ウォッチモード
 npm run typecheck  # 型検査（tsc --noEmit）
-npm run test:rls   # RLS を効かせた口座 3 つで流す（v0.15.0）
+npm run test:rls   # RLS を効かせた口座 3 つで流す（v0.15.0。先にテスト DB へ server/scripts/rls-roles.sql を 1 回流す）
 ```
 
 テスト用DBは Docker Compose で Port 5433 に起動されます。テストは `--runInBand`（直列実行）で走ります。
@@ -84,10 +84,10 @@ GitHub Actions（`.github/workflows/test.yml`）で次のジョブが走りま�
 | `server-test` | ライセンス確認 → 型検査 → テスト。RLS off / on × 3 分割（`jest --shard`）の 6 本 |
 | `server-test-all` | `server-test` が全部通ったかをまとめる |
 | `client-build` | ライセンス確認 → 型検査 → テスト → ビルド |
-| `dashboard-build` | ライセンス確認 → 型検査 → ビルド |
+| `dashboard-build` | ライセンス確認 → 型検査 → テスト（Vitest）→ ビルド |
 | `agent-server-test` | ライセンス確認 → 型検査 → テスト |
-| `rtc-server-typecheck` | ライセンス確認 → 型検査 → 入口の守りのテスト（`wsAccess.test.mts`。mediasoup の worker は使わない） |
-| `courier-test` | 配達役（`courier/`）のテスト |
+| `rtc-server-typecheck` | ライセンス確認 → 型検査 → テスト（`node --test`、`rtc-server/__tests__/` の全部。mediasoup の worker は使わない） |
+| `courier-test` | 配達役（`courier/`）: ライセンス確認 → 型検査 → テスト |
 | `cli-test` | 型検査 → テスト（ルートの `scripts/` は他プロジェクトの依存を引かず、root の依存だけで実行） |
 
 ほかに `upgrade-walk`（前のタグから migration を順に流して上げる）と、`e2e`（本物のブラウザでログイン → 投稿 → 届く → 既読。まだ必須のチェックではない）があります。

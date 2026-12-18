@@ -17,7 +17,7 @@ TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
 ```
 
 !!! note
-    Botユーザーは `users.is_bot = true` に設定してください。`is_bot` で変わるのは、部屋のプッシュ通知を送らない（v0.12.0）・機械専用の口（`/api/bot/tts-speak`・`tts-audio`・`status`・`heartbeat`、v0.15.0）を使える・部屋に招待されない、の 3 つです。Webhook のループは防ぎません。自作の受け手は、**自分の投稿（`sender.id` が自分）を無視**してください。
+    Botユーザーは `users.is_bot = true` に設定してください。`is_bot` で変わる主な点は、部屋のプッシュ通知を送らない（v0.12.0）・機械専用の口（`/api/bot/tts-speak`・`tts-audio`・`status`・`heartbeat`（v0.15.0）、`/api/bot/tasks`、`POST /api/bot/rooms/:id/join`）を使える・ほかの人を部屋に招待できない（機械を部屋に足すことはできる）、です。Webhook のループは防ぎません。自作の受け手は、**自分の投稿（`sender.id` が自分）を無視**してください。
 
 ### テキストメッセージ送信
 

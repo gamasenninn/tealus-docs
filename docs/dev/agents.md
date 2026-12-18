@@ -10,7 +10,7 @@ agent-server は v0.2.2 で「**AI 班 dispatcher**」化されました（[#213
 
 | dispatch 先 | 実装基盤 | 役割 | 起動 |
 |---|---|---|---|
-| **Light agent** | OpenAI Agents SDK（v1）/ codex SDK（v2、`/light2` prefix） | 短い応答、即座の Q&A、cross-room 探索（v2） | プロセス常駐（v1）/ ephemeral subprocess via SDK（v2） |
+| **Light agent** | codex SDK（v2、既定）/ OpenAI Agents SDK（v1、`AGENT_LIGHT_BACKEND=v1`） | 短い応答、即座の Q&A、cross-room 探索（v2） | プロセス常駐（v1）/ ephemeral subprocess via SDK（v2） |
 | **Deep agent** | Claude Code CLI | コード生成、複雑タスク、リファクタリング | コマンド毎に CLI を spawn |
 | **Claude Code session**（cc-tealus、v0.2.2〜） | 採用者の手元 Claude Code | リアルタイム連携、context 連続性、user 自身の作業空間 | 本体が受け箱に追記 → Monitor・配達役などで起こす |
 
@@ -28,18 +28,18 @@ cc-tealus は **終点ではなく現時点の到達点**です。「人と AI �
 
 ## 比較表（Light / Deep）
 
-Light は v0.1.0 以来の OpenAI Agents SDK 実装（**Light v1**）に加え、v0.3.0 で codex SDK backed の **Light v2**（`/light2` prefix）が並列追加されました。下表は **Light v1** を代表値として記載しています。Light v1 と v2 の選び分けは [Light v1 / v2 の選び分け](#light-v1-v2) を参照してください。
+Light は v0.1.0 以来の OpenAI Agents SDK 実装（**Light v1**）に加え、v0.3.0 で codex SDK backed の **Light v2** が `/light2` prefix として足され、v0.4.0 から既定になりました（`/light2` は v0.15.0 から `/light` の別名）。下表のモデル・起動形態は **Light v1** の値です（既定の v2 は [Light v1 / v2 の選び分け](#light-v1-v2)）。Light v1 と v2 の選び分けは [Light v1 / v2 の選び分け](#light-v1-v2) を参照してください。
 
 | 比較軸 | Light Agent | Deep Agent |
 |---|---|---|
-| 実装基盤 | OpenAI Agents SDK（v1）/ codex SDK（v2、`/light2`） | Claude Code CLI（default）/ Codex CLI（`DEEP_AGENT_PROVIDER=codex`、v0.3.0〜） |
+| 実装基盤 | codex SDK（v2、既定）/ OpenAI Agents SDK（v1） | Claude Code CLI（default）/ Codex CLI（`DEEP_AGENT_PROVIDER=codex`、v0.3.0〜） |
 | モデル | gpt-5.4-mini | Claude（MAX プラン or API 課金）/ Codex（ChatGPT サブスクリプション or API 課金） |
 | 起動形態 | プロセス常駐（v1）/ ephemeral subprocess via SDK（v2） | コマンド毎に CLI を spawn |
-| コンテキスト | 必要な履歴を道具（`get_messages` 等）で自分で取る（`LIGHT_CONTEXT_MESSAGES` は [#230](https://github.com/gamasenninn/tealus/issues/230) で削除） | 前回の CLI のセッション ID（`agent_contexts.session_id`）を `--resume` に渡して継続 |
+| コンテキスト | v0.15.0 から部屋の直近 10 件（1 件 500 字まで）を agent-server が先に依頼文に載せる。足りない分は道具（`get_messages` 等）で取る（`LIGHT_CONTEXT_MESSAGES` は [#230](https://github.com/gamasenninn/tealus/issues/230) で削除） | 前回の CLI のセッション ID（`agent_contexts.session_id`）を `--resume` に渡して継続 |
 | 月額目安 | v1 $80〜$280 / v2 はサブスク経路あり（後述） | $100（MAX 固定） / API は変動 |
 | 得意領域 | 日常会話、軽量 Q&A、定型タスク、自然言語検索、**cross-room 探索（v2 が強い）** | コード生成・分析、長いワークフロー、リファクタリング |
 | ローカルツール | `write_memory` / `read_memory` / `get_current_time` / `share_text_as_file` / `list_workspace_files` / `generate_image` / `code_interpreter` | Claude Code 標準ツール（ファイル編集・bash 実行など） |
-| Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.22.0` を使う。Light v2 と Deep は、依頼した人が分かる便では `send_file` も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・会話モードは 22 個です） | 同左 |
+| Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.22.0` を使う。Light v2 と Deep（codex、`DEEP_AGENT_PROVIDER=codex`）は、依頼した人が分かる便では `send_file` も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・Deep（claude、既定）・会話モードは 22 個です） | 同左 |
 | タイムアウト | 短め（リアルタイム前提） | **8 分**（`DEEP_TIMEOUT`、v0.5.0 [#314](https://github.com/gamasenninn/tealus/issues/314) で延長） |
 
 ## 選択基準
@@ -49,9 +49,9 @@ Router が以下の優先順位で振り分けます。詳細は [AI アーキ�
 | 優先度 | 条件 | 振り分け先 |
 |---|---|---|
 | 1 | `/light` / `/deep` コマンド | 明示指定通り |
-| 2 | 挨拶 / 短文（こんにちは、ありがとう等） | Router が直接応答（Agent を呼ばない） |
-| 3 | 読んでまとめる依頼（議事録 / 要約 / まとめて / 一覧に / 整理して、[#567](https://github.com/gamasenninn/tealus/issues/567)） | Light |
-| 4 | Deep キーワード（コード / リファクタ / デバッグ / 実装 / PR 等） | Deep Agent |
+| 2 | あいさつ**だけ**の文（こんにちは、ありがとう等。文末まで一致） | Router が直接応答（Agent を呼ばない） |
+| 3 | 読んでまとめる依頼（議事録 / 要約 / まとめて / 一覧に / 整理して、[#567](https://github.com/gamasenninn/tealus/issues/567)）・画像を作る依頼（[#645](https://github.com/gamasenninn/tealus/issues/645)） | Light |
+| 4 | プログラムの仕事を頼む形（コードを書いて・直して／リファクタ／デバッグ／PR／レビューして／実装して・設計して 等。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外） | Deep Agent |
 | 5 | 上記すべて該当しない | LLM（gpt-5.4-mini）が `light` / `deep` を判定 |
 
 ### 使い分けの実用指針
@@ -67,7 +67,7 @@ Router が以下の優先順位で振り分けます。詳細は [AI アーキ�
 
 ## Light v1 / v2 の選び分け {#light-v1-v2}
 
-v0.3.0 で **Light v2（codex SDK backed）** が `/light2` prefix で並列追加されました（[#258](https://github.com/gamasenninn/tealus/issues/258)）。Light v1（OpenAI Agents SDK 実装）と並走し、用途別に使い分けます。
+v0.3.0 で **Light v2（codex SDK backed）** が `/light2` prefix として足され（[#258](https://github.com/gamasenninn/tealus/issues/258)）、v0.4.0 から既定になりました。`/light2` は v0.15.0 から `/light` の別名です。Light v1（OpenAI Agents SDK 実装）と並走し、用途別に使い分けます。
 
 | 比較軸 | Light v1 | Light v2 |
 |---|---|---|
@@ -142,9 +142,12 @@ Light v2 が他 room の context を参照しながら応答を組み立てる�
 
 採用者からは通常意識不要、cross-room タスクで「応答が重複した」「room A で頼んだのに room B でも post された」等の症状があれば本 primitive の効果を確認してください。
 
-### `%委譲%` syntax — multi-room delegation primitive（v0.3.0 後、[#295](https://github.com/gamasenninn/tealus/issues/295)） {#delegation-syntax}
+### `%<部屋名>` 委譲構文 — multi-room delegation primitive（v0.3.0 後、[#295](https://github.com/gamasenninn/tealus/issues/295)） {#delegation-syntax}
 
-v0.3.0 後 (2026-06-14〜) で、room 間 AI 委譲を **指示文の語感に依存せず明示構文で安定検出** する `%委譲%` syntax と、専用デリゲーター層が追加されました（[#295](https://github.com/gamasenninn/tealus/issues/295)、Phase 5 narrative core）。
+!!! note "★ `agent-server/.env` の `ENABLE_CROSS_ROOM_DELEGATION=true` のときだけ有効です（既定は無効）"
+    構文は**投稿の先頭の `%` + 部屋名 + 空白 + 頼みごと**です。部屋名は最長一致で決め、完全一致が無ければ空白を無視して照合します。以前このページは `%委譲%部屋名` と書いていましたが、その形では部屋名「委譲%…」を探して見つかりません。
+
+v0.3.0 後 (2026-06-14〜) で、room 間 AI 委譲を **指示文の語感に依存せず明示構文で安定検出** する `%` 構文（先頭の `%` + 部屋名）と、専用デリゲーター層が追加されました（[#295](https://github.com/gamasenninn/tealus/issues/295)、Phase 5 narrative core）。
 
 #### 設計の核 — 2 層分離
 
@@ -152,9 +155,8 @@ v0.3.0 後 (2026-06-14〜) で、room 間 AI 委譲を **指示文の語感に�
 
 | 方法 | 例 | 検出 |
 |---|---|---|
-| **`%委譲%` 明示構文** | `%委譲%社内DB検索 今月納品になっていないものは何件?` | dispatcher が LLM に渡す前に正規表現で確定パース、**100% 確実 / LLM 非依存** |
-| **複数 room fan-out**（`3a66ddc`） | `%委譲%社内DB検索 %委譲%朝礼 ...` | 複数 room へ並列 fan-out → 結果を統合 |
-| NL フォールバック | 「社内DB 検索ルームに依頼」等の自然文 | `delegate_to_room(room, task)` tool 経由（明示構文の slow path） |
+| **`%<部屋名>` 明示構文** | `%社内DB検索 今月納品になっていないものは何件?` | dispatcher が LLM に渡す前に正規表現で確定パース、**100% 確実 / LLM 非依存** |
+| **複数 room fan-out**（`3a66ddc`） | `%社内DB検索 %朝礼 ...`（5 部屋まで） | 複数 room へ並列 fan-out → 結果を統合 |
 
 **第 2 層: 実行（専用デリゲーター）**
 
@@ -181,12 +183,12 @@ cross-room 送信を **すべてデリゲーター経由** にして「考える
 - 社内 DB アクセスは DB 室の Deep Codex (`dbhub-mysql` 所持) にスコープ → **データ主権 / 権限分離** を意図的に保持
 - **room = capability の境界、デリゲーター = スコープされた agent を仲介するブローカー**
 - 委譲は「権限分離された agent を合成する正しい手段」
-- `%委譲%` は「能力境界を越える明示的な依頼」のマーカー
+- 先頭の `%` は「能力境界を越える明示的な依頼」のマーカー
 
 [#282](https://github.com/gamasenninn/tealus/issues/282)（role / permission Phase D/E）と直結、Phase 5 multi-agent dock 構想（[#275](https://github.com/gamasenninn/tealus/issues/275)）の構造的基盤としても機能します。
 
 !!! tip "dogfood 例"
-    テスト室で `%委譲%社内DB検索 今月納品になっていないものは何件?` を投稿 → デリゲーターが社内DB検索室の Deep Codex に依頼を送信 → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という **「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復** が成立。`%委譲%` の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。
+    テスト室で `%社内DB検索 今月納品になっていないものは何件?` を投稿 → デリゲーターが社内DB検索室の Deep Codex に依頼を送信 → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という **「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復** が成立。`%` 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。
 
 ## Deep agent — provider 切替（v0.3.0〜、[#276](https://github.com/gamasenninn/tealus/issues/276)） {#deep-provider}
 
@@ -297,7 +299,7 @@ v0.2.2 で **採用者の手元 Claude Code session** を呼べるようにな�
 
 1. 本体を v0.15.0 以降に更新（受け付けは本体。`CC_*` は `server/.env`、別名は `server/config/cc-aliases.json`）
 2. プロジェクトルートに `.claude/cc-tealus.json` を作成（`project_name` / `auto_level` / `queue_path` / `catch_up_policy` を設定）
-3. agent-server bot をルームに参加
+3. Claude Code のセッションが使う口座（tealus-mcp の `TEALUS_USER_ID`）をその部屋に入れる（読む・返すため。アシスタントの bot は居なくてよい）
 4. Claude Code session で `/listen-tealus` skill を実行
 5. ルームから `@cc-{project}` mention を投稿してテスト
 
@@ -429,7 +431,7 @@ v0.3.0 (2026-05-31) で、**[organon](../concepts/organic-ontology.md) の `poly
 | 仕組み | 詳細 |
 |---|---|
 | 共通 utility | `agent-server/src/lib/organonContext.mts`。polyseme entries → `sql_mapping` フィールド抽出 → prompt block 整形 |
-| 注入 timing | **per-request `fs.readFileSync`**（cache なし）。organon 更新 → 次 request で即反映、**agent-server restart 不要** |
+| 注入 timing | **per-request `fs.readFileSync`**（cache なし）。organon 更新 → 次 request で即反映、**agent-server restart 不要**。★ v0.15.0 から、通常の依頼（Light / Deep）では**要りそうな依頼だけ**に載せます（DB・音声・画像・帳票などの話、部屋に道具が足してある、添付がある等）。委譲・統合・声の会話は毎回。全部の依頼に載せるなら `AGENT_KNOWLEDGE_ALWAYS=1`（[サーバー構築](../admin/server-setup.md)） |
 | inject 対象 | Light v1 / Light v2 / Deep / Codex Deep の **4 agent path 全て** |
 | env | ★ **`ORGANON_INJECT=true` で有効（default OFF の opt-in）**、`ORGANON_REPO_PATH` で organon repo path override |
 | graceful degrade | organon repo 不在環境では skip（稼働は継続）。ただし下記の warn あり |

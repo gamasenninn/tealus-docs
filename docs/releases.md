@@ -281,7 +281,7 @@ LINE からの投稿を取り込む外部連携と、AI が room の境界を越
 **主な変更**
 
 - **LINE Bridge（受信）**（[#288](https://github.com/gamasenninn/tealus/issues/288) 〜 [#291](https://github.com/gamasenninn/tealus/issues/291) / [#309](https://github.com/gamasenninn/tealus/issues/309)）— LINE 公式アカウントへの投稿を Tealus のルームに取り込みます。テキスト / 画像 / 音声（自動で文字起こし）/ 動画 / ファイル / スタンプ / 位置情報の 7 種に対応。詳細は [LINE Bridge 連携](guide/integration/line-bridge.md)
-- **`%委譲%` — room 間の AI 委譲**（[#295](https://github.com/gamasenninn/tealus/issues/295) / [#292](https://github.com/gamasenninn/tealus/issues/292)）— 「どう頼んだか」の言い回しに依存せず、明示構文で確実に他ルームの AI へ委譲できます。複数ルームへの同時委譲も可能です。詳細は [Agent ガイド](dev/agents.md#delegation-syntax)
+- **`%<部屋名>` — room 間の AI 委譲**（先頭の `%` + 部屋名 + 頼みごと。`ENABLE_CROSS_ROOM_DELEGATION=true` のとき）（[#295](https://github.com/gamasenninn/tealus/issues/295) / [#292](https://github.com/gamasenninn/tealus/issues/292)）— 「どう頼んだか」の言い回しに依存せず、明示構文で確実に他ルームの AI へ委譲できます。複数ルームへの同時委譲も可能です。詳細は [Agent ガイド](dev/agents.md#delegation-syntax)
 - **Light の backend を設定で切り替え可能に**（[#292](https://github.com/gamasenninn/tealus/issues/292)）— `AGENT_LIGHT_BACKEND` で v1 / v2 を選べるようになり、**既定が v2 に変わりました**。詳細は [Agent ガイド](dev/agents.md#light-v1-v2)
 - **アクセスログ**（[#301](https://github.com/gamasenninn/tealus/issues/301)）— 管理ダッシュボードに最終投稿 / 最終閲覧の集計ビュー。詳細は [ダッシュボード](admin/dashboard.md)
 - **ゲスト role の運用開始**（[#282](https://github.com/gamasenninn/tealus/issues/282)）— 外部の問い合わせ者向けに、見える範囲を絞った役割を運用可能にしました。詳細は [AIエージェント設定](admin/agent.md)

@@ -78,7 +78,7 @@ node scripts/tealus-cli.ts send "グループ名" --voice --watch /path/to/direc
 |---|---|
 | `--ext .wav,.mp4,.mp3` | 対象ファイル拡張子（カンマ区切り、既定 `.wav`） |
 | `--catch-up` | 起動時に未送信ファイルを自動送信 |
-| `--heartbeat <名前>` | 監視中、**1 分ごとに本体へ鼓動を送る**（[#595](https://github.com/gamasenninn/tealus/issues/595)）。本体の[見張り](../admin/automation.md)が、止まったこと・送り込みの詰まりに気づけます。名前は英数字と `. _ : -` だけ |
+| `--heartbeat <名前>` | 監視中、**1 分ごとに本体へ鼓動を送る**（[#595](https://github.com/gamasenninn/tealus/issues/595)）。本体の[見張り](../admin/automation.md)が、止まったこと・送り込みの詰まりに気づけます。名前は英数字と `. _ : -` だけ。★ v0.15.0 から、鼓動は機械の口座（`is_bot`）だけが送れます。人の口座で動かしていると 403 になるので、その口座に「AIエージェント」の印を入れます |
 
 ### グローバルオプション
 
