@@ -10,6 +10,18 @@ Tealus は v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）�
 
 ## サーバーテスト（Jest）
 
+★ `server/.env.test` はリポジトリに入っていません（`.gitignore`）。無いとアプリ側の接続が開発用 DB（5432）を向くので、最初に自分で作ります（CI と同じ最小の中身）:
+
+```bash
+# server/.env.test
+DB_HOST=localhost
+DB_PORT=5433
+DB_NAME=tealus_test
+DB_USER=tealus_test
+DB_PASSWORD=tealus_test
+JWT_SECRET=test-secret
+```
+
 ```bash
 cd server
 
@@ -17,7 +29,13 @@ cd server
 npm test           # 全テスト実行
 npm run test:watch # ウォッチモード
 npm run typecheck  # 型検査（tsc --noEmit）
-npm run test:rls   # RLS を効かせた口座 3 つで流す（v0.15.0。先にテスト DB へ server/scripts/rls-roles.sql を 1 回流す）
+npm run test:rls   # RLS を効かせた口座 3 つで流す（v0.15.0。下の前準備が要る）
+```
+
+`test:rls` の前準備（1 回だけ。口座の名前とパスワードは `scripts/test-rls.mjs` の既定に合わせる）:
+
+```bash
+psql -h localhost -p 5433 -U tealus_test -d tealus_test -v app_password=tealus_app -v system_password=tealus_system -v agent_password=tealus_agent -f server/scripts/rls-roles.sql
 ```
 
 テスト用DBは Docker Compose で Port 5433 に起動されます。テストは `--runInBand`（直列実行）で走ります。

@@ -38,11 +38,11 @@ LINE とは**連携ブリッジがあります**（LINE のグループの投稿
 
 ### Q: データのバックアップはどうすればよいですか？
 
-以下の2つをバックアップしてください。
+以下の 3 つをバックアップしてください。
 
 - **データベース**: PostgreSQL の `pg_dump` で定期バックアップ
-- **メディアファイル**: `media/` ディレクトリを rsync 等でバックアップ
-- **鍵と設定**: `.env`（`JWT_SECRET` や VAPID 鍵）。これが無いと、戻しても全員が再ログインになりプッシュが無効になります
+- **メディアファイル**: `MEDIA_ROOT` の中身を rsync 等でバックアップ
+- **鍵と設定**: `server/.env`・`agent-server/.env`（`JWT_SECRET` や VAPID 鍵）・`agent-server/mcp_config.json`・`.gitignore` で外している `server/config/` のファイル（ルームトリガー・LINE のグループなど）。これが無いと、戻しても全員が再ログインになりプッシュが無効になります
 
 !!! danger "★ Windows の PowerShell で `pg_dump ... > backup.sql` を使わないでください"
     `>` が文字コードを変えて**ダンプが壊れ、復元しようとするまで気づけません**（[#566](https://github.com/gamasenninn/tealus/issues/566)）。コンテナの中でファイルに書いてから `docker cp` で取り出してください。

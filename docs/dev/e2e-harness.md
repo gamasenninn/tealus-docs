@@ -16,8 +16,8 @@ LLM 系 E2E は **決定論前提では機能しない** という観察に基�
 
 | layer | 判定対象 | 結果 | 例 |
 |-------|---------|------|-----|
-| **決定論層** | tool chain shape、log line の存在、HTTP status 等 | **fail** で stop | 「`list_rooms` → `search_messages` の順で呼ばれたか」「`extraction_method=vision_gemini` log があるか」 |
-| **観察層** | token 使用量、latency、**LLM-as-judge による semantic correctness 採点** | **warn-only**（fail にはしない） | 「応答 token が baseline ±50% 内か」「judge score が `min_score` 以上か」 |
+| **決定論層** | tool chain shape、log line の存在、HTTP status 等 | **fail** で stop | 「`list_rooms` と `search_messages` が呼ばれたか（順不同）」「`extraction_method=vision_gemini` log があるか」 |
+| **観察層** | token 使用量、latency、**LLM-as-judge による semantic correctness 採点** | **warn-only**（fail にはしない） | 「`max_latency_ms` 以内か」「judge score が `min_score` 以上か」 |
 | **人 review 層** | manual_check field の検査項目（最終応答の妥当性、tone、画像 quality 等） | report に列挙して人が読む | 「応答に hallucinated link が含まれていないか」「画像が prompt と整合するか」 |
 
 !!! info "なぜ 3 layer か"
@@ -76,7 +76,7 @@ node agent-server/tools/e2e/run.mts
 # 特定 scenario のみ
 node agent-server/tools/e2e/run.mts --filter=S1,S2
 
-# dry-run（投下せず schema validation のみ）
+# dry-run（投下せず、流す予定のシナリオの一覧を出すだけ）
 node agent-server/tools/e2e/run.mts --dry-run
 ```
 

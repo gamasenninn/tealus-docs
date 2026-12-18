@@ -63,7 +63,7 @@ Tealus の Bot API を MCP（Model Context Protocol）ツールとしてラッ�
     AI が要約したいときは default、生 wav の文字起こし全文が必要なときだけ `include_raw=true` という使い分けが推奨です。
 
 !!! info "search_messages の使い方"
-    `q` / `room_id` / `sender_id` / `since` / `tag_names` / `type` のうち少なくとも1つを指定する必要があります。日本語2文字のクエリは index が効きにくいため**3文字以上推奨**。snippet を索引として使い、詳細が必要なら `get_messages` で再取得する設計です。
+    `q` / `room_id` / `sender_id` / `since` / `tag_names` / `type` のうち少なくとも1つを指定する必要があります。日本語2文字のクエリは index が効きにくいため**3文字以上推奨**。snippet を索引として使い、全文が要るときは `get_message_edit_history` の `current_content` で取る設計です（`get_messages` は ID で引けず、直近だけを返します）。
 
 ## セットアップ
 
@@ -178,12 +178,12 @@ Claude Code やその他の MCP クライアントから、業務メモやチー
 
 ### 全文検索による議論の振り返り
 
-`search_messages` でキーワード・期間・発言者・タグの組合せで議論を検索できます。snippet を索引として使い、必要があれば `get_messages` で詳細を取得する 2 段階アクセスが推奨パターンです。
+`search_messages` でキーワード・期間・発言者・タグの組合せで議論を検索できます。snippet を索引として使い、必要なら `get_message_edit_history` の `current_content` で全文を取る 2 段階アクセスが推奨パターンです。
 
 ```
 例: 「先週の議論を search_messages で検索して」
     → AIが q/since/until を組み立てて呼び出し
-    → snippet で要約 → ユーザーが気になった箇所だけ get_messages で深掘り
+    → snippet で要約 → ユーザーが気になった箇所だけ get_message_edit_history で全文を読む
 ```
 
 ### TODO 完了マーク

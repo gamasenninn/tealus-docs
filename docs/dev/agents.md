@@ -35,10 +35,10 @@ Light は v0.1.0 以来の OpenAI Agents SDK 実装（**Light v1**）に加え�
 | 実装基盤 | codex SDK（v2、既定）/ OpenAI Agents SDK（v1） | Claude Code CLI（default）/ Codex CLI（`DEEP_AGENT_PROVIDER=codex`、v0.3.0〜） |
 | モデル | gpt-5.4-mini | Claude（MAX プラン or API 課金）/ Codex（ChatGPT サブスクリプション or API 課金） |
 | 起動形態 | プロセス常駐（v1）/ ephemeral subprocess via SDK（v2） | コマンド毎に CLI を spawn |
-| コンテキスト | v0.15.0 から部屋の直近 10 件（1 件 500 字まで）を agent-server が先に依頼文に載せる。足りない分は道具（`get_messages` 等）で取る（`LIGHT_CONTEXT_MESSAGES` は [#230](https://github.com/gamasenninn/tealus/issues/230) で削除） | 前回の CLI のセッション ID（`agent_contexts.session_id`）を `--resume` に渡して継続 |
+| コンテキスト | v0.15.0 から部屋の直近 10 件（1 件 500 字まで）を agent-server が先に依頼文に載せる。足りない分は道具（`get_messages` 等）で取る（`LIGHT_CONTEXT_MESSAGES` は [#230](https://github.com/gamasenninn/tealus/issues/230) で削除） | 依頼ごとに新しいセッション。文脈は依頼文の直近 10 件と道具で読む（`--resume` の口はあるが、セッション ID を保存していないので使われない） |
 | 月額目安 | v1 $80〜$280 / v2 はサブスク経路あり（後述） | $100（MAX 固定） / API は変動 |
 | 得意領域 | 日常会話、軽量 Q&A、定型タスク、自然言語検索、**cross-room 探索（v2 が強い）** | コード生成・分析、長いワークフロー、リファクタリング |
-| ローカルツール | `write_memory` / `read_memory` / `get_current_time` / `share_text_as_file` / `list_workspace_files` / `generate_image` / `code_interpreter` | Claude Code 標準ツール（ファイル編集・bash 実行など） |
+| ローカルツール | v1 のみ: `write_memory` / `read_memory` / `get_current_time` / `share_text_as_file` / `list_workspace_files` / `generate_image` / `code_interpreter`。v2（既定）はローカルツールなし（tealus と workspace-fs の MCP だけ） | Claude Code 標準ツール（ファイル編集・bash 実行など） |
 | Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.22.0` を使う。Light v2 と Deep（codex、`DEEP_AGENT_PROVIDER=codex`）は、依頼した人が分かる便では `send_file` も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・Deep（claude、既定）・会話モードは 22 個です） | 同左 |
 | タイムアウト | 短め（リアルタイム前提） | **8 分**（`DEEP_TIMEOUT`、v0.5.0 [#314](https://github.com/gamasenninn/tealus/issues/314) で延長） |
 
@@ -62,7 +62,7 @@ Router が以下の優先順位で振り分けます。詳細は [AI アーキ�
 | TODO 管理（完了マーク・一覧） | **Light** | MCP ツール（`mark_tag_done` / `search_messages`）の組み合わせのみで完結 |
 | 画像の内容認識・OCR 的依頼 | **Light** | `get_message_media` で画像視認、コード生成は不要 |
 | ファイル編集・コードレビュー | **Deep** | Claude Code の編集ツール群が必須 |
-| 長いリファクタリング・複数ファイル変更 | **Deep** | 8 分のタイムアウトと `--resume` での継続セッション |
+| 長いリファクタリング・複数ファイル変更 | **Deep** | 8 分のタイムアウト |
 | Issue ↔ コード ↔ 履歴の横断調査 | **Deep** | Tealus MCP + ローカルファイル + Web 検索を組み合わせやすい |
 
 ## Light v1 / v2 の選び分け {#light-v1-v2}
@@ -115,7 +115,7 @@ AGENT_LIGHT_BACKEND=v2   # v0.4.0〜 default
 | 値 | 認証 path | 備考 |
 |---|---|---|
 | `api-key`（default。`subscription` 以外はすべてこの扱い） | `OPENAI_API_KEY` 経由で API 課金 | v1 と同じ料金体系 |
-| `subscription` | ChatGPT サブスクリプション認証 | ChatGPT Plus / Pro 持ちなら API cost 0、ただし生成・画像系は別途 `OPENAI_API_KEY` が必要 |
+| `subscription` | ChatGPT サブスクリプション認証 | ChatGPT Plus / Pro 持ちなら API cost 0、ただし生成・画像系は別途 `OPENAI_API_KEY` が必要。★ `AGENT_LIGHT_MODEL` を `gpt-5.6-sol` などにすること（既定の `gpt-5.4-mini` など mini 系は実行時に 400。見本の `agent-server/.env.example` は `gpt-5.6-sol`） |
 
 !!! warning "ChatGPT サブスクリプション path は前提化しすぎない"
     `LIGHTV2_AUTH=subscription` は ChatGPT Plus 等のサブスクリプションを持っている採用者に対して **API cost を 0 にできる選択肢** ですが、サブスクリプションを持たない採用者には適用できません。default は `api-key` のままです。新規 onboarding では「サブスクリプション持ちなら subscription path も選べる」程度の紹介に留めるのが推奨です。
@@ -188,7 +188,7 @@ cross-room 送信を **すべてデリゲーター経由** にして「考える
 [#282](https://github.com/gamasenninn/tealus/issues/282)（role / permission Phase D/E）と直結、Phase 5 multi-agent dock 構想（[#275](https://github.com/gamasenninn/tealus/issues/275)）の構造的基盤としても機能します。
 
 !!! tip "dogfood 例"
-    テスト室で `%社内DB検索 今月納品になっていないものは何件?` を投稿 → デリゲーターが社内DB検索室の Deep Codex を直接走らせる → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という **「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復** が成立。`%` 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。
+    テスト室で `%社内DB検索 今月納品になっていないものは何件?` を投稿 → デリゲーターが社内DB検索室の Deep Codex を直接走らせる → DB Deep Codex が SQL 実行 + 結果生成 → デリゲーターが戻り値をテスト室に投稿する、という **「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復** が成立。`%` 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。
 
 ## Deep agent — provider 切替（v0.3.0〜、[#276](https://github.com/gamasenninn/tealus/issues/276)） {#deep-provider}
 
@@ -417,7 +417,7 @@ _room-configs/<agentId>/<roomId>/CLAUDE.md        (Deep 用。claude は --appen
 - **`default_system_prompt.md`**: リポジトリにコミットされる共通プロンプト。Tealus MCP の使い方ガイダンスを含む
 - **`system_prompt.md`**: `.gitignore` 対象。運用者ごとに自由カスタマイズする枠
 - **ルーム別プロンプト**: `<AGENT_WORKSPACE_ROOT>/_room-configs/<agentId>/<roomId>/` に置くと、そのルーム内では追加コンテキストとして合成される。★ v0.12.0 で部屋の設定 4 つ（`room_settings.json` / `light_prompt.md` / `mcp_config.json` / `CLAUDE.md`）は AI が書ける作業場所の外へ移りました。起動のとき 1 度だけ自動で移し、そのあと作業場所に置いたものは読みません。Deep (codex) にも部屋の `CLAUDE.md` を渡します（以前は claude だけ）
-- **メモリ**: Agent が `write_memory` ツールで自分宛に書き込む長期記憶
+- **メモリ**: 既存の `MEMORY.md` は Light が読みますが、書き込む道具（`write_memory`）は Light v1 だけにあります（既定の v2 には記憶の道具はありません）
 
 ルーム単位でエージェントの性格・口調を切り替える運用が可能です（声と合わせた管理は [AI アーキテクチャ](ai-architecture.md) の「声は人格の一部」セクションを参照）。
 

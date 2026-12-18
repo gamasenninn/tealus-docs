@@ -118,7 +118,7 @@ Agent Server は Port 4000 で独立したExpressプロセスとして動作し�
 - ツールの有効/無効
 - 最大ターン数（`max_turns`）
 
-システムプロンプトは settings.json ではなく、別のファイル `agent-server/config/system_prompt.md` です（無ければ同梱の `default_system_prompt.md`）。
+システムプロンプトは settings.json ではなく、別のファイル `agent-server/config/system_prompt.md` です（無いとき・50 字未満のときは同梱の `default_system_prompt.md`）。
 
 ### MCP設定 {#mcp-settings}
 

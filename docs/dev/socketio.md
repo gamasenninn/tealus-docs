@@ -19,7 +19,7 @@ Socket.IO接続時に `handshake.auth.token` でJWTを検証します。管理�
 | `room:viewing` | `{ room_id, viewing: boolean }` | その部屋を開いていて**画面が見えている**ことを知らせる。見ている人にはプッシュ通知を送らない（[#475](https://github.com/gamasenninn/tealus/issues/475)） |
 | `device:active` | `{ device_id, room_id }` | この端末で部屋を触った（読み上げは部屋ごとに最後に触った端末だけで鳴らす、v0.15.0） |
 | `device:release` | `{ device_id, room_id }` | 部屋を離れた端末が手放す（目印がその端末のときだけ） |
-| `call:start` | `{ roomId }` | 通話開始/参加 |
+| `call:start` | `{ roomId, join? }` | 通話開始/参加。着信に応えるときは `join: true`（通話が無ければ始めない。[#535](https://github.com/gamasenninn/tealus/issues/535)。付けないと、発信者が切った直後に新しい通話を始めてしまう） |
 | `call:reject` | `{ roomId, callerId }` | 着信拒否 |
 | `call:end` | `{ roomId }` | 通話終了 |
 | `call:getStatus` | `{ roomId }` | 通話状態取得 |

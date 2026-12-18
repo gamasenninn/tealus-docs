@@ -69,7 +69,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 
 | レイヤー | 拡張子 | 実行 / 配信 |
 |---|---|---|
-| server / agent-server / rtc-server | `.mts` | **ビルドせず直接実行**（`node src/app.mts`）。Node の native type stripping が型注釈を落としながら実行します |
+| server / agent-server / rtc-server | `.mts` | **ビルドせず直接実行**（どれも `npm start`。中身は server が `node src/app.mts`、agent-server が `node src/index.mts`、rtc-server が `node server.mts`）。Node の native type stripping が型注釈を落としながら実行します |
 | client / dashboard | `.ts` / `.tsx` | `vite build` で `dist/` を生成し、server が静的配信 |
 | CLI（`scripts/`） | `.ts` | `node scripts/tealus-cli.ts` で直接実行 |
 

@@ -4,11 +4,7 @@
 
 ## インストール
 
-```bash
-npx github:gamasenninn/tealus
-```
-
-または、リポジトリ内の `scripts/tealus-cli.ts` を直接実行します（v0.5.0 の TypeScript 化で `.js` → `.ts` になりました。ビルドは不要で、Node 24 がそのまま実行します）。
+リポジトリを clone して、`scripts/tealus-cli.ts` を直接実行します（`node scripts/tealus-cli.ts …`）。★ 以前このページにあった `npx github:gamasenninn/tealus` は動きません（npx は包みを `node_modules/` の下に置き、Node 24 はその下の `.ts` を実行しないため）。v0.5.0 の TypeScript 化で `.js` → `.ts` になりました。ビルドは不要で、Node 24 がそのまま実行します。
 
 ## 設定
 

@@ -112,7 +112,7 @@ npm install
 見本の `server/.env.example` をコピーして `server/.env` を作り、本番環境では以下を必ず変更してください。
 
 ```bash
-cp server/.env.example server/.env
+cp .env.example .env   # server の中で
 ```
 
 | 変数 | 説明 | 注意事項 |
