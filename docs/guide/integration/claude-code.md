@@ -40,7 +40,7 @@ tealus-mcp は v0.12.0 で HTTP の transport も足しましたが（[tealus #2
 
 | transport | 用途 | 構成 | 認証 |
 |-----------|------|------|------|
-| **stdio**（default、v0.2.0+） | **同一マシン** で Tealus と Claude Code を動かす一般的な構成 | Claude Code が `npx` で tealus-mcp を child process spawn | env (`TEALUS_USER_ID` / `TEALUS_PASSWORD`) |
+| **stdio**（default、v0.2.0+） | **同一マシン** で Tealus と Claude Code を動かす一般的な構成（別マシンは `TEALUS_API_URL` を外から届く URL に） | Claude Code が `npx` で tealus-mcp を child process spawn | env (`TEALUS_USER_ID` / `TEALUS_PASSWORD`) |
 | ~~HTTP~~（v0.12.0〜v0.14.x） | ★ v0.15.0 で本体の中継が消え、使えません | — | — |
 
 ### stdio の典型ユースケース

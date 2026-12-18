@@ -29,7 +29,7 @@ Socket.IO接続時に `handshake.auth.token` でJWTを検証します。管理�
 | イベント | 受信者 | 説明 |
 |---|---|---|
 | `message:new` | ルームメンバー全員 | 新着メッセージ通知 |
-| `message:read` | その部屋の**他の接続全員**（`{ room_id, read_counts }`） | 既読数の更新 |
+| `message:read` | socket で読んだときはその部屋の**他の接続全員**、REST・bot で読んだときは部屋の全員（`{ room_id, read_counts }`） | 既読数の更新 |
 | `message:deleted` | ルームメンバー全員 | メッセージ削除通知 |
 | `message:reaction` | ルームメンバー全員 | リアクション更新 |
 | `voice:status` | ルームメンバー全員 | 文字起こしステータス更新 |
@@ -46,7 +46,7 @@ Socket.IO接続時に `handshake.auth.token` でJWTを検証します。管理�
 | `call:ended` | ルームメンバー | 通話終了通知 |
 | `call:status` | ルームメンバー | 通話状態（参加人数等） |
 | `message:updated` | ルームメンバー全員 | メッセージの編集 |
-| `message:published` | ルームメンバー全員 | お知らせへの公開・非公開（`{ message_id, is_published }`） |
+| `message:published` | 全接続（載るのは ID と公開かどうかだけ） | お知らせへの公開・非公開（`{ message_id, is_published }`） |
 | `message:tags` | ルームメンバー全員 | メッセージのタグの更新 |
 | `room:tag_deleted` | ルームメンバー全員 | ルームのタグの削除 |
 | `room:added` | 加わった本人（`user:{id}`） | 部屋に加わった（一覧に足す、[#486](https://github.com/gamasenninn/tealus/issues/486)） |

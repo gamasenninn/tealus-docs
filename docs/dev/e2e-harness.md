@@ -31,19 +31,22 @@ LLM 系 E2E は **決定論前提では機能しない** という観察に基�
 
 ```json
 {
-  "id": "S1",
+  "id": "S1-cross-room-tag-organize",
   "description": "cross-room の tag 整理を依頼",
-  "input": "業務メモ ルームの TODO tag を整理して",
-  "deterministic_checks": [...],
+  "prompt": "/light 業務メモから messages を 3 タグ別に整理して",
+  "target_agent": "light",
+  "expected_tool_chain": { "must_include": ["list_rooms", "search_messages"] },
+  "expected_response": { "must_contain": ["日常業務"], "min_chars": 500 },
+  "metrics": { "max_latency_ms": 90000 },
   "llm_judge": {
     "criteria": "応答が tag を正しく分類して、漏れなく列挙しているか",
-    "min_score": 7
+    "min_score": 70
   }
 }
 ```
 
 - `criteria`: 採点基準を自然文で記述（採点 LLM に渡る prompt 内容）
-- `min_score`: 0〜10 の閾値、これ未満で **warn**（fail にはしない）
+- `min_score`: 0〜100 の閾値（省略時 70）、これ未満で **warn**（fail にはしない）
 - 1 scenario あたり **1 judge call**、JSON mode (`response_format`) で score + reasoning を取得
 
 ### env override
@@ -58,8 +61,8 @@ LLM 系 E2E は **決定論前提では機能しない** という観察に基�
 | ID | 内容 | tier | judgment |
 |----|------|------|----------|
 | S1 | cross-room の tag 整理 | Light v2 | LLM-as-judge あり（変動大） |
-| S2 | mention strip（router の `@bot /light ...` 検出） | Light v1 | 決定論層のみ |
-| S3 | PDF scan の要約（vision fallback path） | Light v1 | LLM-as-judge あり、preconditions で sample PDF 投下 |
+| S2 | mention strip（router の `@bot /light ...` 検出） | Light（既定 = v2） | 決定論層のみ |
+| S3 | PDF scan の要約（vision fallback path） | Light（既定 = v2） | LLM-as-judge あり、preconditions で sample PDF 投下 |
 | S4 | 画像生成（`generate_and_send_image`） | Light v2 | 決定論層 + 観察層 |
 | S5 | 挨拶（router 直接応答） | Router | 決定論層 |
 | S6 | Deep キーワード判定 | Deep | 決定論層 |

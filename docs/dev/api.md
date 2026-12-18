@@ -89,7 +89,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | PUT | `/api/auth/profile` | プロフィール更新（表示名・ステータス） | 必要 |
 | POST | `/api/auth/avatar` | プロフィール画像アップロード | 必要 |
 | PUT | `/api/auth/password` | パスワード変更（8 文字以上） | 必要 |
-| POST | `/api/sso/app-login` | 「Tealus でログイン」の札（60 秒）つきの戻り先 URL（`{ aud, state }`。`aud` は `APP_LOGIN_TARGETS` にあるものだけ、`state` は 16 進 32 文字。ゲスト・機械・出せないときは 404。v0.12.0、[アプリの通行証](../admin/app-pass.md)） | 必要 |
+| POST | `/api/sso/app-login` | 「Tealus でログイン」の札（60 秒）つきの戻り先 URL（`{ aud, state }`。`aud` は `APP_LOGIN_TARGETS` にあるものだけ、`state` は 16 進 32 文字。ゲスト・機械・社外の窓口（v0.15.0）・出せないときは 404。v0.12.0、[アプリの通行証](../admin/app-pass.md)） | 必要 |
 
 ## ユーザー
 
@@ -112,7 +112,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | POST | `/api/rooms/:id/icon` | グループアイコンアップロード（グループ・メンバー・部屋の管理者） | 必要 |
 | GET | `/api/rooms/portal-links` | ポータルリンク一覧（migration `041` が要る） | 必要 |
 | POST | `/api/rooms/portal-links/:id/app-pass` | ホームのタブのアプリの通行証（2 分）つき URL（v0.12.0） | 必要 |
-| POST | `/api/rooms/:id/app-pass` | 部屋のアプリの通行証（2 分）つき URL（`{ index, url }`。メンバーのみ。ゲスト・機械・出せないときは 404。v0.12.0） | 必要 |
+| POST | `/api/rooms/:id/app-pass` | 部屋のアプリの通行証（2 分）つき URL（`{ index, url }`。メンバーのみ。ゲスト・機械・社外の窓口（v0.15.0）・出せないときは 404。v0.12.0） | 必要 |
 | GET | `/api/rooms/announcements` | お知らせ一覧 | 必要 |
 | PUT | `/api/rooms/:id/hidden` | **自分の一覧からだけ**隠す／戻す（`{ "hidden": bool }`、返り値 `{ is_hidden }`。メンバーのみ。隠すたびに時刻を今にし、それより新しい投稿が来たら一覧が `is_hidden=false` を返す = 自動で戻る。migration `046`、v0.13.0、[#655](https://github.com/gamasenninn/tealus/issues/655)） | 必要 |
 
@@ -293,8 +293,9 @@ Bot用ユーザーとしてJWT認証が必要です。
 | GET | `/api/bot/messages` | メッセージ取得（ポーリング、v0.7.0〜 `include_transcription` / `include_raw` query parameter で文字起こし verbosity 制御） |
 | GET | `/api/bot/messages/:id/media` | メッセージのメディア取得（画像/音声、AI 直接視認用、v0.1.x） |
 | GET | `/api/bot/messages/:id/edit-history` | **メッセージ編集履歴の取得**（v0.3.0〜、text edits + voice / video transcription versions を統合返却、[#208](https://github.com/gamasenninn/tealus/issues/208) follow-up、organon daily cycle の edit history 観察用）。v0.14.0 から本文そのもの `text_content` も返し、音声・動画の `current_content` は最新の文字起こし |
+| GET | `/api/bot/messages/:id/transcription` | 文字起こしを読むだけ（無ければ `{ status: 'none' }`、始めない。v0.15.0） |
 | POST | `/api/bot/messages/:id/transcribe` | 動画/音声メッセージの文字起こし（v0.2.4〜、[#271](https://github.com/gamasenninn/tealus/issues/271)、tealus-mcp `transcribe_media` の base endpoint） |
-| GET | `/api/bot/rooms/:id/membership` | **bot がルームメンバーか確認**（v0.3.0 後、[#282](https://github.com/gamasenninn/tealus/issues/282)、`%<部屋名>` 委譲構文の権限 gate 用、未参加 room への委譲拒否で使用） |
+| GET | `/api/bot/rooms/:id/membership?user_id=<X>` | **指定した利用者（`user_id` 必須）がルームのメンバーか**を `{ is_member }` で返す（v0.3.0 後、[#282](https://github.com/gamasenninn/tealus/issues/282)、`%<部屋名>` 委譲構文の権限 gate 用）。bot 自身がメンバーでない部屋は 403 |
 | GET | `/api/bot/search` | メッセージ全文検索（v0.1.x） |
 | GET | `/api/bot/tags` | タグ一覧を usage 順で返す discovery primitive（v0.2.3〜、[tealus #254](https://github.com/gamasenninn/tealus/issues/254)） |
 | GET | `/api/bot/unread` | 未読メッセージ取得（各便に `created_at_local`。部屋に入る前の便は数えない） |
@@ -376,7 +377,7 @@ curl -G "http://localhost:3000/api/bot/search" \
 **Response**:
 
 ```json
-{ "success": true, "updated": 1 }
+{ "success": true, "message_id": "660e8400-...", "tag_name": "TODO", "is_done": true }
 ```
 
 **curl サンプル**:

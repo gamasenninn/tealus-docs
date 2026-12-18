@@ -63,7 +63,7 @@ Agent Server (port 4000)
 | 挨拶**だけ**の文（こんにちは、ありがとう等。文末まで一致） | Router が直接応答（「お疲れ様です。昨日の売上を教えて」のような依頼は対象外） |
 | ★ **読んでまとめる依頼**（議事録・要約・まとめて・一覧に・整理して） | **Light**（Deep キーワードより先に見る、[#567](https://github.com/gamasenninn/tealus/issues/567)。以前は「動画から議事録」などが Deep に回っていた） |
 | ★ **画像を作る依頼**（画像・イラスト・スタンプ・アイコン・ロゴ・絵 を 作／生成／描） | **Light**（[#645](https://github.com/gamasenninn/tealus/issues/645)。`generate_and_send_image` で 1 枚ずつ投稿する。Deep は全部作ってから投稿しようとして時間切れになった） |
-| プログラムの仕事を頼む形（コードを書いて・直して、リファクタ、デバッグ、PR、レビューして、実装して・設計して、レポート作成、戦略。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外、2026-12-04） | Deep Agent |
+| Deep の規則（コード・レビュー・実装・設計は「書いて／直して／して」と頼む形のときだけ。リファクタ・デバッグ・PR・レポート作成・戦略は語が入っていれば Deep。「商品コード」「QRコード」は対象外、2026-12-04） | Deep Agent |
 | 該当なし | 第2段へ |
 
 ### 第2段: LLM 判定
@@ -150,20 +150,20 @@ v0.15.0 から、部屋の直近 10 件（1 件 500 字まで）を agent-server
 
 ### Tealus MCP 統合（Light/Deep 共通）
 
-v0.1.x までは MCP は Deep Agent 専用でしたが、`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` により Light Agent にも programmatic に MCP を注入する仕組みが追加されました。★ 今この共有プロセスを使うのは **Light v1 だけ**です。Light v2・Deep は依頼ごとに自分の tealus-mcp（`#v0.22.0`）を起こし、依頼ごとの中継を通ります（v0.12.0〜）。
+v0.1.x までは MCP は Deep Agent 専用でしたが、`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` により Light Agent にも programmatic に MCP を注入する仕組みが追加されました。★ 今この共有プロセスを使うのは **Light v1 と会話モードだけ**です。Light v2・Deep は依頼ごとに自分の tealus-mcp（`#v0.22.0`）を起こし、依頼ごとの中継を通ります（v0.12.0〜）。
 
 ```
 agent-server 起動時
   ├─ TEALUS_BOT_ID / TEALUS_BOT_PASS が config に存在?（子の tealus-mcp には TEALUS_USER_ID / TEALUS_PASSWORD として渡す）
   │    └─ Yes: MCPServerStdio で `npx -y github:gamasenninn/tealus-mcp#v0.22.0` を spawn
-  │           → Light v1 が使う（Light v2・Deep は依頼ごとに別に起こす）
+  │           → Light v1 と会話モードが使う（Light v2・Deep は依頼ごとに別に起こす）
   └─ No: MCP なしで起動（ローカルツールのみ）
 ```
 
 この設計により:
 
 - **外部クライアント（Claude Code 等）と本番 AI が同一ツールセット**で動作 — 開発体験と本番挙動が乖離しない
-- **共有の MCP プロセスは Light v1 だけ** — Light v2・Deep は依頼した人の部屋に絞るため、依頼ごとに起こす
+- **共有の MCP プロセスは Light v1 と会話モードだけ** — Light v2・Deep は依頼した人の部屋に絞るため、依頼ごとに起こす
 - **環境変数の有無で自動切替** — 認証情報を渡さない構成では従来通り MCP なしで動作
 
 ## Deep Agent — Claude Code CLI
@@ -279,10 +279,10 @@ speakMessage() → queue に追加
 | 処理 | 内容 |
 |---|---|
 | Markdown除去 | 見出し・太字・リンク等の記法を除去 |
-| URL省略 | URL → 「URL省略」に置換 |
+| URL の読み替え | 裸の URL → 「こちらのリンク」、`[text](url)` → text、画像 → 「画像」 |
 | コード省略 | コードブロック → 「コード省略」に置換 |
 | 改行統一 | 連続改行を1行に統一 |
-| 文字数制限 | 500文字（`TTS_MAX_LENGTH`）を超える部分をカット |
+| 文字数制限 | 500文字（`TTS_MAX_LENGTH`）を超える部分を切り、「以下省略。」を付ける |
 
 ### ルーム別音声モデル
 

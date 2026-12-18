@@ -92,4 +92,4 @@ GitHub Actions（`.github/workflows/test.yml`）で次のジョブが走りま�
 
 ほかに `upgrade-walk`（前のタグから migration を順に流して上げる）と、`e2e`（本物のブラウザでログイン → 投稿 → 届く → 既読。まだ必須のチェックではない）があります。
 
-各ジョブで **GPL / AGPL 混入の検査**（`npm run license-fail-on-gpl`）も実行されます。
+client・dashboard・agent-server・courier・rtc-server のジョブと、`server-test` の 1 本目では **GPL / AGPL 混入の検査**（`npm run license-fail-on-gpl`）も実行されます。

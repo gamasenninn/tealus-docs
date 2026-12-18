@@ -21,7 +21,7 @@ v0.12.0 から、次の行が増えました。warn を数えて見張ってい�
 | `[http-flood]` | warn | 同じ相手が同じ口を 1 分に 60 回を超えて叩いた（10 分に 1 回まで。止めはしない） |
 | `[http]` | warn | 4xx の応答（以前は `[error]` でした） |
 
-agent-server にも `[http-denied]`（理由 `reason=` は付きません）・`[change]`・`[http]` があります（`[http-flood]` はありません）。
+agent-server にも `[http-denied]`（理由 `reason=` は付きません）・`[change]`・`[http]` があります（`[http-flood]` はありません）。★ agent-server は `LOG_LEVEL` を読みません。`agent-server/.env` が `NODE_ENV=production` だと warn 以上だけが残り、`[change]`（info）は記録されません（見本の `.env.example` は `development`）。
 
 ### ログビューア
 

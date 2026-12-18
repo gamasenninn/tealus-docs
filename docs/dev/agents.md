@@ -51,7 +51,7 @@ Router が以下の優先順位で振り分けます。詳細は [AI アーキ�
 | 1 | `/light` / `/deep` コマンド | 明示指定通り |
 | 2 | あいさつ**だけ**の文（こんにちは、ありがとう等。文末まで一致） | Router が直接応答（Agent を呼ばない） |
 | 3 | 読んでまとめる依頼（議事録 / 要約 / まとめて / 一覧に / 整理して、[#567](https://github.com/gamasenninn/tealus/issues/567)）・画像を作る依頼（[#645](https://github.com/gamasenninn/tealus/issues/645)） | Light |
-| 4 | プログラムの仕事を頼む形（コードを書いて・直して／リファクタ／デバッグ／PR／レビューして／実装して・設計して 等。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外） | Deep Agent |
+| 4 | Deep の規則（コード・レビュー・実装・設計は「書いて／直して／して」と頼む形のときだけ。リファクタ・デバッグ・PR・レポート作成・戦略は語が入っていれば Deep。「商品コード」「QRコード」は対象外） | Deep Agent |
 | 5 | 上記すべて該当しない | LLM（gpt-5.4-mini）が `light` / `deep` を判定 |
 
 ### 使い分けの実用指針
@@ -162,15 +162,15 @@ v0.3.0 後 (2026-06-14〜) で、room 間 AI 委譲を **指示文の語感に�
 
 cross-room 送信を **すべてデリゲーター経由** にして「考える人」と「他室へ送る人」を分離：
 
-- アシスタント agent は cross-room 投稿を一切しない
-- デリゲーターが専用送信者 ID（side channel）から送信 → agent は webhook を誘発する投稿を作らない → **自己ループの種が構造的に消滅**
+- デリゲーターは委譲先の部屋の agent を**直接走らせ**（委譲先の部屋には何も投稿しない）、返ってきた本文を**委譲元の部屋にだけ**投稿します → webhook を誘発する投稿を作らない → **自己ループの種が構造的に消滅**
+- 委譲先で走るのは Light v2 か Deep（codex）です（`DEEP_AGENT_PROVIDER=claude` なら常に Light v2）
 - [#292](https://github.com/gamasenninn/tealus/issues/292) の in-flight tracking / throttle / 自室送信 skip flag は primary 防御から backstop に格下げ
 
 #### 機能
 
 | 機能 | 説明 |
 |---|---|
-| **correlation id** | 依頼 ID を封筒に付与、応答 ID を照合して機械的に origin 室へ届ける（LLM の善意に依存しない戻り先 routing） |
+| **封筒** | 依頼に封筒（chainId・hop 数・訪問済みの部屋）を付け、戻り値は呼び出した側が委譲元に投稿する（LLM の善意に依存しない戻り先） |
 | **TTL / サイクルガード** | 封筒に hop 数 + 訪問済み room 集合、深さ超過 / 再訪なら委譲拒否（[#292](https://github.com/gamasenninn/tealus/issues/292) で観測された 1789 件暴走の原因クラス封じ込め） |
 | **非同期 + pending 状態** | 「問い合わせ中」ステータス表示（`25c240a`）、対象室 timeout 対応 |
 | **DeepCodex 対応** | `route()` ベース backend 選択で Light v2 / Deep Codex 両 path 統一（`8f2bf62`） |
@@ -188,7 +188,7 @@ cross-room 送信を **すべてデリゲーター経由** にして「考える
 [#282](https://github.com/gamasenninn/tealus/issues/282)（role / permission Phase D/E）と直結、Phase 5 multi-agent dock 構想（[#275](https://github.com/gamasenninn/tealus/issues/275)）の構造的基盤としても機能します。
 
 !!! tip "dogfood 例"
-    テスト室で `%社内DB検索 今月納品になっていないものは何件?` を投稿 → デリゲーターが社内DB検索室の Deep Codex に依頼を送信 → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という **「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復** が成立。`%` 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。
+    テスト室で `%社内DB検索 今月納品になっていないものは何件?` を投稿 → デリゲーターが社内DB検索室の Deep Codex を直接走らせる → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という **「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復** が成立。`%` 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。
 
 ## Deep agent — provider 切替（v0.3.0〜、[#276](https://github.com/gamasenninn/tealus/issues/276)） {#deep-provider}
 
@@ -239,12 +239,12 @@ Codex Deep / Light v2 の **認証エラー (`auth.json` 期限切れ / 不正)*
 
 ## Tealus MCP 統合（Light/Deep 共通）
 
-Light v1 は **共有の Tealus MCP プロセス**を使い、Light v2・Deep は依頼ごとに自分の tealus-mcp を起こします。`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` で programmatic に注入され、agent-server の `.env` に **`TEALUS_BOT_ID` / `TEALUS_BOT_PASS`** があれば自動で追加されます（子の tealus-mcp には `TEALUS_USER_ID` / `TEALUS_PASSWORD` という名前で渡します。agent-server の `.env` に書く名前ではありません）。
+Light v1 と会話モードは **共有の Tealus MCP プロセス**を使い、Light v2・Deep は依頼ごとに自分の tealus-mcp を起こします。`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` で programmatic に注入され、agent-server の `.env` に **`TEALUS_BOT_ID` / `TEALUS_BOT_PASS`** があれば自動で追加されます（子の tealus-mcp には `TEALUS_USER_ID` / `TEALUS_PASSWORD` という名前で渡します。agent-server の `.env` に書く名前ではありません）。
 
 !!! warning "★ v0.12.0 からの違い"
-    - Light v2 / Deep（claude・codex）の tealus の道具は、依頼ごとの中継（`/tealus-scoped/<鍵>`、`X-Tealus-Requester`）を通り、読み書き（投稿・画像・ファイル・読み上げ・TODO の完了・編集・部屋に入る）が**依頼した人の入っている部屋に絞られます**。「同じ MCP プロセスを共有」は Light v1 にだけ当てはまります
+    - Light v2 / Deep（claude・codex）の tealus の道具は、依頼ごとの中継（`/tealus-scoped/<鍵>`、`X-Tealus-Requester`）を通り、読み書き（投稿・画像・ファイル・読み上げ・TODO の完了・編集・部屋に入る）が**依頼した人の入っている部屋に絞られます**。「同じ MCP プロセスを共有」は Light v1 と会話モードにだけ当てはまります
     - Light v2 / Deep（codex）は tealus の道具を必須にし、付くまで 60 秒待ちます（[#606](https://github.com/gamasenninn/tealus/issues/606)）
-    - 部屋の `mcp_config.json` に `tealus` を書いても使いません（本体の組み立てを優先し、warn に残す）。部屋の MCP 設定の書き込み（`PUT/POST/DELETE /config/room/:id/mcp`）はシステム管理者だけ
+    - 部屋の `mcp_config.json` に `tealus` を書いても使いません（本体の組み立てを優先し、warn に残す）。部屋の MCP 設定の書き込み（`PUT /config/room/:roomId/mcp`）はシステム管理者だけ
     - 会話モードでは `edit_message` を既定で外します（部屋の設定で戻せる）
 
 利用可能なツール（[MCP Server](mcp.md) と同じ一覧。本体の agent-server は tealus-mcp `#v0.22.0` を使います（v0.14.0〜。v0.13.0 は `#v0.20.0` でタスクの道具 3 つが増えた版、v0.12.0 は `#v0.17.0`）。v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）:
@@ -401,7 +401,7 @@ Monitor で待つ代わりに、**配達役**（本体の `courier/`、本体 do
 
 ## システムプロンプトのフロー {#system-prompt}
 
-両 Agent は共通のシステムプロンプト合成フローを使います。優先度の高い層が低い層を上書きします。
+Light（v1 / v2）は下の順で合成します。`system_prompt.md` は重ねるのではなく、50 字以上あれば `default_system_prompt.md` の代わりに使います。★ Deep は `default_system_prompt.md`・`system_prompt.md`・メモリを使わず、自前の前置きと共通の決まり（`coreRules.mts`）に部屋の `CLAUDE.md`（と organon・語彙の表）を足します。
 
 ```
 default_system_prompt.md         (リポジトリ管理、Tealus MCP 利用ガイダンス内蔵)
@@ -431,7 +431,7 @@ v0.3.0 (2026-05-31) で、**[organon](../concepts/organic-ontology.md) の `poly
 | 仕組み | 詳細 |
 |---|---|
 | 共通 utility | `agent-server/src/lib/organonContext.mts`。polyseme entries → `sql_mapping` フィールド抽出 → prompt block 整形 |
-| 注入 timing | **per-request `fs.readFileSync`**（cache なし）。organon 更新 → 次 request で即反映、**agent-server restart 不要**。★ v0.15.0 から、通常の依頼（Light / Deep）では**要りそうな依頼だけ**に載せます（DB・音声・画像・帳票などの話、部屋に道具が足してある、添付がある等）。委譲・統合・声の会話は毎回。全部の依頼に載せるなら `AGENT_KNOWLEDGE_ALWAYS=1`（[サーバー構築](../admin/server-setup.md)） |
+| 注入 timing | **per-request `fs.readFileSync`**（cache なし）。organon 更新 → 次 request で即反映、**agent-server restart 不要**。★ v0.15.0 から、通常の依頼（Light v2 / Deep）では organon（社内 DB 用の表）を、**部屋に道具が足してある依頼か、DB・売上・在庫などの語がある依頼にだけ**載せます（音声・画像・帳票・添付のある依頼に載るのは語彙の表だけ）。Light v1 は今までどおり毎回。委譲・統合・声の会話は毎回。全部の依頼に載せるなら `AGENT_KNOWLEDGE_ALWAYS=1`（[サーバー構築](../admin/server-setup.md)） |
 | inject 対象 | Light v1 / Light v2 / Deep / Codex Deep の **4 agent path 全て** |
 | env | ★ **`ORGANON_INJECT=true` で有効（default OFF の opt-in）**、`ORGANON_REPO_PATH` で organon repo path override |
 | graceful degrade | organon repo 不在環境では skip（稼働は継続）。ただし下記の warn あり |

@@ -75,7 +75,7 @@
 - **部屋を自分の一覧から隠す**（[#655](https://github.com/gamasenninn/tealus/issues/655)）— 長押し／右クリックで「一覧から隠す」。新しい投稿が来たら自動で戻ります。[グループトーク > 部屋を隠す](guide/basic/group.md#hide-room)
 - **既読は人が使っている窓だけ**（[#651](https://github.com/gamasenninn/tealus/issues/651)）— 窓が選ばれていて、最後の操作から 3 分以内のとき。マルチトークのパネルはパネルごとに 1 分。[トーク > 既読表示](guide/basic/chat.md)
 - **配達役**と管理画面の「**AIの班**」— herdr の中の Claude Code に `@cc-` の便を届け、班ごとの様子を管理画面で見られます。[Agent ガイド > 配達役](dev/agents.md#courier)
-- **CC ブリッジを本体で受ける**（`CC_INTAKE=server`、既定 off、[#650](https://github.com/gamasenninn/tealus/issues/650)）— agent-server が止まっていても班に届きます。[受け付けを本体で持つ](dev/agents.md#cc-intake)
+- **CC ブリッジを本体で受ける**（`CC_INTAKE=server`、既定 off、[#650](https://github.com/gamasenninn/tealus/issues/650)）— agent-server が止まっていても班に届きます。★ v0.15.0 から設定によらず本体が受けるので、`CC_INTAKE` は要りません。[受け付けを本体で持つ](dev/agents.md#cc-intake)
 - **部屋の「人が直した例」を文字起こしの補正に**（`TRANSCRIPTION_ROOM_EXAMPLES=1`、既定 off）。[辞書](admin/dictionary.md)
 - **見張り**に配達役の鼓動と、`room_quiet` の「日で切らずに続けて見る」「その語を含む投稿だけ数える」。[ルームトリガーと見張り](admin/automation.md#watchdogs)
 - PC のトーク一覧の幅が 320px → 400px（狭いウィンドウのマルチトークは 320px のまま）。社内の画面を検索の巡回に載せない（`robots.txt` と `noindex`、[#654](https://github.com/gamasenninn/tealus/issues/654)）
@@ -86,7 +86,7 @@
     - ★ **client を本番ビルドし直す**（しないとタスク一覧・部屋を隠すメニュー・既読の新しい判定・「AIの班」のタブが、エラーなしで出ません）
     - ★★ **tealus-mcp が v0.20.0 に**（アシスタントの道具が 19 → 22）。再起動の前に `npx -y github:gamasenninn/tealus-mcp#v0.20.0 < /dev/null` を**最後まで** 1 回流します（`TEALUS_USER_ID and TEALUS_PASSWORD are required` で止まれば済み。打ち切るとキャッシュが欠けたまま残り、AI の道具が 1 つも出ません）
     - 依存の変更は server・agent-server・client とも無し。配達役を使う環境だけ `cd courier && npm install`
-    - `CC_INTAKE=server` を使うなら、**本体と agent-server を同じ版に上げてから**両方の `.env` に書きます（片方だけ古いと両方が受け箱に書きます）
+    - （v0.13.0〜v0.14.x のとき）`CC_INTAKE=server` を使うなら、**本体と agent-server を同じ版に上げてから**両方の `.env` に書きます（片方だけ古いと両方が受け箱に書きます）
     - Cloudflare を通している環境で「robots.txt を Cloudflare が書く」設定が入っていると、`robots.txt` は上書きされます
     - 切り戻し（v0.12.0 へ）は DB をそのままで動きます。隠した部屋は一覧に戻り、タスク一覧は画面から消えます（表は残ります）
 
@@ -226,7 +226,7 @@ iOS の PWA に更新が届かない構造的な問題を根治し、あわせ�
     - ★ **この版に上げるときだけ**、各端末で 1 回だけ手動リロードが必要です（旧クライアント側に更新を検知する手段がないため）。**次回以降はバナーが自動で出ます**
     - リバースプロキシを挟んでいる場合、`index.html` / `sw.js` / `*.webmanifest` の Cache-Control をプロキシ側が上書きしていないか確認してください
 
-[変更履歴 v0.6.0...v0.7.0（19 コミット）](https://github.com/gamasenninn/tealus/compare/v0.6.0...v0.7.0) ／ [リリースページ](https://github.com/gamasenninn/tealus/releases/tag/v0.7.0)
+[変更履歴 v0.6.0...v0.7.0（20 コミット）](https://github.com/gamasenninn/tealus/compare/v0.6.0...v0.7.0) ／ [リリースページ](https://github.com/gamasenninn/tealus/releases/tag/v0.7.0)
 
 ## v0.6.0 — AI に「構造」を渡す（2026年7月21日）
 
@@ -247,7 +247,7 @@ AI に定型の確認や判断を集めさせるための**汎用フォーム**�
     - `cd agent-server && npm install` + 再起動
     - MCP から `send_form` を使う場合は **tealus-mcp v0.14.8 以上**（タグ固定運用なら pin 更新 + Claude Code のフル再起動）。本体の更新だけでは MCP クライアント側は変わりません
 
-[変更履歴 v0.5.0...v0.6.0（16 コミット）](https://github.com/gamasenninn/tealus/compare/v0.5.0...v0.6.0) ／ [リリースページ](https://github.com/gamasenninn/tealus/releases/tag/v0.6.0)
+[変更履歴 v0.5.0...v0.6.0（17 コミット）](https://github.com/gamasenninn/tealus/compare/v0.5.0...v0.6.0) ／ [リリースページ](https://github.com/gamasenninn/tealus/releases/tag/v0.6.0)
 
 ## v0.5.0 — TypeScript 化と、自己成長する辞書（2026年7月14日）
 
@@ -416,10 +416,10 @@ cross-machine MCP 構成への構造解として、**StreamableHTTPServerTranspo
 | **v0.12.2**（5/10） | `/mcp/health` endpoint 追加（proxy 経由 reachability check） |
 | **v0.12.3**（5/10） | **stateful session 管理**（proper MCP client = Claude Code 対応の構造 fix、`tools/list` failure を解消） |
 
-tealus 本体側で `/mcp` proxy 追加（[tealus commit `b3fb3f7`](https://github.com/gamasenninn/tealus/commit/b3fb3f7) + pathRewrite fix [`6181ff0`](https://github.com/gamasenninn/tealus/commit/6181ff0)）、採用者向け walkthrough は本体 `setup-cc-tealus-bridge.md` ステップ 5A。
+tealus 本体側で `/mcp` proxy 追加（★ v0.15.0 で消え、今は 404。[tealus commit `b3fb3f7`](https://github.com/gamasenninn/tealus/commit/b3fb3f7) + pathRewrite fix [`6181ff0`](https://github.com/gamasenninn/tealus/commit/6181ff0)）、採用者向け walkthrough は本体 `setup-cc-tealus-bridge.md` ステップ 5A。
 
-!!! info "公開 docs 側の HTTP transport 反映は別 issue で進行中"
-    `dev/mcp.md` の HTTP transport section、`guide/integration/claude-code.md`（stdio default / HTTP optional の選び分け）、構成図などは本 release entry とは別の issue（Issue #12 候補）で反映予定。
+!!! info "HTTP transport のその後"
+    本体の `/mcp` 中継は v0.15.0 で消えました。今の別マシン構成は stdio + 外から届く `TEALUS_API_URL` です（[Claude Code 連携](guide/integration/claude-code.md)）。
 
 ## v0.2.3 — Phase 4 maturation（2026年5月10日）
 
@@ -521,7 +521,7 @@ v0.1.0 OSS 公開（2026-04-26）から 4 日間の累積成果。新機能 19 �
 ### TTS 配信を rtc-server から独立
 
 - **TTS Socket.IO blob default**（[#189](https://github.com/gamasenninn/tealus/issues/189)）: aivis-cloud TTS 配信経路を mediasoup → Socket.IO blob に切替、**rtc-server なしで Aivis 高品質 TTS 動作**
-- legacy mediasoup 配信は `TTS_BROADCAST_MEDIASOUP=true` で復活可能（後方互換）
+- legacy mediasoup 配信は `TTS_BROADCAST_MEDIASOUP=true` で復活可能（後方互換）。★ v0.15.0 で消えました。書いても読みません
 
 ### voice transcription 自己改善基盤（内部実装）
 
@@ -556,7 +556,7 @@ v0.1.0 OSS 公開後、Docker 化・TTS 配信刷新・MCP エコシステム拡
 
 - 旧来の mediasoup PlainTransport 配信 → **Socket.IO blob 配信**を default に
 - 結果: rtc-server なしで Aivis 高品質 TTS が動作可能に
-- legacy 互換: `TTS_BROADCAST_MEDIASOUP=true` で旧経路に切替可能
+- legacy 互換: `TTS_BROADCAST_MEDIASOUP=true` で旧経路に切替可能（★ v0.15.0 で消えました）
 - TTS 自動接続ロジック削除（[#190](https://github.com/gamasenninn/tealus/issues/190)）
 
 ### TTS 音量補正（[#198](https://github.com/gamasenninn/tealus/issues/198)）
@@ -579,8 +579,8 @@ v0.1.0 OSS 公開後、Docker 化・TTS 配信刷新・MCP エコシステム拡
 
 ### 環境変数の追加
 
-- `TTS_BROADCAST_MEDIASOUP`（default `false`、legacy 互換用）
-- agent-server の Bot 認証は `TEALUS_USER_ID` / `TEALUS_PASSWORD` を推奨（旧 `TEALUS_BOT_ID` / `TEALUS_BOT_PASS` も互換 fallback）
+- `TTS_BROADCAST_MEDIASOUP`（default `false`、legacy 互換用。★ v0.15.0 で消えました）
+- agent-server の Bot 認証は `agent-server/.env` の `TEALUS_BOT_ID` / `TEALUS_BOT_PASS`（子の tealus-mcp には `TEALUS_USER_ID` / `TEALUS_PASSWORD` の名前で渡る。以前このページは逆に書いていました）
 
 ## v0.1.0 準備 — OSS 公開前リネーム（2026年4月24日）
 

@@ -167,7 +167,8 @@ function verifySignature(body, signature, secret) {
     "content": "明日の会議は11時に変更です",
     "previous_content": "明日の会議は10時からです",
     "version": 2,
-    "sender": { "id": "770e8400-...", "display_name": "田中太郎" }
+    "sender": { "id": "770e8400-...", "role": "user" },
+    "edited_by": { "id": "770e8400-...", "display_name": "田中太郎" }
   }
 }
 ```
@@ -208,7 +209,7 @@ function verifySignature(body, signature, secret) {
   "event": "member.joined",
   "timestamp": "2026-04-23T13:00:00.000Z",
   "room": { "id": "550e8400-...", "name": "開発チーム", "type": "group", "member_count": 6 },
-  "user": { "id": "990e8400-...", "display_name": "佐藤次郎" },
+  "member": { "id": "990e8400-...", "display_name": "佐藤次郎" },
   "added_by": { "id": "770e8400-...", "display_name": "田中太郎" }
 }
 ```
@@ -220,7 +221,7 @@ function verifySignature(body, signature, secret) {
   "event": "member.left",
   "timestamp": "2026-04-23T14:00:00.000Z",
   "room": { "id": "550e8400-...", "name": "開発チーム", "type": "group", "member_count": 4 },
-  "user": { "id": "990e8400-...", "display_name": "佐藤次郎" },
+  "member": { "id": "990e8400-...", "display_name": "佐藤次郎" },
   "removed_by": { "id": "770e8400-...", "display_name": "田中太郎" }
 }
 ```

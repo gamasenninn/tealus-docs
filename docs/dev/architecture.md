@@ -111,7 +111,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 
 | ディレクトリ | 役割 |
 |---|---|
-| `routes/` | REST APIルート定義（24 ファイル ＋ `routes/admin/` 10 ファイル） |
+| `routes/` | REST APIルート定義（24 ファイル ＋ `routes/admin/` 11 ファイル） |
 | `socket/handlers/` | Socket.IOイベントハンドラ（message・read・typing・call） |
 | `middleware/` | JWT認証・ファイルアップロード |
 | `services/` | プッシュ通知・サムネイル生成等のビジネスロジック |
