@@ -3697,7 +3697,7 @@
 </tr>
 <tr>
 <td>4</td>
-<td>プログラムの仕事を頼む形（コードを書いて・直して／リファクタ／デバッグ／PR／レビューして／実装して・設計して 等。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外）</td>
+<td>Deep の規則（コード・レビュー・実装・設計は「書いて／直して／して」と頼む形のときだけ。リファクタ・デバッグ・PR・レポート作成・戦略は語が入っていれば Deep。「商品コード」「QRコード」は対象外）</td>
 <td>Deep Agent</td>
 </tr>
 <tr>
@@ -3951,8 +3951,8 @@
 <p><strong>第 2 層: 実行（専用デリゲーター）</strong></p>
 <p>cross-room 送信を <strong>すべてデリゲーター経由</strong> にして「考える人」と「他室へ送る人」を分離：</p>
 <ul>
-<li>アシスタント agent は cross-room 投稿を一切しない</li>
-<li>デリゲーターが専用送信者 ID（side channel）から送信 → agent は webhook を誘発する投稿を作らない → <strong>自己ループの種が構造的に消滅</strong></li>
+<li>デリゲーターは委譲先の部屋の agent を<strong>直接走らせ</strong>（委譲先の部屋には何も投稿しない）、返ってきた本文を<strong>委譲元の部屋にだけ</strong>投稿します → webhook を誘発する投稿を作らない → <strong>自己ループの種が構造的に消滅</strong></li>
+<li>委譲先で走るのは Light v2 か Deep（codex）です（<code>DEEP_AGENT_PROVIDER=claude</code> なら常に Light v2）</li>
 <li><a href="https://github.com/gamasenninn/tealus/issues/292">#292</a> の in-flight tracking / throttle / 自室送信 skip flag は primary 防御から backstop に格下げ</li>
 </ul>
 <h4 id="_5">機能<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h4>
@@ -3965,8 +3965,8 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>correlation id</strong></td>
-<td>依頼 ID を封筒に付与、応答 ID を照合して機械的に origin 室へ届ける（LLM の善意に依存しない戻り先 routing）</td>
+<td><strong>封筒</strong></td>
+<td>依頼に封筒（chainId・hop 数・訪問済みの部屋）を付け、戻り値は呼び出した側が委譲元に投稿する（LLM の善意に依存しない戻り先）</td>
 </tr>
 <tr>
 <td><strong>TTL / サイクルガード</strong></td>
@@ -3997,7 +3997,7 @@
 <p><a href="https://github.com/gamasenninn/tealus/issues/282">#282</a>（role / permission Phase D/E）と直結、Phase 5 multi-agent dock 構想（<a href="https://github.com/gamasenninn/tealus/issues/275">#275</a>）の構造的基盤としても機能します。</p>
 <div class="admonition tip">
 <p class="admonition-title">dogfood 例</p>
-<p>テスト室で <code>%社内DB検索 今月納品になっていないものは何件?</code> を投稿 → デリゲーターが社内DB検索室の Deep Codex に依頼を送信 → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という <strong>「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復</strong> が成立。<code>%</code> 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。</p>
+<p>テスト室で <code>%社内DB検索 今月納品になっていないものは何件?</code> を投稿 → デリゲーターが社内DB検索室の Deep Codex を直接走らせる → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という <strong>「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復</strong> が成立。<code>%</code> 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。</p>
 </div>
 <h2 id="deep-provider">Deep agent — provider 切替（v0.3.0〜、<a href="https://github.com/gamasenninn/tealus/issues/276">#276</a>）<a class="headerlink" href="#deep-provider" title="Permanent link">&para;</a></h2>
 <p>v0.3.0 (2026-06-01) で Deep agent の <strong>provider 切替</strong> が導入されました。既存の Claude Code CLI に加え、<strong>Codex CLI</strong> で Deep agent を起動できるようになっています。</p>
@@ -4086,13 +4086,13 @@
 <h3 id="codex-helperv030-68-pre-">Codex 認証エラー検出 helper（v0.3.0 後、6/8 pre-α）<a class="headerlink" href="#codex-helperv030-68-pre-" title="Permanent link">&para;</a></h3>
 <p>Codex Deep / Light v2 の <strong>認証エラー (<code>auth.json</code> 期限切れ / 不正)</strong> を helper が検出し、明示的なエラーメッセージで採用者を guide します（detection only、自動 recovery はしません）。<code>.env</code> 設定誤りや <code>codex login</code> 期限切れ時の troubleshoot を高速化する design。</p>
 <h2 id="tealus-mcp-lightdeep">Tealus MCP 統合（Light/Deep 共通）<a class="headerlink" href="#tealus-mcp-lightdeep" title="Permanent link">&para;</a></h2>
-<p>Light v1 は <strong>共有の Tealus MCP プロセス</strong>を使い、Light v2・Deep は依頼ごとに自分の tealus-mcp を起こします。<code>agent-server/src/mcp/roomMcpManager.mts</code> の <code>getOrCreateSharedGlobal()</code> で programmatic に注入され、agent-server の <code>.env</code> に <strong><code>TEALUS_BOT_ID</code> / <code>TEALUS_BOT_PASS</code></strong> があれば自動で追加されます（子の tealus-mcp には <code>TEALUS_USER_ID</code> / <code>TEALUS_PASSWORD</code> という名前で渡します。agent-server の <code>.env</code> に書く名前ではありません）。</p>
+<p>Light v1 と会話モードは <strong>共有の Tealus MCP プロセス</strong>を使い、Light v2・Deep は依頼ごとに自分の tealus-mcp を起こします。<code>agent-server/src/mcp/roomMcpManager.mts</code> の <code>getOrCreateSharedGlobal()</code> で programmatic に注入され、agent-server の <code>.env</code> に <strong><code>TEALUS_BOT_ID</code> / <code>TEALUS_BOT_PASS</code></strong> があれば自動で追加されます（子の tealus-mcp には <code>TEALUS_USER_ID</code> / <code>TEALUS_PASSWORD</code> という名前で渡します。agent-server の <code>.env</code> に書く名前ではありません）。</p>
 <div class="admonition warning">
 <p class="admonition-title">★ v0.12.0 からの違い</p>
 <ul>
-<li>Light v2 / Deep（claude・codex）の tealus の道具は、依頼ごとの中継（<code>/tealus-scoped/&lt;鍵&gt;</code>、<code>X-Tealus-Requester</code>）を通り、読み書き（投稿・画像・ファイル・読み上げ・TODO の完了・編集・部屋に入る）が<strong>依頼した人の入っている部屋に絞られます</strong>。「同じ MCP プロセスを共有」は Light v1 にだけ当てはまります</li>
+<li>Light v2 / Deep（claude・codex）の tealus の道具は、依頼ごとの中継（<code>/tealus-scoped/&lt;鍵&gt;</code>、<code>X-Tealus-Requester</code>）を通り、読み書き（投稿・画像・ファイル・読み上げ・TODO の完了・編集・部屋に入る）が<strong>依頼した人の入っている部屋に絞られます</strong>。「同じ MCP プロセスを共有」は Light v1 と会話モードにだけ当てはまります</li>
 <li>Light v2 / Deep（codex）は tealus の道具を必須にし、付くまで 60 秒待ちます（<a href="https://github.com/gamasenninn/tealus/issues/606">#606</a>）</li>
-<li>部屋の <code>mcp_config.json</code> に <code>tealus</code> を書いても使いません（本体の組み立てを優先し、warn に残す）。部屋の MCP 設定の書き込み（<code>PUT/POST/DELETE /config/room/:id/mcp</code>）はシステム管理者だけ</li>
+<li>部屋の <code>mcp_config.json</code> に <code>tealus</code> を書いても使いません（本体の組み立てを優先し、warn に残す）。部屋の MCP 設定の書き込み（<code>PUT /config/room/:roomId/mcp</code>）はシステム管理者だけ</li>
 <li>会話モードでは <code>edit_message</code> を既定で外します（部屋の設定で戻せる）</li>
 </ul>
 </div>
@@ -4336,7 +4336,7 @@
 <li>他 dispatch 先の追加候補は本体 roadmap で議論中</li>
 </ul>
 <h2 id="system-prompt">システムプロンプトのフロー<a class="headerlink" href="#system-prompt" title="Permanent link">&para;</a></h2>
-<p>両 Agent は共通のシステムプロンプト合成フローを使います。優先度の高い層が低い層を上書きします。</p>
+<p>Light（v1 / v2）は下の順で合成します。<code>system_prompt.md</code> は重ねるのではなく、50 字以上あれば <code>default_system_prompt.md</code> の代わりに使います。★ Deep は <code>default_system_prompt.md</code>・<code>system_prompt.md</code>・メモリを使わず、自前の前置きと共通の決まり（<code>coreRules.mts</code>）に部屋の <code>CLAUDE.md</code>（と organon・語彙の表）を足します。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>default_system_prompt.md         (リポジトリ管理、Tealus MCP 利用ガイダンス内蔵)
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>        ↓ 上書き（任意）
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>system_prompt.md                 (.gitignored、user カスタム枠)
@@ -4373,7 +4373,7 @@
 </tr>
 <tr>
 <td>注入 timing</td>
-<td><strong>per-request <code>fs.readFileSync</code></strong>（cache なし）。organon 更新 → 次 request で即反映、<strong>agent-server restart 不要</strong>。★ v0.15.0 から、通常の依頼（Light / Deep）では<strong>要りそうな依頼だけ</strong>に載せます（DB・音声・画像・帳票などの話、部屋に道具が足してある、添付がある等）。委譲・統合・声の会話は毎回。全部の依頼に載せるなら <code>AGENT_KNOWLEDGE_ALWAYS=1</code>（<a href="../../admin/server-setup/">サーバー構築</a>）</td>
+<td><strong>per-request <code>fs.readFileSync</code></strong>（cache なし）。organon 更新 → 次 request で即反映、<strong>agent-server restart 不要</strong>。★ v0.15.0 から、通常の依頼（Light v2 / Deep）では organon（社内 DB 用の表）を、<strong>部屋に道具が足してある依頼か、DB・売上・在庫などの語がある依頼にだけ</strong>載せます（音声・画像・帳票・添付のある依頼に載るのは語彙の表だけ）。Light v1 は今までどおり毎回。委譲・統合・声の会話は毎回。全部の依頼に載せるなら <code>AGENT_KNOWLEDGE_ALWAYS=1</code>（<a href="../../admin/server-setup/">サーバー構築</a>）</td>
 </tr>
 <tr>
 <td>inject 対象</td>

@@ -2788,7 +2788,7 @@
 </tr>
 <tr>
 <td><code>message:read</code></td>
-<td>その部屋の<strong>他の接続全員</strong>（<code>{ room_id, read_counts }</code>）</td>
+<td>socket で読んだときはその部屋の<strong>他の接続全員</strong>、REST・bot で読んだときは部屋の全員（<code>{ room_id, read_counts }</code>）</td>
 <td>既読数の更新</td>
 </tr>
 <tr>
@@ -2873,7 +2873,7 @@
 </tr>
 <tr>
 <td><code>message:published</code></td>
-<td>ルームメンバー全員</td>
+<td>全接続（載るのは ID と公開かどうかだけ）</td>
 <td>お知らせへの公開・非公開（<code>{ message_id, is_published }</code>）</td>
 </tr>
 <tr>

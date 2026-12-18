@@ -2896,7 +2896,7 @@
 <tbody>
 <tr>
 <td><code>TRANSCRIPTION_MODE=organon</code></td>
-<td>自ホストの音声認識（Qwen3-ASR）の出力を、組織の語彙で補正する 2 段構成に切り替えます（v0.5.0、<a href="https://github.com/gamasenninn/tealus/issues/326">#326</a>）。データを外に出さずに固有名詞を回収したい場合の選択肢です</td>
+<td>文字起こしの補正段を、組織の語彙による文脈補正に替えます（v0.5.0、<a href="https://github.com/gamasenninn/tealus/issues/326">#326</a>。補正は OpenAI の <code>ORGANON_AI_MODEL</code>）。音声認識のエンジンは変わりません（自ホストの Qwen3-ASR にするなら <code>STT_BACKEND=local</code>）。★ 音声を外に出さないのは <code>STT_BACKEND=local</code> のときだけで、そのときも補正段は文字を OpenAI に送ります</td>
 </tr>
 <tr>
 <td><code>TRANSCRIPTION_ROOM_EXAMPLES=1</code></td>

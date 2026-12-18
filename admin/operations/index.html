@@ -3047,7 +3047,7 @@
 </tr>
 </tbody>
 </table>
-<p>agent-server にも <code>[http-denied]</code>（理由 <code>reason=</code> は付きません）・<code>[change]</code>・<code>[http]</code> があります（<code>[http-flood]</code> はありません）。</p>
+<p>agent-server にも <code>[http-denied]</code>（理由 <code>reason=</code> は付きません）・<code>[change]</code>・<code>[http]</code> があります（<code>[http-flood]</code> はありません）。★ agent-server は <code>LOG_LEVEL</code> を読みません。<code>agent-server/.env</code> が <code>NODE_ENV=production</code> だと warn 以上だけが残り、<code>[change]</code>（info）は記録されません（見本の <code>.env.example</code> は <code>development</code>）。</p>
 <h3 id="_4">ログビューア<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
 <p>システムダッシュボード（<code>/system</code>）の <strong>モニタリング → サーバーログ</strong> タブで見られるのは、<strong>agent-server の記録</strong>（<code>agent-server/logs/agent-YYYY-MM-DD.log</code>、30 日保持）です。日付・レベル・語で絞れます。★ 本体（server）の記録（<code>server/logs/tealus-server-*.log</code>）は画面からは見られません。ファイルを直接開いてください。</p>
 <h2 id="_5">エージェント監視<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>

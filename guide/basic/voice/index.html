@@ -2951,7 +2951,7 @@
 <h2 id="gpt-4o-mini-transcribe-ai">文字起こし（gpt-4o-mini-transcribe + AI整形）<a class="headerlink" href="#gpt-4o-mini-transcribe-ai" title="Permanent link">&para;</a></h2>
 <p>音声メッセージ送信後、以下の処理が自動的に実行されます。</p>
 <ol>
-<li><strong>音声文字起こし</strong>: OpenAI の音声認識 API による文字起こし（v0.2.4〜 default は <strong><code>gpt-4o-mini-transcribe</code></strong> + 業務辞書 inject、環境変数 <code>WHISPER_MODEL</code> で <code>gpt-4o-transcribe</code> / <code>whisper-1</code> への切替可、「処理中...」と表示）</li>
+<li><strong>音声文字起こし</strong>: OpenAI の音声認識 API による文字起こし（v0.2.4〜 default は <strong><code>gpt-4o-mini-transcribe</code></strong> + 業務辞書 inject、環境変数 <code>WHISPER_MODEL</code> で <code>gpt-4o-transcribe</code> / <code>whisper-1</code> への切替可。受け付け直後は「処理中...」、文字起こしの間は「文字起こし中...」と表示）</li>
 <li><strong>AI整形</strong>: 文字起こし結果を読みやすい文章に整形（「AIが文章を整えています...」と表示）</li>
 </ol>
 <p>整形された文字起こしテキストは、音声の吹き出しの下に表示されます。</p>
@@ -3106,7 +3106,7 @@
 <p class="admonition-title">Tip</p>
 <p>画面を見なくてもAIの回答を聞けるため、作業中のハンズフリー運用に便利です。</p>
 </div>
-<p>読み上げのエンジンと声は、トーク画面右上の <strong>≡</strong> → ルーム設定の「<strong>読み上げエンジン</strong>」「<strong>声</strong>」で部屋ごとに変えられます（1:1 は本人、グループは部屋の管理者）。詳しくは <a href="../../advanced/tts/">TTS 読み上げ</a> を参照してください。</p>
+<p>読み上げのエンジンと声は、トーク画面右上の <strong>≡</strong> → ルーム設定の「<strong>読み上げエンジン</strong>」「<strong>声</strong>」で部屋ごとに変えられます（アシスタントとの 1:1 は本人、グループは部屋の管理者。ゲストの口座は変えられません）。詳しくは <a href="../../advanced/tts/">TTS 読み上げ</a> を参照してください。</p>
 <h2 id="_10">音声リプライ<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <p>音声メッセージでもリプライ（引用返信）が可能です。リプライされた音声メッセージには、引用元のテキスト（文字起こし含む）が表示されます。</p>
 

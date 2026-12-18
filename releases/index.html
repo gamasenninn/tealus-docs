@@ -3975,7 +3975,7 @@
 <li><strong>部屋を自分の一覧から隠す</strong>（<a href="https://github.com/gamasenninn/tealus/issues/655">#655</a>）— 長押し／右クリックで「一覧から隠す」。新しい投稿が来たら自動で戻ります。<a href="../guide/basic/group/#hide-room">グループトーク &gt; 部屋を隠す</a></li>
 <li><strong>既読は人が使っている窓だけ</strong>（<a href="https://github.com/gamasenninn/tealus/issues/651">#651</a>）— 窓が選ばれていて、最後の操作から 3 分以内のとき。マルチトークのパネルはパネルごとに 1 分。<a href="../guide/basic/chat/">トーク &gt; 既読表示</a></li>
 <li><strong>配達役</strong>と管理画面の「<strong>AIの班</strong>」— herdr の中の Claude Code に <code>@cc-</code> の便を届け、班ごとの様子を管理画面で見られます。<a href="../dev/agents/#courier">Agent ガイド &gt; 配達役</a></li>
-<li><strong>CC ブリッジを本体で受ける</strong>（<code>CC_INTAKE=server</code>、既定 off、<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>）— agent-server が止まっていても班に届きます。<a href="../dev/agents/#cc-intake">受け付けを本体で持つ</a></li>
+<li><strong>CC ブリッジを本体で受ける</strong>（<code>CC_INTAKE=server</code>、既定 off、<a href="https://github.com/gamasenninn/tealus/issues/650">#650</a>）— agent-server が止まっていても班に届きます。★ v0.15.0 から設定によらず本体が受けるので、<code>CC_INTAKE</code> は要りません。<a href="../dev/agents/#cc-intake">受け付けを本体で持つ</a></li>
 <li><strong>部屋の「人が直した例」を文字起こしの補正に</strong>（<code>TRANSCRIPTION_ROOM_EXAMPLES=1</code>、既定 off）。<a href="../admin/dictionary/">辞書</a></li>
 <li><strong>見張り</strong>に配達役の鼓動と、<code>room_quiet</code> の「日で切らずに続けて見る」「その語を含む投稿だけ数える」。<a href="../admin/automation/#watchdogs">ルームトリガーと見張り</a></li>
 <li>PC のトーク一覧の幅が 320px → 400px（狭いウィンドウのマルチトークは 320px のまま）。社内の画面を検索の巡回に載せない（<code>robots.txt</code> と <code>noindex</code>、<a href="https://github.com/gamasenninn/tealus/issues/654">#654</a>）</li>
@@ -3988,7 +3988,7 @@
 <li>★ <strong>client を本番ビルドし直す</strong>（しないとタスク一覧・部屋を隠すメニュー・既読の新しい判定・「AIの班」のタブが、エラーなしで出ません）</li>
 <li>★★ <strong>tealus-mcp が v0.20.0 に</strong>（アシスタントの道具が 19 → 22）。再起動の前に <code>npx -y github:gamasenninn/tealus-mcp#v0.20.0 &lt; /dev/null</code> を<strong>最後まで</strong> 1 回流します（<code>TEALUS_USER_ID and TEALUS_PASSWORD are required</code> で止まれば済み。打ち切るとキャッシュが欠けたまま残り、AI の道具が 1 つも出ません）</li>
 <li>依存の変更は server・agent-server・client とも無し。配達役を使う環境だけ <code>cd courier &amp;&amp; npm install</code></li>
-<li><code>CC_INTAKE=server</code> を使うなら、<strong>本体と agent-server を同じ版に上げてから</strong>両方の <code>.env</code> に書きます（片方だけ古いと両方が受け箱に書きます）</li>
+<li>（v0.13.0〜v0.14.x のとき）<code>CC_INTAKE=server</code> を使うなら、<strong>本体と agent-server を同じ版に上げてから</strong>両方の <code>.env</code> に書きます（片方だけ古いと両方が受け箱に書きます）</li>
 <li>Cloudflare を通している環境で「robots.txt を Cloudflare が書く」設定が入っていると、<code>robots.txt</code> は上書きされます</li>
 <li>切り戻し（v0.12.0 へ）は DB をそのままで動きます。隠した部屋は一覧に戻り、タスク一覧は画面から消えます（表は残ります）</li>
 </ul>
@@ -4131,7 +4131,7 @@
 <li>リバースプロキシを挟んでいる場合、<code>index.html</code> / <code>sw.js</code> / <code>*.webmanifest</code> の Cache-Control をプロキシ側が上書きしていないか確認してください</li>
 </ul>
 </div>
-<p><a href="https://github.com/gamasenninn/tealus/compare/v0.6.0...v0.7.0">変更履歴 v0.6.0...v0.7.0（19 コミット）</a> ／ <a href="https://github.com/gamasenninn/tealus/releases/tag/v0.7.0">リリースページ</a></p>
+<p><a href="https://github.com/gamasenninn/tealus/compare/v0.6.0...v0.7.0">変更履歴 v0.6.0...v0.7.0（20 コミット）</a> ／ <a href="https://github.com/gamasenninn/tealus/releases/tag/v0.7.0">リリースページ</a></p>
 <h2 id="v060-ai-2026721">v0.6.0 — AI に「構造」を渡す（2026年7月21日）<a class="headerlink" href="#v060-ai-2026721" title="Permanent link">&para;</a></h2>
 <p>AI に定型の確認や判断を集めさせるための<strong>汎用フォーム</strong>と、「アシスタントに聞いたつもりが無反応だった」を減らす<strong>エージェントの起動入口</strong>が入りました。</p>
 <p><strong>主な変更</strong></p>
@@ -4151,7 +4151,7 @@
 <li>MCP から <code>send_form</code> を使う場合は <strong>tealus-mcp v0.14.8 以上</strong>（タグ固定運用なら pin 更新 + Claude Code のフル再起動）。本体の更新だけでは MCP クライアント側は変わりません</li>
 </ul>
 </div>
-<p><a href="https://github.com/gamasenninn/tealus/compare/v0.5.0...v0.6.0">変更履歴 v0.5.0...v0.6.0（16 コミット）</a> ／ <a href="https://github.com/gamasenninn/tealus/releases/tag/v0.6.0">リリースページ</a></p>
+<p><a href="https://github.com/gamasenninn/tealus/compare/v0.5.0...v0.6.0">変更履歴 v0.5.0...v0.6.0（17 コミット）</a> ／ <a href="https://github.com/gamasenninn/tealus/releases/tag/v0.6.0">リリースページ</a></p>
 <h2 id="v050-typescript-2026714">v0.5.0 — TypeScript 化と、自己成長する辞書（2026年7月14日）<a class="headerlink" href="#v050-typescript-2026714" title="Permanent link">&para;</a></h2>
 <p>コードベース全体の TypeScript 化という土台の入れ替えと、<strong>人の修正履歴から別名を自動で学習していく辞書</strong>が入った、範囲の大きいリリースです。</p>
 <p><strong>主な変更</strong></p>
@@ -4336,10 +4336,10 @@
 </tr>
 </tbody>
 </table>
-<p>tealus 本体側で <code>/mcp</code> proxy 追加（<a href="https://github.com/gamasenninn/tealus/commit/b3fb3f7">tealus commit <code>b3fb3f7</code></a> + pathRewrite fix <a href="https://github.com/gamasenninn/tealus/commit/6181ff0"><code>6181ff0</code></a>）、採用者向け walkthrough は本体 <code>setup-cc-tealus-bridge.md</code> ステップ 5A。</p>
+<p>tealus 本体側で <code>/mcp</code> proxy 追加（★ v0.15.0 で消え、今は 404。<a href="https://github.com/gamasenninn/tealus/commit/b3fb3f7">tealus commit <code>b3fb3f7</code></a> + pathRewrite fix <a href="https://github.com/gamasenninn/tealus/commit/6181ff0"><code>6181ff0</code></a>）、採用者向け walkthrough は本体 <code>setup-cc-tealus-bridge.md</code> ステップ 5A。</p>
 <div class="admonition info">
-<p class="admonition-title">公開 docs 側の HTTP transport 反映は別 issue で進行中</p>
-<p><code>dev/mcp.md</code> の HTTP transport section、<code>guide/integration/claude-code.md</code>（stdio default / HTTP optional の選び分け）、構成図などは本 release entry とは別の issue（Issue #12 候補）で反映予定。</p>
+<p class="admonition-title">HTTP transport のその後</p>
+<p>本体の <code>/mcp</code> 中継は v0.15.0 で消えました。今の別マシン構成は stdio + 外から届く <code>TEALUS_API_URL</code> です（<a href="../guide/integration/claude-code/">Claude Code 連携</a>）。</p>
 </div>
 <h2 id="v023-phase-4-maturation2026510">v0.2.3 — Phase 4 maturation（2026年5月10日）<a class="headerlink" href="#v023-phase-4-maturation2026510" title="Permanent link">&para;</a></h2>
 <p>5/3-5/10 の <strong>Phase 4 中盤</strong> で累積した 79 commits / 41 issues を整理した release。<strong>Light v2（codex SDK backed）の並列追加</strong>、tealus-mcp v0.10.0/v0.11.x 連携、PC 2-pane layout、Deep cancel path、E2E verification harness + LLM-as-judge layer、<code>cc-aliases.json</code> による <code>@Claude</code> alias 化、複数の採用者保護 trap 解消などを含む。</p>
@@ -4434,7 +4434,7 @@
 <h3 id="tts-rtc-server">TTS 配信を rtc-server から独立<a class="headerlink" href="#tts-rtc-server" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>TTS Socket.IO blob default</strong>（<a href="https://github.com/gamasenninn/tealus/issues/189">#189</a>）: aivis-cloud TTS 配信経路を mediasoup → Socket.IO blob に切替、<strong>rtc-server なしで Aivis 高品質 TTS 動作</strong></li>
-<li>legacy mediasoup 配信は <code>TTS_BROADCAST_MEDIASOUP=true</code> で復活可能（後方互換）</li>
+<li>legacy mediasoup 配信は <code>TTS_BROADCAST_MEDIASOUP=true</code> で復活可能（後方互換）。★ v0.15.0 で消えました。書いても読みません</li>
 </ul>
 <h3 id="voice-transcription">voice transcription 自己改善基盤（内部実装）<a class="headerlink" href="#voice-transcription" title="Permanent link">&para;</a></h3>
 <ul>
@@ -4464,7 +4464,7 @@
 <ul>
 <li>旧来の mediasoup PlainTransport 配信 → <strong>Socket.IO blob 配信</strong>を default に</li>
 <li>結果: rtc-server なしで Aivis 高品質 TTS が動作可能に</li>
-<li>legacy 互換: <code>TTS_BROADCAST_MEDIASOUP=true</code> で旧経路に切替可能</li>
+<li>legacy 互換: <code>TTS_BROADCAST_MEDIASOUP=true</code> で旧経路に切替可能（★ v0.15.0 で消えました）</li>
 <li>TTS 自動接続ロジック削除（<a href="https://github.com/gamasenninn/tealus/issues/190">#190</a>）</li>
 </ul>
 <h3 id="tts-198">TTS 音量補正（<a href="https://github.com/gamasenninn/tealus/issues/198">#198</a>）<a class="headerlink" href="#tts-198" title="Permanent link">&para;</a></h3>
@@ -4487,8 +4487,8 @@
 </ul>
 <h3 id="_4">環境変数の追加<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>TTS_BROADCAST_MEDIASOUP</code>（default <code>false</code>、legacy 互換用）</li>
-<li>agent-server の Bot 認証は <code>TEALUS_USER_ID</code> / <code>TEALUS_PASSWORD</code> を推奨（旧 <code>TEALUS_BOT_ID</code> / <code>TEALUS_BOT_PASS</code> も互換 fallback）</li>
+<li><code>TTS_BROADCAST_MEDIASOUP</code>（default <code>false</code>、legacy 互換用。★ v0.15.0 で消えました）</li>
+<li>agent-server の Bot 認証は <code>agent-server/.env</code> の <code>TEALUS_BOT_ID</code> / <code>TEALUS_BOT_PASS</code>（子の tealus-mcp には <code>TEALUS_USER_ID</code> / <code>TEALUS_PASSWORD</code> の名前で渡る。以前このページは逆に書いていました）</li>
 </ul>
 <h2 id="v010-oss-2026424">v0.1.0 準備 — OSS 公開前リネーム（2026年4月24日）<a class="headerlink" href="#v010-oss-2026424" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">

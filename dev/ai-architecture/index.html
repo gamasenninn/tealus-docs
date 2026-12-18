@@ -3406,7 +3406,7 @@
 <td><strong>Light</strong>（<a href="https://github.com/gamasenninn/tealus/issues/645">#645</a>。<code>generate_and_send_image</code> で 1 枚ずつ投稿する。Deep は全部作ってから投稿しようとして時間切れになった）</td>
 </tr>
 <tr>
-<td>プログラムの仕事を頼む形（コードを書いて・直して、リファクタ、デバッグ、PR、レビューして、実装して・設計して、レポート作成、戦略。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外、2026-12-04）</td>
+<td>Deep の規則（コード・レビュー・実装・設計は「書いて／直して／して」と頼む形のときだけ。リファクタ・デバッグ・PR・レポート作成・戦略は語が入っていれば Deep。「商品コード」「QRコード」は対象外、2026-12-04）</td>
 <td>Deep Agent</td>
 </tr>
 <tr>
@@ -3614,17 +3614,17 @@
 </table>
 <p>ツール実行時には UI にステータスが自動通知されます（例: 「検索中...」「画像生成中...」）。</p>
 <h3 id="tealus-mcp-lightdeep">Tealus MCP 統合（Light/Deep 共通）<a class="headerlink" href="#tealus-mcp-lightdeep" title="Permanent link">&para;</a></h3>
-<p>v0.1.x までは MCP は Deep Agent 専用でしたが、<code>agent-server/src/mcp/roomMcpManager.mts</code> の <code>getOrCreateSharedGlobal()</code> により Light Agent にも programmatic に MCP を注入する仕組みが追加されました。★ 今この共有プロセスを使うのは <strong>Light v1 だけ</strong>です。Light v2・Deep は依頼ごとに自分の tealus-mcp（<code>#v0.22.0</code>）を起こし、依頼ごとの中継を通ります（v0.12.0〜）。</p>
+<p>v0.1.x までは MCP は Deep Agent 専用でしたが、<code>agent-server/src/mcp/roomMcpManager.mts</code> の <code>getOrCreateSharedGlobal()</code> により Light Agent にも programmatic に MCP を注入する仕組みが追加されました。★ 今この共有プロセスを使うのは <strong>Light v1 と会話モードだけ</strong>です。Light v2・Deep は依頼ごとに自分の tealus-mcp（<code>#v0.22.0</code>）を起こし、依頼ごとの中継を通ります（v0.12.0〜）。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>agent-server 起動時
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  ├─ TEALUS_BOT_ID / TEALUS_BOT_PASS が config に存在?（子の tealus-mcp には TEALUS_USER_ID / TEALUS_PASSWORD として渡す）
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  │    └─ Yes: MCPServerStdio で `npx -y github:gamasenninn/tealus-mcp#v0.22.0` を spawn
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  │           → Light v1 が使う（Light v2・Deep は依頼ごとに別に起こす）
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  │           → Light v1 と会話モードが使う（Light v2・Deep は依頼ごとに別に起こす）
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  └─ No: MCP なしで起動（ローカルツールのみ）
 </code></pre></div>
 <p>この設計により:</p>
 <ul>
 <li><strong>外部クライアント（Claude Code 等）と本番 AI が同一ツールセット</strong>で動作 — 開発体験と本番挙動が乖離しない</li>
-<li><strong>共有の MCP プロセスは Light v1 だけ</strong> — Light v2・Deep は依頼した人の部屋に絞るため、依頼ごとに起こす</li>
+<li><strong>共有の MCP プロセスは Light v1 と会話モードだけ</strong> — Light v2・Deep は依頼した人の部屋に絞るため、依頼ごとに起こす</li>
 <li><strong>環境変数の有無で自動切替</strong> — 認証情報を渡さない構成では従来通り MCP なしで動作</li>
 </ul>
 <h2 id="deep-agent-claude-code-cli">Deep Agent — Claude Code CLI<a class="headerlink" href="#deep-agent-claude-code-cli" title="Permanent link">&para;</a></h2>
@@ -3760,8 +3760,8 @@
 <td>見出し・太字・リンク等の記法を除去</td>
 </tr>
 <tr>
-<td>URL省略</td>
-<td>URL → 「URL省略」に置換</td>
+<td>URL の読み替え</td>
+<td>裸の URL → 「こちらのリンク」、<code>[text](url)</code> → text、画像 → 「画像」</td>
 </tr>
 <tr>
 <td>コード省略</td>
@@ -3773,7 +3773,7 @@
 </tr>
 <tr>
 <td>文字数制限</td>
-<td>500文字（<code>TTS_MAX_LENGTH</code>）を超える部分をカット</td>
+<td>500文字（<code>TTS_MAX_LENGTH</code>）を超える部分を切り、「以下省略。」を付ける</td>
 </tr>
 </tbody>
 </table>

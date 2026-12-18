@@ -2906,19 +2906,22 @@
 <p>観察層の中核として、bot 応答を <strong>LLM（default <code>gpt-4o-mini</code>）に採点させる</strong> 仕組みです（<a href="https://github.com/gamasenninn/tealus/issues/262">tealus #262</a> Phase 2.b）。決定論層では捉えられない semantic correctness を可視化します。</p>
 <h3 id="scenariosjson-llm_judge-field">scenarios.json の <code>llm_judge</code> field<a class="headerlink" href="#scenariosjson-llm_judge-field" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S1"</span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S1-cross-room-tag-organize"</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cross-room の tag 整理を依頼"</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="s2">"業務メモ ルームの TODO tag を整理して"</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"deterministic_checks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="err">...</span><span class="p">],</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">"llm_judge"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">"criteria"</span><span class="p">:</span><span class="w"> </span><span class="s2">"応答が tag を正しく分類して、漏れなく列挙しているか"</span><span class="p">,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">"min_score"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"prompt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/light 業務メモから messages を 3 タグ別に整理して"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"target_agent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"light"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">"expected_tool_chain"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"must_include"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"list_rooms"</span><span class="p">,</span><span class="w"> </span><span class="s2">"search_messages"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">"expected_response"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"must_contain"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"日常業務"</span><span class="p">],</span><span class="w"> </span><span class="nt">"min_chars"</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"max_latency_ms"</span><span class="p">:</span><span class="w"> </span><span class="mi">90000</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">"llm_judge"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">"criteria"</span><span class="p">:</span><span class="w"> </span><span class="s2">"応答が tag を正しく分類して、漏れなく列挙しているか"</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">"min_score"</span><span class="p">:</span><span class="w"> </span><span class="mi">70</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">}</span>
 </code></pre></div>
 <ul>
 <li><code>criteria</code>: 採点基準を自然文で記述（採点 LLM に渡る prompt 内容）</li>
-<li><code>min_score</code>: 0〜10 の閾値、これ未満で <strong>warn</strong>（fail にはしない）</li>
+<li><code>min_score</code>: 0〜100 の閾値（省略時 70）、これ未満で <strong>warn</strong>（fail にはしない）</li>
 <li>1 scenario あたり <strong>1 judge call</strong>、JSON mode (<code>response_format</code>) で score + reasoning を取得</li>
 </ul>
 <h3 id="env-override">env override<a class="headerlink" href="#env-override" title="Permanent link">&para;</a></h3>
@@ -2963,13 +2966,13 @@
 <tr>
 <td>S2</td>
 <td>mention strip（router の <code>@bot /light ...</code> 検出）</td>
-<td>Light v1</td>
+<td>Light（既定 = v2）</td>
 <td>決定論層のみ</td>
 </tr>
 <tr>
 <td>S3</td>
 <td>PDF scan の要約（vision fallback path）</td>
-<td>Light v1</td>
+<td>Light（既定 = v2）</td>
 <td>LLM-as-judge あり、preconditions で sample PDF 投下</td>
 </tr>
 <tr>

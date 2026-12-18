@@ -3520,7 +3520,7 @@
 <tr>
 <td><code>TRANSCRIPTION_MODE</code></td>
 <td>—</td>
-<td><code>organon</code> を指定すると、自ホスト STT（Qwen3-ASR）の生出力を organon 知識で文脈補正する 2 段構成に切替（v0.5.0、<a href="https://github.com/gamasenninn/tealus/issues/326">#326</a>）</td>
+<td><code>organon</code> を指定すると、文字起こしの<strong>補正段</strong>を organon の知識による文脈補正に替える（補正は OpenAI、<code>ORGANON_AI_MODEL</code>、既定 <code>gpt-5.4-mini</code>）。★ <strong>STT のエンジンは変わりません</strong>。自ホストの Qwen3-ASR にするなら <code>STT_BACKEND=local</code> も設定する（v0.5.0、<a href="https://github.com/gamasenninn/tealus/issues/326">#326</a>）</td>
 </tr>
 <tr>
 <td><code>TRANSCRIPTION_ROOM_EXAMPLES</code></td>
