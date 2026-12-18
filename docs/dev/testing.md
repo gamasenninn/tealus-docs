@@ -32,7 +32,7 @@ npm run typecheck  # 型検査（tsc --noEmit）
 npm run test:rls   # RLS を効かせた口座 3 つで流す（v0.15.0。下の前準備が要る）
 ```
 
-`test:rls` の前準備（1 回だけ。口座の名前とパスワードは `scripts/test-rls.mjs` の既定に合わせる）:
+`test:rls` の前準備（1 回だけ、**リポジトリ直下で**。口座の名前とパスワードは `scripts/test-rls.mjs` の既定に合わせる）:
 
 ```bash
 psql -h localhost -p 5433 -U tealus_test -d tealus_test -v app_password=tealus_app -v system_password=tealus_system -v agent_password=tealus_agent -f server/scripts/rls-roles.sql

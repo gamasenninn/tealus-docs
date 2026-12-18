@@ -23,7 +23,7 @@
 
 ### 記録の行（v0.12.0）
 
-例外として受け口に届いた 4xx（413・壊れた JSON など）は warn の `[http]`、401 / 403 / 429 で断った要求は `[http-denied]`（warn）、ルートが自分で返すほかの 4xx（400 / 404 / 409）は debug の行だけ、成功した変更（GET 以外）は `[change]`（info。値は残さない）、同じ相手が同じ口を 1 分に 60 回を超えて叩くと `[http-flood]`（warn。止めはしない）を残します。agent-server も同じです。
+例外として受け口に届いた 4xx（413・壊れた JSON など）は warn の `[http]`、401 / 403 / 429 で断った要求は `[http-denied]`（warn）、ルートが自分で返すほかの 4xx（400 / 404 / 409）は debug の行だけ、成功した変更（GET 以外）は `[change]`（info。値は残さない）、同じ相手が同じ口を 1 分に 60 回を超えて叩くと `[http-flood]`（warn。止めはしない）を残します。agent-server も `[http]`・`[http-denied]`（`reason=` なし）・`[change]` は同じです（`[http-flood]` は本体だけ）。
 
 ### ステータスコード
 
