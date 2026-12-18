@@ -2264,10 +2264,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#openai-agents-sdk" class="md-nav__link">
+  <a href="#light-v1-openai-agents-sdk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ローカルツール（OpenAI Agents SDK ビルトイン）
+        ローカルツール（Light v1 だけ。OpenAI Agents SDK）
       
     </span>
   </a>
@@ -3051,10 +3051,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#openai-agents-sdk" class="md-nav__link">
+  <a href="#light-v1-openai-agents-sdk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ローカルツール（OpenAI Agents SDK ビルトイン）
+        ローカルツール（Light v1 だけ。OpenAI Agents SDK）
       
     </span>
   </a>
@@ -3473,7 +3473,7 @@
 <p><code>agent-server/config/system_prompt.md</code> は <code>.gitignore</code> で除外されており、各運用者が自由にカスタマイズできる枠として確保されています。default を上書きしたい場合のみ作成し、リポジトリにはコミットされません。</p>
 </div>
 <h3 id="_4">ツール<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
-<h4 id="openai-agents-sdk">ローカルツール（OpenAI Agents SDK ビルトイン）<a class="headerlink" href="#openai-agents-sdk" title="Permanent link">&para;</a></h4>
+<h4 id="light-v1-openai-agents-sdk">ローカルツール（Light v1 だけ。OpenAI Agents SDK）<a class="headerlink" href="#light-v1-openai-agents-sdk" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
@@ -3639,7 +3639,7 @@
 </code></pre></div>
 <ul>
 <li>プロンプトは <strong>stdin</strong> から送信</li>
-<li>ルームごとに前回の CLI のセッション ID（<code>agent_contexts.session_id</code>）を保存し、<code>--resume</code> に渡して前のセッションから再開</li>
+<li>依頼ごとに新しいセッションです（<code>--resume</code> を渡す口はありますが、セッション ID を保存していないので使われません）。文脈は依頼文に載せた直近 10 件と、道具で読みます</li>
 </ul>
 <h3 id="mcp">動的 MCP 設定生成<a class="headerlink" href="#mcp" title="Permanent link">&para;</a></h3>
 <p>実行時に MCP 設定 JSON を動的に組み立てます。</p>

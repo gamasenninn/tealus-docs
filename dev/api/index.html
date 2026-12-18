@@ -3424,7 +3424,7 @@
 <h3 id="v0120">鍵の延長（v0.12.0）<a class="headerlink" href="#v0120" title="Permanent link">&para;</a></h3>
 <p>残りが半分を切った鍵で要求が通ると、応答のヘッダー <strong><code>X-Refreshed-Token</code></strong> に新しい鍵を返します（最初のログインから 30 日まで）。延ばさない応答には空の値が付きます。画面は「今の鍵と同じ人で、期限が今より後」の鍵だけを差し替えます。API を直接叩く機械は読まなくても今までどおり動きます（7 日で切れたら入り直し）。</p>
 <h3 id="v0120_1">記録の行（v0.12.0）<a class="headerlink" href="#v0120_1" title="Permanent link">&para;</a></h3>
-<p>4xx は warn の <code>[http]</code>、断った要求は <code>[http-denied]</code>（warn）、成功した変更（GET 以外）は <code>[change]</code>（info。値は残さない）、同じ相手が同じ口を 1 分に 60 回を超えて叩くと <code>[http-flood]</code>（warn。止めはしない）を残します。agent-server も同じです。</p>
+<p>例外として受け口に届いた 4xx（413・壊れた JSON など）は warn の <code>[http]</code>、401 / 403 / 429 で断った要求は <code>[http-denied]</code>（warn）、ルートが自分で返すほかの 4xx（400 / 404 / 409）は debug の行だけ、成功した変更（GET 以外）は <code>[change]</code>（info。値は残さない）、同じ相手が同じ口を 1 分に 60 回を超えて叩くと <code>[http-flood]</code>（warn。止めはしない）を残します。agent-server も同じです。</p>
 <h3 id="_3">ステータスコード<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

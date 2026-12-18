@@ -3258,7 +3258,7 @@
 </div>
 <div class="admonition info">
 <p class="admonition-title">search_messages の使い方</p>
-<p><code>q</code> / <code>room_id</code> / <code>sender_id</code> / <code>since</code> / <code>tag_names</code> / <code>type</code> のうち少なくとも1つを指定する必要があります。日本語2文字のクエリは index が効きにくいため<strong>3文字以上推奨</strong>。snippet を索引として使い、詳細が必要なら <code>get_messages</code> で再取得する設計です。</p>
+<p><code>q</code> / <code>room_id</code> / <code>sender_id</code> / <code>since</code> / <code>tag_names</code> / <code>type</code> のうち少なくとも1つを指定する必要があります。日本語2文字のクエリは index が効きにくいため<strong>3文字以上推奨</strong>。snippet を索引として使い、全文が要るときは <code>get_message_edit_history</code> の <code>current_content</code> で取る設計です（<code>get_messages</code> は ID で引けず、直近だけを返します）。</p>
 </div>
 <h2 id="_2">セットアップ<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <h3 id="mcp">MCP 設定ファイル<a class="headerlink" href="#mcp" title="Permanent link">&para;</a></h3>
@@ -3422,10 +3422,10 @@
 <h3 id="ai_1">AIによる画像視認<a class="headerlink" href="#ai_1" title="Permanent link">&para;</a></h3>
 <p><code>get_message_media</code> で画像メッセージを取得すると、MCP の image content として返却され、AI が画像内容を直接認識できます。スクリーンショットの解析やレシート OCR、現場写真の状況判断などに活用できます。</p>
 <h3 id="_7">全文検索による議論の振り返り<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
-<p><code>search_messages</code> でキーワード・期間・発言者・タグの組合せで議論を検索できます。snippet を索引として使い、必要があれば <code>get_messages</code> で詳細を取得する 2 段階アクセスが推奨パターンです。</p>
+<p><code>search_messages</code> でキーワード・期間・発言者・タグの組合せで議論を検索できます。snippet を索引として使い、必要なら <code>get_message_edit_history</code> の <code>current_content</code> で全文を取る 2 段階アクセスが推奨パターンです。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>例: 「先週の議論を search_messages で検索して」
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    → AIが q/since/until を組み立てて呼び出し
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    → snippet で要約 → ユーザーが気になった箇所だけ get_messages で深掘り
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    → snippet で要約 → ユーザーが気になった箇所だけ get_message_edit_history で全文を読む
 </code></pre></div>
 <h3 id="todo">TODO 完了マーク<a class="headerlink" href="#todo" title="Permanent link">&para;</a></h3>
 <p><code>mark_tag_done</code> でメッセージのタグの完了状態を切り替えられます。voice メモから自動抽出した TODO を AI が完了化する、といったワークフローに活用できます。</p>

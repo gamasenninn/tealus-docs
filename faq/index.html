@@ -3004,11 +3004,11 @@
 <p>ブラウザからホーム画面に追加するだけで、アプリのように利用できます。プッシュ通知にも対応しています（iOS / Android / PC）。</p>
 <p>詳しくは <a href="../guide/setup/">インストールと初期設定</a> を参照してください。</p>
 <h3 id="q_2">Q: データのバックアップはどうすればよいですか？<a class="headerlink" href="#q_2" title="Permanent link">&para;</a></h3>
-<p>以下の2つをバックアップしてください。</p>
+<p>以下の 3 つをバックアップしてください。</p>
 <ul>
 <li><strong>データベース</strong>: PostgreSQL の <code>pg_dump</code> で定期バックアップ</li>
-<li><strong>メディアファイル</strong>: <code>media/</code> ディレクトリを rsync 等でバックアップ</li>
-<li><strong>鍵と設定</strong>: <code>.env</code>（<code>JWT_SECRET</code> や VAPID 鍵）。これが無いと、戻しても全員が再ログインになりプッシュが無効になります</li>
+<li><strong>メディアファイル</strong>: <code>MEDIA_ROOT</code> の中身を rsync 等でバックアップ</li>
+<li><strong>鍵と設定</strong>: <code>server/.env</code>・<code>agent-server/.env</code>（<code>JWT_SECRET</code> や VAPID 鍵）・<code>agent-server/mcp_config.json</code>・<code>.gitignore</code> で外している <code>server/config/</code> のファイル（ルームトリガー・LINE のグループなど）。これが無いと、戻しても全員が再ログインになりプッシュが無効になります</li>
 </ul>
 <div class="admonition danger">
 <p class="admonition-title">★ Windows の PowerShell で <code>pg_dump ... &gt; backup.sql</code> を使わないでください</p>

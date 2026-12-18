@@ -3640,7 +3640,7 @@
 <tr>
 <td>コンテキスト</td>
 <td>v0.15.0 から部屋の直近 10 件（1 件 500 字まで）を agent-server が先に依頼文に載せる。足りない分は道具（<code>get_messages</code> 等）で取る（<code>LIGHT_CONTEXT_MESSAGES</code> は <a href="https://github.com/gamasenninn/tealus/issues/230">#230</a> で削除）</td>
-<td>前回の CLI のセッション ID（<code>agent_contexts.session_id</code>）を <code>--resume</code> に渡して継続</td>
+<td>依頼ごとに新しいセッション。文脈は依頼文の直近 10 件と道具で読む（<code>--resume</code> の口はあるが、セッション ID を保存していないので使われない）</td>
 </tr>
 <tr>
 <td>月額目安</td>
@@ -3654,7 +3654,7 @@
 </tr>
 <tr>
 <td>ローカルツール</td>
-<td><code>write_memory</code> / <code>read_memory</code> / <code>get_current_time</code> / <code>share_text_as_file</code> / <code>list_workspace_files</code> / <code>generate_image</code> / <code>code_interpreter</code></td>
+<td>v1 のみ: <code>write_memory</code> / <code>read_memory</code> / <code>get_current_time</code> / <code>share_text_as_file</code> / <code>list_workspace_files</code> / <code>generate_image</code> / <code>code_interpreter</code>。v2（既定）はローカルツールなし（tealus と workspace-fs の MCP だけ）</td>
 <td>Claude Code 標準ツール（ファイル編集・bash 実行など）</td>
 </tr>
 <tr>
@@ -3740,7 +3740,7 @@
 <tr>
 <td>長いリファクタリング・複数ファイル変更</td>
 <td><strong>Deep</strong></td>
-<td>8 分のタイムアウトと <code>--resume</code> での継続セッション</td>
+<td>8 分のタイムアウト</td>
 </tr>
 <tr>
 <td>Issue ↔ コード ↔ 履歴の横断調査</td>
@@ -3872,7 +3872,7 @@
 <tr>
 <td><code>subscription</code></td>
 <td>ChatGPT サブスクリプション認証</td>
-<td>ChatGPT Plus / Pro 持ちなら API cost 0、ただし生成・画像系は別途 <code>OPENAI_API_KEY</code> が必要</td>
+<td>ChatGPT Plus / Pro 持ちなら API cost 0、ただし生成・画像系は別途 <code>OPENAI_API_KEY</code> が必要。★ <code>AGENT_LIGHT_MODEL</code> を <code>gpt-5.6-sol</code> などにすること（既定の <code>gpt-5.4-mini</code> など mini 系は実行時に 400。見本の <code>agent-server/.env.example</code> は <code>gpt-5.6-sol</code>）</td>
 </tr>
 </tbody>
 </table>
@@ -3997,7 +3997,7 @@
 <p><a href="https://github.com/gamasenninn/tealus/issues/282">#282</a>（role / permission Phase D/E）と直結、Phase 5 multi-agent dock 構想（<a href="https://github.com/gamasenninn/tealus/issues/275">#275</a>）の構造的基盤としても機能します。</p>
 <div class="admonition tip">
 <p class="admonition-title">dogfood 例</p>
-<p>テスト室で <code>%社内DB検索 今月納品になっていないものは何件?</code> を投稿 → デリゲーターが社内DB検索室の Deep Codex を直接走らせる → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という <strong>「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復</strong> が成立。<code>%</code> 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。</p>
+<p>テスト室で <code>%社内DB検索 今月納品になっていないものは何件?</code> を投稿 → デリゲーターが社内DB検索室の Deep Codex を直接走らせる → DB Deep Codex が SQL 実行 + 結果生成 → デリゲーターが戻り値をテスト室に投稿する、という <strong>「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復</strong> が成立。<code>%</code> 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。</p>
 </div>
 <h2 id="deep-provider">Deep agent — provider 切替（v0.3.0〜、<a href="https://github.com/gamasenninn/tealus/issues/276">#276</a>）<a class="headerlink" href="#deep-provider" title="Permanent link">&para;</a></h2>
 <p>v0.3.0 (2026-06-01) で Deep agent の <strong>provider 切替</strong> が導入されました。既存の Claude Code CLI に加え、<strong>Codex CLI</strong> で Deep agent を起動できるようになっています。</p>
@@ -4350,7 +4350,7 @@
 <li><strong><code>default_system_prompt.md</code></strong>: リポジトリにコミットされる共通プロンプト。Tealus MCP の使い方ガイダンスを含む</li>
 <li><strong><code>system_prompt.md</code></strong>: <code>.gitignore</code> 対象。運用者ごとに自由カスタマイズする枠</li>
 <li><strong>ルーム別プロンプト</strong>: <code>&lt;AGENT_WORKSPACE_ROOT&gt;/_room-configs/&lt;agentId&gt;/&lt;roomId&gt;/</code> に置くと、そのルーム内では追加コンテキストとして合成される。★ v0.12.0 で部屋の設定 4 つ（<code>room_settings.json</code> / <code>light_prompt.md</code> / <code>mcp_config.json</code> / <code>CLAUDE.md</code>）は AI が書ける作業場所の外へ移りました。起動のとき 1 度だけ自動で移し、そのあと作業場所に置いたものは読みません。Deep (codex) にも部屋の <code>CLAUDE.md</code> を渡します（以前は claude だけ）</li>
-<li><strong>メモリ</strong>: Agent が <code>write_memory</code> ツールで自分宛に書き込む長期記憶</li>
+<li><strong>メモリ</strong>: 既存の <code>MEMORY.md</code> は Light が読みますが、書き込む道具（<code>write_memory</code>）は Light v1 だけにあります（既定の v2 には記憶の道具はありません）</li>
 </ul>
 <p>ルーム単位でエージェントの性格・口調を切り替える運用が可能です（声と合わせた管理は <a href="../ai-architecture/">AI アーキテクチャ</a> の「声は人格の一部」セクションを参照）。</p>
 <div class="admonition info">

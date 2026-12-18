@@ -2789,32 +2789,44 @@
 <p><strong>Node 24</strong> が必要です（<a href="../../admin/server-setup/">サーバー構築 &gt; 前提条件</a>）。</p>
 </div>
 <h2 id="jest">サーバーテスト（Jest）<a class="headerlink" href="#jest" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>server
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># テスト用DB起動済みであること（docker-compose up -d）</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">           </span><span class="c1"># 全テスト実行</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>npm<span class="w"> </span>run<span class="w"> </span>test:watch<span class="w"> </span><span class="c1"># ウォッチモード</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># 型検査（tsc --noEmit）</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>npm<span class="w"> </span>run<span class="w"> </span>test:rls<span class="w">   </span><span class="c1"># RLS を効かせた口座 3 つで流す（v0.15.0。先にテスト DB へ server/scripts/rls-roles.sql を 1 回流す）</span>
+<p>★ <code>server/.env.test</code> はリポジトリに入っていません（<code>.gitignore</code>）。無いとアプリ側の接続が開発用 DB（5432）を向くので、最初に自分で作ります（CI と同じ最小の中身）:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># server/.env.test</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">DB_HOST</span><span class="o">=</span>localhost
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">DB_PORT</span><span class="o">=</span><span class="m">5433</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">DB_NAME</span><span class="o">=</span>tealus_test
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">DB_USER</span><span class="o">=</span>tealus_test
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">DB_PASSWORD</span><span class="o">=</span>tealus_test
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">JWT_SECRET</span><span class="o">=</span>test-secret
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>server
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># テスト用DB起動済みであること（docker-compose up -d）</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">           </span><span class="c1"># 全テスト実行</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>npm<span class="w"> </span>run<span class="w"> </span>test:watch<span class="w"> </span><span class="c1"># ウォッチモード</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># 型検査（tsc --noEmit）</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>npm<span class="w"> </span>run<span class="w"> </span>test:rls<span class="w">   </span><span class="c1"># RLS を効かせた口座 3 つで流す（v0.15.0。下の前準備が要る）</span>
+</code></pre></div>
+<p><code>test:rls</code> の前準備（1 回だけ。口座の名前とパスワードは <code>scripts/test-rls.mjs</code> の既定に合わせる）:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-p<span class="w"> </span><span class="m">5433</span><span class="w"> </span>-U<span class="w"> </span>tealus_test<span class="w"> </span>-d<span class="w"> </span>tealus_test<span class="w"> </span>-v<span class="w"> </span><span class="nv">app_password</span><span class="o">=</span>tealus_app<span class="w"> </span>-v<span class="w"> </span><span class="nv">system_password</span><span class="o">=</span>tealus_system<span class="w"> </span>-v<span class="w"> </span><span class="nv">agent_password</span><span class="o">=</span>tealus_agent<span class="w"> </span>-f<span class="w"> </span>server/scripts/rls-roles.sql
 </code></pre></div>
 <p>テスト用DBは Docker Compose で Port 5433 に起動されます。テストは <code>--runInBand</code>（直列実行）で走ります。</p>
 <h2 id="vitest">クライアントテスト（Vitest）<a class="headerlink" href="#vitest" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>client
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">           </span><span class="c1"># 全テスト実行（vitest run）</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>npm<span class="w"> </span>run<span class="w"> </span>test:watch<span class="w"> </span><span class="c1"># ウォッチモード</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># 型検査</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>client
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">           </span><span class="c1"># 全テスト実行（vitest run）</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>npm<span class="w"> </span>run<span class="w"> </span>test:watch<span class="w"> </span><span class="c1"># ウォッチモード</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># 型検査</span>
 </code></pre></div>
 <h2 id="aijest">AIエージェントのテスト（Jest）<a class="headerlink" href="#aijest" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>agent-server
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>npm<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>npm<span class="w"> </span>run<span class="w"> </span>test:watch
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>agent-server
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>npm<span class="w"> </span><span class="nb">test</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>npm<span class="w"> </span>run<span class="w"> </span>test:watch
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck
 </code></pre></div>
 <h2 id="cli-jest">CLI のテスト（Jest、リポジトリルート）<a class="headerlink" href="#cli-jest" title="Permanent link">&para;</a></h2>
 <p>ルートの CLI（<code>scripts/</code>）は主要プロジェクトとは別立てです。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># リポジトリルートで</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">           </span><span class="c1"># scripts/jest.config.js を使用</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># リポジトリルートで</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">           </span><span class="c1"># scripts/jest.config.js を使用</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck
 </code></pre></div>
 <h2 id="_2">テスト構成<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <table>

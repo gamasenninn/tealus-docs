@@ -2882,13 +2882,13 @@
 <td><strong>決定論層</strong></td>
 <td>tool chain shape、log line の存在、HTTP status 等</td>
 <td><strong>fail</strong> で stop</td>
-<td>「<code>list_rooms</code> → <code>search_messages</code> の順で呼ばれたか」「<code>extraction_method=vision_gemini</code> log があるか」</td>
+<td>「<code>list_rooms</code> と <code>search_messages</code> が呼ばれたか（順不同）」「<code>extraction_method=vision_gemini</code> log があるか」</td>
 </tr>
 <tr>
 <td><strong>観察層</strong></td>
 <td>token 使用量、latency、<strong>LLM-as-judge による semantic correctness 採点</strong></td>
 <td><strong>warn-only</strong>（fail にはしない）</td>
-<td>「応答 token が baseline ±50% 内か」「judge score が <code>min_score</code> 以上か」</td>
+<td>「<code>max_latency_ms</code> 以内か」「judge score が <code>min_score</code> 以上か」</td>
 </tr>
 <tr>
 <td><strong>人 review 層</strong></td>
@@ -3002,7 +3002,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># 特定 scenario のみ</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>node<span class="w"> </span>agent-server/tools/e2e/run.mts<span class="w"> </span>--filter<span class="o">=</span>S1,S2
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># dry-run（投下せず schema validation のみ）</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># dry-run（投下せず、流す予定のシナリオの一覧を出すだけ）</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>node<span class="w"> </span>agent-server/tools/e2e/run.mts<span class="w"> </span>--dry-run
 </code></pre></div>
 <p>出力は markdown report として <code>report/e2e-runs/YYYY-MM-DD-NNNN.md</code> に保存（非公開）。</p>

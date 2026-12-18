@@ -2751,8 +2751,8 @@
 </tr>
 <tr>
 <td><code>call:start</code></td>
-<td><code>{ roomId }</code></td>
-<td>通話開始/参加</td>
+<td><code>{ roomId, join? }</code></td>
+<td>通話開始/参加。着信に応えるときは <code>join: true</code>（通話が無ければ始めない。<a href="https://github.com/gamasenninn/tealus/issues/535">#535</a>。付けないと、発信者が切った直後に新しい通話を始めてしまう）</td>
 </tr>
 <tr>
 <td><code>call:reject</code></td>
