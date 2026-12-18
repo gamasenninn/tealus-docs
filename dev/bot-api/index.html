@@ -3069,7 +3069,7 @@
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Botユーザーは <code>users.is_bot = true</code> に設定してください。<code>is_bot</code> で変わるのは、部屋のプッシュ通知を送らない（v0.12.0）・機械専用の口（<code>/api/bot/tts-speak</code>・<code>tts-audio</code>・<code>status</code>・<code>heartbeat</code>、v0.15.0）を使える・部屋に招待されない、の 3 つです。Webhook のループは防ぎません。自作の受け手は、<strong>自分の投稿（<code>sender.id</code> が自分）を無視</strong>してください。</p>
+<p>Botユーザーは <code>users.is_bot = true</code> に設定してください。<code>is_bot</code> で変わる主な点は、部屋のプッシュ通知を送らない（v0.12.0）・機械専用の口（<code>/api/bot/tts-speak</code>・<code>tts-audio</code>・<code>status</code>・<code>heartbeat</code>（v0.15.0）、<code>/api/bot/tasks</code>、<code>POST /api/bot/rooms/:id/join</code>）を使える・ほかの人を部屋に招待できない（機械を部屋に足すことはできる）、です。Webhook のループは防ぎません。自作の受け手は、<strong>自分の投稿（<code>sender.id</code> が自分）を無視</strong>してください。</p>
 </div>
 <h3 id="_2">テキストメッセージ送信<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:3000/api/bot/push<span class="w"> </span><span class="se">\</span>

@@ -2344,12 +2344,12 @@
   <a href="#delegation-syntax" class="md-nav__link">
     <span class="md-ellipsis">
       
-        %委譲% syntax — multi-room delegation primitive（v0.3.0 後、#295）
+        %&lt;部屋名&gt; 委譲構文 — multi-room delegation primitive（v0.3.0 後、#295）
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="%委譲% syntax — multi-room delegation primitive（v0.3.0 後、#295）">
+    <nav class="md-nav" aria-label="%&lt;部屋名&gt; 委譲構文 — multi-room delegation primitive（v0.3.0 後、#295）">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3213,12 +3213,12 @@
   <a href="#delegation-syntax" class="md-nav__link">
     <span class="md-ellipsis">
       
-        %委譲% syntax — multi-room delegation primitive（v0.3.0 後、#295）
+        %&lt;部屋名&gt; 委譲構文 — multi-room delegation primitive（v0.3.0 後、#295）
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="%委譲% syntax — multi-room delegation primitive（v0.3.0 後、#295）">
+    <nav class="md-nav" aria-label="%&lt;部屋名&gt; 委譲構文 — multi-room delegation primitive（v0.3.0 後、#295）">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3561,7 +3561,7 @@
 <tbody>
 <tr>
 <td><strong>Light agent</strong></td>
-<td>OpenAI Agents SDK（v1）/ codex SDK（v2、<code>/light2</code> prefix）</td>
+<td>codex SDK（v2、既定）/ OpenAI Agents SDK（v1、<code>AGENT_LIGHT_BACKEND=v1</code>）</td>
 <td>短い応答、即座の Q&amp;A、cross-room 探索（v2）</td>
 <td>プロセス常駐（v1）/ ephemeral subprocess via SDK（v2）</td>
 </tr>
@@ -3612,7 +3612,7 @@
 </table>
 <p>cc-tealus は <strong>終点ではなく現時点の到達点</strong>です。「人と AI が同じテーブル」の AI 側を、内蔵 agent だけでなく<strong>採用者の手元で動く Claude Code session</strong> にも開いた、という位置づけです。Light agent は v0.1.0 の OpenAI Agents SDK 単一実装から、v2（codex SDK）併設への並列進化に移行しています（用途別の選び分けは <a href="#light-v1-v2">Light v1 / v2 の選び分け</a> 参照）。</p>
 <h2 id="light-deep">比較表（Light / Deep）<a class="headerlink" href="#light-deep" title="Permanent link">&para;</a></h2>
-<p>Light は v0.1.0 以来の OpenAI Agents SDK 実装（<strong>Light v1</strong>）に加え、v0.3.0 で codex SDK backed の <strong>Light v2</strong>（<code>/light2</code> prefix）が並列追加されました。下表は <strong>Light v1</strong> を代表値として記載しています。Light v1 と v2 の選び分けは <a href="#light-v1-v2">Light v1 / v2 の選び分け</a> を参照してください。</p>
+<p>Light は v0.1.0 以来の OpenAI Agents SDK 実装（<strong>Light v1</strong>）に加え、v0.3.0 で codex SDK backed の <strong>Light v2</strong> が <code>/light2</code> prefix として足され、v0.4.0 から既定になりました（<code>/light2</code> は v0.15.0 から <code>/light</code> の別名）。下表のモデル・起動形態は <strong>Light v1</strong> の値です（既定の v2 は <a href="#light-v1-v2">Light v1 / v2 の選び分け</a>）。Light v1 と v2 の選び分けは <a href="#light-v1-v2">Light v1 / v2 の選び分け</a> を参照してください。</p>
 <table>
 <thead>
 <tr>
@@ -3624,7 +3624,7 @@
 <tbody>
 <tr>
 <td>実装基盤</td>
-<td>OpenAI Agents SDK（v1）/ codex SDK（v2、<code>/light2</code>）</td>
+<td>codex SDK（v2、既定）/ OpenAI Agents SDK（v1）</td>
 <td>Claude Code CLI（default）/ Codex CLI（<code>DEEP_AGENT_PROVIDER=codex</code>、v0.3.0〜）</td>
 </tr>
 <tr>
@@ -3639,7 +3639,7 @@
 </tr>
 <tr>
 <td>コンテキスト</td>
-<td>必要な履歴を道具（<code>get_messages</code> 等）で自分で取る（<code>LIGHT_CONTEXT_MESSAGES</code> は <a href="https://github.com/gamasenninn/tealus/issues/230">#230</a> で削除）</td>
+<td>v0.15.0 から部屋の直近 10 件（1 件 500 字まで）を agent-server が先に依頼文に載せる。足りない分は道具（<code>get_messages</code> 等）で取る（<code>LIGHT_CONTEXT_MESSAGES</code> は <a href="https://github.com/gamasenninn/tealus/issues/230">#230</a> で削除）</td>
 <td>前回の CLI のセッション ID（<code>agent_contexts.session_id</code>）を <code>--resume</code> に渡して継続</td>
 </tr>
 <tr>
@@ -3659,7 +3659,7 @@
 </tr>
 <tr>
 <td>Tealus MCP</td>
-<td>共通 22 ツール（v0.2.0〜、<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>。本体は tealus-mcp <code>#v0.22.0</code> を使う。Light v2 と Deep は、依頼した人が分かる便では <code>send_file</code> も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・会話モードは 22 個です）</td>
+<td>共通 22 ツール（v0.2.0〜、<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>。本体は tealus-mcp <code>#v0.22.0</code> を使う。Light v2 と Deep（codex、<code>DEEP_AGENT_PROVIDER=codex</code>）は、依頼した人が分かる便では <code>send_file</code> も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・Deep（claude、既定）・会話モードは 22 個です）</td>
 <td>同左</td>
 </tr>
 <tr>
@@ -3687,17 +3687,17 @@
 </tr>
 <tr>
 <td>2</td>
-<td>挨拶 / 短文（こんにちは、ありがとう等）</td>
+<td>あいさつ<strong>だけ</strong>の文（こんにちは、ありがとう等。文末まで一致）</td>
 <td>Router が直接応答（Agent を呼ばない）</td>
 </tr>
 <tr>
 <td>3</td>
-<td>読んでまとめる依頼（議事録 / 要約 / まとめて / 一覧に / 整理して、<a href="https://github.com/gamasenninn/tealus/issues/567">#567</a>）</td>
+<td>読んでまとめる依頼（議事録 / 要約 / まとめて / 一覧に / 整理して、<a href="https://github.com/gamasenninn/tealus/issues/567">#567</a>）・画像を作る依頼（<a href="https://github.com/gamasenninn/tealus/issues/645">#645</a>）</td>
 <td>Light</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Deep キーワード（コード / リファクタ / デバッグ / 実装 / PR 等）</td>
+<td>プログラムの仕事を頼む形（コードを書いて・直して／リファクタ／デバッグ／PR／レビューして／実装して・設計して 等。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外）</td>
 <td>Deep Agent</td>
 </tr>
 <tr>
@@ -3750,7 +3750,7 @@
 </tbody>
 </table>
 <h2 id="light-v1-v2">Light v1 / v2 の選び分け<a class="headerlink" href="#light-v1-v2" title="Permanent link">&para;</a></h2>
-<p>v0.3.0 で <strong>Light v2（codex SDK backed）</strong> が <code>/light2</code> prefix で並列追加されました（<a href="https://github.com/gamasenninn/tealus/issues/258">#258</a>）。Light v1（OpenAI Agents SDK 実装）と並走し、用途別に使い分けます。</p>
+<p>v0.3.0 で <strong>Light v2（codex SDK backed）</strong> が <code>/light2</code> prefix として足され（<a href="https://github.com/gamasenninn/tealus/issues/258">#258</a>）、v0.4.0 から既定になりました。<code>/light2</code> は v0.15.0 から <code>/light</code> の別名です。Light v1（OpenAI Agents SDK 実装）と並走し、用途別に使い分けます。</p>
 <table>
 <thead>
 <tr>
@@ -3919,8 +3919,12 @@
 <li>safety net で in-flight 滞留時の応答保護</li>
 </ul>
 <p>採用者からは通常意識不要、cross-room タスクで「応答が重複した」「room A で頼んだのに room B でも post された」等の症状があれば本 primitive の効果を確認してください。</p>
-<h3 id="delegation-syntax"><code>%委譲%</code> syntax — multi-room delegation primitive（v0.3.0 後、<a href="https://github.com/gamasenninn/tealus/issues/295">#295</a>）<a class="headerlink" href="#delegation-syntax" title="Permanent link">&para;</a></h3>
-<p>v0.3.0 後 (2026-06-14〜) で、room 間 AI 委譲を <strong>指示文の語感に依存せず明示構文で安定検出</strong> する <code>%委譲%</code> syntax と、専用デリゲーター層が追加されました（<a href="https://github.com/gamasenninn/tealus/issues/295">#295</a>、Phase 5 narrative core）。</p>
+<h3 id="delegation-syntax"><code>%&lt;部屋名&gt;</code> 委譲構文 — multi-room delegation primitive（v0.3.0 後、<a href="https://github.com/gamasenninn/tealus/issues/295">#295</a>）<a class="headerlink" href="#delegation-syntax" title="Permanent link">&para;</a></h3>
+<div class="admonition note">
+<p class="admonition-title">★ <code>agent-server/.env</code> の <code>ENABLE_CROSS_ROOM_DELEGATION=true</code> のときだけ有効です（既定は無効）</p>
+<p>構文は<strong>投稿の先頭の <code>%</code> + 部屋名 + 空白 + 頼みごと</strong>です。部屋名は最長一致で決め、完全一致が無ければ空白を無視して照合します。以前このページは <code>%委譲%部屋名</code> と書いていましたが、その形では部屋名「委譲%…」を探して見つかりません。</p>
+</div>
+<p>v0.3.0 後 (2026-06-14〜) で、room 間 AI 委譲を <strong>指示文の語感に依存せず明示構文で安定検出</strong> する <code>%</code> 構文（先頭の <code>%</code> + 部屋名）と、専用デリゲーター層が追加されました（<a href="https://github.com/gamasenninn/tealus/issues/295">#295</a>、Phase 5 narrative core）。</p>
 <h4 id="2">設計の核 — 2 層分離<a class="headerlink" href="#2" title="Permanent link">&para;</a></h4>
 <p><strong>第 1 層: 意図の宣言</strong></p>
 <table>
@@ -3933,19 +3937,14 @@
 </thead>
 <tbody>
 <tr>
-<td><strong><code>%委譲%</code> 明示構文</strong></td>
-<td><code>%委譲%社内DB検索 今月納品になっていないものは何件?</code></td>
+<td><strong><code>%&lt;部屋名&gt;</code> 明示構文</strong></td>
+<td><code>%社内DB検索 今月納品になっていないものは何件?</code></td>
 <td>dispatcher が LLM に渡す前に正規表現で確定パース、<strong>100% 確実 / LLM 非依存</strong></td>
 </tr>
 <tr>
 <td><strong>複数 room fan-out</strong>（<code>3a66ddc</code>）</td>
-<td><code>%委譲%社内DB検索 %委譲%朝礼 ...</code></td>
+<td><code>%社内DB検索 %朝礼 ...</code>（5 部屋まで）</td>
 <td>複数 room へ並列 fan-out → 結果を統合</td>
-</tr>
-<tr>
-<td>NL フォールバック</td>
-<td>「社内DB 検索ルームに依頼」等の自然文</td>
-<td><code>delegate_to_room(room, task)</code> tool 経由（明示構文の slow path）</td>
 </tr>
 </tbody>
 </table>
@@ -3993,12 +3992,12 @@
 <li>社内 DB アクセスは DB 室の Deep Codex (<code>dbhub-mysql</code> 所持) にスコープ → <strong>データ主権 / 権限分離</strong> を意図的に保持</li>
 <li><strong>room = capability の境界、デリゲーター = スコープされた agent を仲介するブローカー</strong></li>
 <li>委譲は「権限分離された agent を合成する正しい手段」</li>
-<li><code>%委譲%</code> は「能力境界を越える明示的な依頼」のマーカー</li>
+<li>先頭の <code>%</code> は「能力境界を越える明示的な依頼」のマーカー</li>
 </ul>
 <p><a href="https://github.com/gamasenninn/tealus/issues/282">#282</a>（role / permission Phase D/E）と直結、Phase 5 multi-agent dock 構想（<a href="https://github.com/gamasenninn/tealus/issues/275">#275</a>）の構造的基盤としても機能します。</p>
 <div class="admonition tip">
 <p class="admonition-title">dogfood 例</p>
-<p>テスト室で <code>%委譲%社内DB検索 今月納品になっていないものは何件?</code> を投稿 → デリゲーターが社内DB検索室の Deep Codex に依頼を送信 → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という <strong>「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復</strong> が成立。<code>%委譲%</code> の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。</p>
+<p>テスト室で <code>%社内DB検索 今月納品になっていないものは何件?</code> を投稿 → デリゲーターが社内DB検索室の Deep Codex に依頼を送信 → DB Deep Codex が SQL 実行 + 結果生成 → correlation id 経由でテスト室に応答が機械的に戻る、という <strong>「テスト室 →(依頼)→ 社内DB検索室 →(回答)→ テスト室」の往復</strong> が成立。<code>%</code> 構文の前は「で」「に」「依頼」等の語感で判定が割れていた挙動が、構文レベルで安定化されました。</p>
 </div>
 <h2 id="deep-provider">Deep agent — provider 切替（v0.3.0〜、<a href="https://github.com/gamasenninn/tealus/issues/276">#276</a>）<a class="headerlink" href="#deep-provider" title="Permanent link">&para;</a></h2>
 <p>v0.3.0 (2026-06-01) で Deep agent の <strong>provider 切替</strong> が導入されました。既存の Claude Code CLI に加え、<strong>Codex CLI</strong> で Deep agent を起動できるようになっています。</p>
@@ -4217,7 +4216,7 @@
 <ol>
 <li>本体を v0.15.0 以降に更新（受け付けは本体。<code>CC_*</code> は <code>server/.env</code>、別名は <code>server/config/cc-aliases.json</code>）</li>
 <li>プロジェクトルートに <code>.claude/cc-tealus.json</code> を作成（<code>project_name</code> / <code>auto_level</code> / <code>queue_path</code> / <code>catch_up_policy</code> を設定）</li>
-<li>agent-server bot をルームに参加</li>
+<li>Claude Code のセッションが使う口座（tealus-mcp の <code>TEALUS_USER_ID</code>）をその部屋に入れる（読む・返すため。アシスタントの bot は居なくてよい）</li>
 <li>Claude Code session で <code>/listen-tealus</code> skill を実行</li>
 <li>ルームから <code>@cc-{project}</code> mention を投稿してテスト</li>
 </ol>
@@ -4374,7 +4373,7 @@
 </tr>
 <tr>
 <td>注入 timing</td>
-<td><strong>per-request <code>fs.readFileSync</code></strong>（cache なし）。organon 更新 → 次 request で即反映、<strong>agent-server restart 不要</strong></td>
+<td><strong>per-request <code>fs.readFileSync</code></strong>（cache なし）。organon 更新 → 次 request で即反映、<strong>agent-server restart 不要</strong>。★ v0.15.0 から、通常の依頼（Light / Deep）では<strong>要りそうな依頼だけ</strong>に載せます（DB・音声・画像・帳票などの話、部屋に道具が足してある、添付がある等）。委譲・統合・声の会話は毎回。全部の依頼に載せるなら <code>AGENT_KNOWLEDGE_ALWAYS=1</code>（<a href="../../admin/server-setup/">サーバー構築</a>）</td>
 </tr>
 <tr>
 <td>inject 対象</td>

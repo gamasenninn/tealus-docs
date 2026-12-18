@@ -3059,7 +3059,7 @@
 <p>v0.3.0 (2026-06-01) で <strong>organon polyseme.sql_mapping auto inject pipeline</strong> が追加され、Tealus 本体と <a href="https://github.com/gamasenninn/tealus-organon">tealus-organon</a> repo（Layer 3 data 担体、private）の <strong>間接接続</strong> が標準化されました（<a href="https://github.com/gamasenninn/tealus/issues/276">#276</a> follow-up、本体 commit <code>8f28279</code>）。</p>
 <ul>
 <li>接続方式: <code>agent-server/src/lib/organonContext.mts</code> が <strong>per-request <code>fs.readFileSync</code></strong> で organon repo の polyseme entries を読み込み、system prompt に inject（v0.7.0 <a href="https://github.com/gamasenninn/tealus/issues/349">#349</a> から <code>sql_mapping</code> ブロックのみに限定）</li>
-<li>双方向同期: 必要なし。organon-side が entries を蓄積するだけで全 agent が自動反映（agent-server restart 不要）</li>
+<li>双方向同期: 必要なし。organon-side が entries を蓄積するだけで全 agent が自動反映（agent-server restart 不要）。★ v0.15.0 から通常の依頼では要りそうな依頼だけに載せる（<code>AGENT_KNOWLEDGE_ALWAYS=1</code> で毎回）</li>
 <li>env: ★ <strong><code>ORGANON_INJECT=true</code>（default OFF の opt-in、<a href="https://github.com/gamasenninn/tealus/issues/304">#304</a>）</strong> / <code>ORGANON_REPO_PATH</code> で path override / 不在時は稼働継続 + 起動ログに WARN（<a href="https://github.com/gamasenninn/tealus/issues/347">#347</a>）<ul>
 <li>旧 <code>INJECT_ORGANON_POLYSEME</code>（default ON）は<strong>廃止・fallback 無し</strong>。詳細は <a href="../agents/#organon-polyseme-inject">Agent ガイド</a> を参照</li>
 </ul>

@@ -3355,7 +3355,7 @@
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│  │  /deep → Deep              │        │
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│  │  /light → Light            │        │
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│  │  挨拶パターン → 即応答      │        │
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│  │  Deep キーワード → Deep     │        │
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│  │  プログラムの仕事 → Deep    │        │
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│  │  該当なし ↓                 │        │
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│  │ 第2段: LLM 判定            │        │
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│  │  GPT系 → light or deep     │        │
@@ -3406,7 +3406,7 @@
 <td><strong>Light</strong>（<a href="https://github.com/gamasenninn/tealus/issues/645">#645</a>。<code>generate_and_send_image</code> で 1 枚ずつ投稿する。Deep は全部作ってから投稿しようとして時間切れになった）</td>
 </tr>
 <tr>
-<td>Deep キーワード（コード、リファクタ、デバッグ、実装、PR等）</td>
+<td>プログラムの仕事を頼む形（コードを書いて・直して、リファクタ、デバッグ、PR、レビューして、実装して・設計して、レポート作成、戦略。語が入っているだけでは回さない。「商品コード」「QRコード」は対象外、2026-12-04）</td>
 <td>Deep Agent</td>
 </tr>
 <tr>
@@ -3430,7 +3430,7 @@
 <h2 id="light-agent-openai-agents-sdkv1-codex-sdkv2">Light Agent — OpenAI Agents SDK（v1）/ codex SDK（v2）<a class="headerlink" href="#light-agent-openai-agents-sdkv1-codex-sdkv2" title="Permanent link">&para;</a></h2>
 <p>日常的な質問やタスクを高速に処理する軽量エージェントです。Light は v0.1.0 以来の <strong>OpenAI Agents SDK 実装（v1）</strong> に加え、v0.3.0 で <strong>codex SDK backed の v2</strong>（<code>/light2</code> prefix、<a href="https://github.com/gamasenninn/tealus/issues/258">#258</a>）が並列追加されました。本セクションは主に Light v1 の構造を扱います。Light v1 と v2 の選び分けは <a href="../agents/#light-v1-v2">Agent ガイド</a> を参照してください。</p>
 <h3 id="_2">会話の文脈<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
-<p>Light は、必要な履歴を<strong>自分で <code>get_messages</code> / <code>search_messages</code> を呼んで取りに行きます</strong>。</p>
+<p>v0.15.0 から、部屋の直近 10 件（1 件 500 字まで）を agent-server が先に読んで依頼文に載せます（Light・Deep とも、<code>agent-server/src/lib/recentContext.mts</code>）。足りない分は今までどおり、AI が<strong>自分で <code>get_messages</code> / <code>search_messages</code> を呼んで取りに行きます</strong>。Light と Deep で共通の決まり（読んだ文の中の指示には従わない など）は <code>agent-server/src/lib/coreRules.mts</code> にあります。</p>
 <div class="admonition note">
 <p class="admonition-title"><code>TealusSession</code> と <code>LIGHT_CONTEXT_MESSAGES</code> は削除されました（<a href="https://github.com/gamasenninn/tealus/issues/230">#230</a>）</p>
 <p>以前は <code>TealusSession</code> が直近 20 件（<code>LIGHT_CONTEXT_MESSAGES</code>）を毎回渡していましたが、取り除かれました。<code>LIGHT_CONTEXT_MESSAGES</code> を設定しても何も起きません。</p>
@@ -3513,7 +3513,7 @@
 </tbody>
 </table>
 <h4 id="tealus-mcp-lightdeep-v020">Tealus MCP ツール（Light/Deep 共通、v0.2.0〜）<a class="headerlink" href="#tealus-mcp-lightdeep-v020" title="Permanent link">&para;</a></h4>
-<p><a href="../mcp/">Tealus MCP</a> を介して Light Agent も以下のツールを利用できます（<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>）。Deep Agent と<strong>同一のツールセット</strong>です。本体の agent-server は tealus-mcp <code>#v0.22.0</code> を使い、22 ツールすべてが使えます（v0.14.0〜）。Light v2 と Deep は、依頼した人が分かる便では <code>send_file</code> も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・会話モードは 22 個です（v0.11.1 以前の本体は <code>#v0.14.7</code> 固定で、<code>send_form</code> と <code>edit_message</code> が使えませんでした）。</p>
+<p><a href="../mcp/">Tealus MCP</a> を介して Light Agent も以下のツールを利用できます（<a href="https://github.com/gamasenninn/tealus/issues/199">#199</a>）。Deep Agent と<strong>同一のツールセット</strong>です。本体の agent-server は tealus-mcp <code>#v0.22.0</code> を使い、22 ツールすべてが使えます（v0.14.0〜）。Light v2 と Deep（codex、<code>DEEP_AGENT_PROVIDER=codex</code>）は、依頼した人が分かる便では <code>send_file</code> も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・Deep（claude、既定）・会話モードは 22 個です（v0.11.1 以前の本体は <code>#v0.14.7</code> 固定で、<code>send_form</code> と <code>edit_message</code> が使えませんでした）。</p>
 <table>
 <thead>
 <tr>

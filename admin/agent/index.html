@@ -3171,12 +3171,12 @@
 <td>ゲスト招待時の権限チェック gap を fail-closed で塞ぐ</td>
 </tr>
 <tr>
-<td><strong><code>%委譲%</code> 構文 + 委譲権限 gate</strong>（<a href="https://github.com/gamasenninn/tealus/issues/295">#295</a> 連動、<code>592491f</code>）</td>
+<td><strong><code>%&lt;部屋名&gt;</code> 委譲構文 + 委譲権限 gate</strong>（<a href="https://github.com/gamasenninn/tealus/issues/295">#295</a> 連動、<code>592491f</code>）</td>
 <td>bot membership 確認 endpoint で <strong>委譲先メンバーシップを bot 単位で検証</strong>、未参加 room への委譲は拒否（cross-room delegation の権限境界）</td>
 </tr>
 </tbody>
 </table>
-<p>ゲストユーザは <strong>AI = 同僚</strong> 思想の外部 user 拡張、multi-agent dock 構想（<a href="https://github.com/gamasenninn/tealus/issues/275">#275</a>）の構造基盤。詳細は <a href="../../dev/agents/#delegation-syntax">Agent ガイド &gt; <code>%委譲%</code> syntax</a> も参照。</p>
+<p>ゲストユーザは <strong>AI = 同僚</strong> 思想の外部 user 拡張、multi-agent dock 構想（<a href="https://github.com/gamasenninn/tealus/issues/275">#275</a>）の構造基盤。詳細は <a href="../../dev/agents/#delegation-syntax">Agent ガイド &gt; <code>%&lt;部屋名&gt;</code> 委譲構文</a> も参照。</p>
 <h2 id="agent-server">Agent Server<a class="headerlink" href="#agent-server" title="Permanent link">&para;</a></h2>
 <p>Agent Server は Port 4000 で独立したExpressプロセスとして動作します。Tealus Server（Port 3000）からWebhookでメッセージを受信します。</p>
 <h2 id="_2">応答ルール<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>

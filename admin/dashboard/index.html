@@ -3012,7 +3012,7 @@
 <ul>
 <li><strong>概要</strong>: エージェント・ルーム・ユーザー・Webhook の数と、エージェントの応答の数（今日・今週・全部）・平均応答時間、ルーム別応答回数。★ ルームの数は、<strong>ログインした人が入っている部屋の数</strong>です（全体の数ではありません）</li>
 <li><strong>ルーム管理</strong>（<code>/system/rooms</code>、アシスタントが入っている部屋と、ログインした人が入っている部屋の一覧と個別設定。全部の部屋ではありません）は左の帯にはありません。URL で直接開きます</li>
-<li><strong>モニタリング</strong>: 「リアルタイム」（部屋ごとの AI の状態）・「応答ログ」・「サーバーログ」のタブ</li>
+<li><strong>モニタリング</strong>: 「リアルタイム」（部屋ごとの AI の状態）・「応答ログ」・「サーバーログ」（agent-server の記録）のタブ</li>
 </ul>
 <figure>
 <p><img alt="システムダッシュボードの概要。左に 概要・エージェント・モニタリング の帯、右にエージェント 22・ルーム 1・ユーザー 42・Webhook 2 のカード、エージェント統計 (今日の応答・今週の応答・全応答数・平均応答時間)、ルーム別応答回数の表 (部屋の名前はぼかしてある)" class="screenshot wide" src="../../images/screens/system-overview.png" />
@@ -3114,7 +3114,7 @@
 </tr>
 </tbody>
 </table>
-<p>右上の「グローバル設定」ボタンから、全エージェント共通の設定を開きます。タブは「<strong>基本設定</strong>」（道具の有効/無効・制限値・システムプロンプト、<code>settings.json</code>）・「<strong>MCP設定</strong>」（<code>mcp_config.json</code>）・「<strong>環境変数</strong>」（agent-server の環境変数。<strong>見るだけ</strong>で、変えるときは <code>agent-server/.env</code> を直接編集）の 3 つです。</p>
+<p>右上の「グローバル設定」ボタンから、全エージェント共通の設定を開きます。タブは「<strong>基本設定</strong>」（道具の有効/無効・制限値 = <code>settings.json</code>、システムプロンプト = <code>config/system_prompt.md</code>）・「<strong>MCP設定</strong>」（<code>mcp_config.json</code>）・「<strong>環境変数</strong>」（agent-server の環境変数。<strong>見るだけ</strong>で、変えるときは <code>agent-server/.env</code> を直接編集）の 3 つです。</p>
 <figure>
 <p><img alt="エージェント管理の一覧。表示名・ユーザーID・状態・作成日・ルーム設定の列。アシスタントの行に「ルーム 39」のボタン、ほかは「ルームなし」。右上に「グローバル設定」" class="screenshot wide" src="../../images/screens/system-agents.png" />
   </p>
