@@ -14,6 +14,8 @@ Tealus の内部アーキテクチャ、API仕様、拡張開発について説�
 - [Socket.IO イベント](socketio.md) — リアルタイム通信イベント
 - [Bot API / Webhook](bot-api.md) — 外部連携
 - [MCP Server](mcp.md) — AI連携のための MCP ツール
+- [Agent ガイド](agents.md) — Light / Deep の選び分けと Claude Code session（cc-tealus）
 - [CLI ツール](cli.md) — コマンドラインツール
 - [テスト](testing.md) — テストの実行方法
+- [E2E verification harness](e2e-harness.md) — Light / Deep の振る舞いをシナリオで確かめる
 - [コントリビューション](contributing.md) — 開発への参加方法

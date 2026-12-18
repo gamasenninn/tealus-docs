@@ -17,7 +17,7 @@ TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
 ```
 
 !!! note
-    Botユーザーは `users.is_bot = true` に設定してください。これによりBotからのメッセージがWebhookで無限ループしなくなります。機械（`is_bot`）には部屋のプッシュ通知を送りません（v0.12.0）。
+    Botユーザーは `users.is_bot = true` に設定してください。`is_bot` で変わるのは、部屋のプッシュ通知を送らない（v0.12.0）・機械専用の口（`/api/bot/tts-speak`・`tts-audio`・`status`・`heartbeat`、v0.15.0）を使える・部屋に招待されない、の 3 つです。Webhook のループは防ぎません。自作の受け手は、**自分の投稿（`sender.id` が自分）を無視**してください。
 
 ### テキストメッセージ送信
 
@@ -97,7 +97,7 @@ Tealusのイベントを外部HTTPエンドポイントに通知する機能で�
 
     経路ごとの一覧（配信・通知・webhook・リンクプレビュー）は本体の [07_投稿経路と付随処理.md](https://github.com/gamasenninn/tealus/blob/main/docs/07_投稿経路と付随処理.md) が正です。以前このページは「socket 経路だけ」と書いていましたが、古くなっていました。
 
-    この差は、**メッセージは投稿されているのにエージェントが起動しない**という形で表面化します。実際、汎用フォーム（[#336](https://github.com/gamasenninn/tealus/issues/336)）の実装時に同じ事故が起きました。クライアント側の送信経路は `sendRoomMessage` の 1 関数に集約され、「socket 優先 / REST フォールバック」がそこだけに存在する形になっています。
+    この差は、**メッセージは投稿されているのにエージェントが起動しない**という形で表面化します。実際、汎用フォーム（[#336](https://github.com/gamasenninn/tealus/issues/336)）の実装時に同じ事故が起きました。クライアント側の送信経路は `sendRoomMessage` の 1 関数に集約されています。送るのは Socket.IO だけで、受け取りの返事（ack）を待ちます。REST へのフォールバックはありません（REST の `POST /api/rooms/:id/messages` はスタンプだけ）。
 
 管理画面の「Webhook」タブから登録するか、APIで登録します。`room_id` を `NULL` にすると全ルームのイベントを受信します。
 

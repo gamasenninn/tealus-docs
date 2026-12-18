@@ -17,8 +17,8 @@ Agent Server (port 4000)
 ┌─────────────────────────────────────────┐
 │           Webhook Handler               │
 │                                         │
-│  botUserIds Set ← Bot? → スキップ       │
-│         ↓ (人間のメッセージのみ)         │
+│  botUserIds ← 自分の口座? → スキップ    │
+│         ↓ (自分以外の投稿)               │
 │                                         │
 │       Webhook Dispatcher                │
 │  roomQueues Map ← ルーム別キュー         │
@@ -60,8 +60,9 @@ Agent Server (port 4000)
 | `/deep` コマンド | Deep Agent |
 | `/light` コマンド | Light Agent（既定は **v2**、v0.4.0〜。`AGENT_LIGHT_BACKEND=v1` で v1） |
 | `/light2` コマンド（v0.3.0〜、[#258](https://github.com/gamasenninn/tealus/issues/258)） | v0.15.0 から `/light` の別名（`AGENT_LIGHT_BACKEND` の Light。それまでは Light Agent v2 を明示指定） |
-| 挨拶パターン（こんにちは、ありがとう等） | Router が直接応答 |
+| 挨拶**だけ**の文（こんにちは、ありがとう等。文末まで一致） | Router が直接応答（「お疲れ様です。昨日の売上を教えて」のような依頼は対象外） |
 | ★ **読んでまとめる依頼**（議事録・要約・まとめて・一覧に・整理して） | **Light**（Deep キーワードより先に見る、[#567](https://github.com/gamasenninn/tealus/issues/567)。以前は「動画から議事録」などが Deep に回っていた） |
+| ★ **画像を作る依頼**（画像・イラスト・スタンプ・アイコン・ロゴ・絵 を 作／生成／描） | **Light**（[#645](https://github.com/gamasenninn/tealus/issues/645)。`generate_and_send_image` で 1 枚ずつ投稿する。Deep は全部作ってから投稿しようとして時間切れになった） |
 | Deep キーワード（コード、リファクタ、デバッグ、実装、PR等） | Deep Agent |
 | 該当なし | 第2段へ |
 
@@ -118,7 +119,7 @@ Light は、必要な履歴を**自分で `get_messages` / `search_messages` を
 
 #### Tealus MCP ツール（Light/Deep 共通、v0.2.0〜）
 
-[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.22.0` を使い、22 ツールすべてが使えます（v0.14.0〜。`send_file` は出しません）（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
+[Tealus MCP](mcp.md) を介して Light Agent も以下のツールを利用できます（[#199](https://github.com/gamasenninn/tealus/issues/199)）。Deep Agent と**同一のツールセット**です。本体の agent-server は tealus-mcp `#v0.22.0` を使い、22 ツールすべてが使えます（v0.14.0〜）。Light v2 と Deep は、依頼した人が分かる便では `send_file` も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・会話モードは 22 個です（v0.11.1 以前の本体は `#v0.14.7` 固定で、`send_form` と `edit_message` が使えませんでした）。
 
 | ツール名 | 説明 |
 |---|---|
@@ -129,6 +130,7 @@ Light は、必要な履歴を**自分で `get_messages` / `search_messages` を
 | `send_form` | 回答フォームを投稿（tealus-mcp v0.14.8、本体 v0.6.0 [#336](https://github.com/gamasenninn/tealus/issues/336)。`reply_mention` で回答が `@cc-<project>` を起動） |
 | `get_messages` | メッセージ履歴取得 |
 | `get_message_media` | メディア取得（画像はAIが直接視認、音声は文字起こし優先、v0.14.1 で image 判定を mime_type ベースに緩和） |
+| `edit_message` | 自分の投稿を編集（全文の置き換え・部分置換。会話モードでは既定で外す） |
 | `get_message_edit_history` | メッセージ編集履歴を取得（text edits + voice/video transcription versions、v0.14.0） |
 | `read_document` | 添付 PDF / DOCX / XLSX / Markdown / Plain Text / CSV を text 化（v0.8.0〜、v0.9.0 で Gemini Vision fallback、v0.13.1 で text/* mime 対応） |
 | `transcribe_media` | 動画/音声メッセージを文字起こし（v0.13.0、`get_message_media` の 10MB 上限を回避） |
@@ -148,20 +150,20 @@ Light は、必要な履歴を**自分で `get_messages` / `search_messages` を
 
 ### Tealus MCP 統合（Light/Deep 共通）
 
-v0.1.x までは MCP は Deep Agent 専用でしたが、`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` により Light Agent にも programmatic に MCP を注入する仕組みが追加されました。
+v0.1.x までは MCP は Deep Agent 専用でしたが、`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` により Light Agent にも programmatic に MCP を注入する仕組みが追加されました。★ 今この共有プロセスを使うのは **Light v1 だけ**です。Light v2・Deep は依頼ごとに自分の tealus-mcp（`#v0.22.0`）を起こし、依頼ごとの中継を通ります（v0.12.0〜）。
 
 ```
 agent-server 起動時
   ├─ TEALUS_BOT_ID / TEALUS_BOT_PASS が config に存在?（子の tealus-mcp には TEALUS_USER_ID / TEALUS_PASSWORD として渡す）
-  │    └─ Yes: MCPServerStdio で `npx -y github:gamasenninn/tealus-mcp` を spawn
-  │           → Light/Deep 両 Agent が同じ MCP プロセスを共有
+  │    └─ Yes: MCPServerStdio で `npx -y github:gamasenninn/tealus-mcp#v0.22.0` を spawn
+  │           → Light v1 が使う（Light v2・Deep は依頼ごとに別に起こす）
   └─ No: MCP なしで起動（ローカルツールのみ）
 ```
 
 この設計により:
 
 - **外部クライアント（Claude Code 等）と本番 AI が同一ツールセット**で動作 — 開発体験と本番挙動が乖離しない
-- **MCP プロセスは Light/Deep で共有** — リソース効率がよく、起動オーバーヘッドが 1 回で済む
+- **共有の MCP プロセスは Light v1 だけ** — Light v2・Deep は依頼した人の部屋に絞るため、依頼ごとに起こす
 - **環境変数の有無で自動切替** — 認証情報を渡さない構成では従来通り MCP なしで動作
 
 ## Deep Agent — Claude Code CLI
@@ -229,7 +231,7 @@ v0.12.0 から、待っている間は「順番待ちです。前に N 件あり
 
 ### 無限ループ防止
 
-`botUserIds`（Set）に Bot ユーザー ID を保持し、Webhook 受信時に送信者をチェックします。Bot からのメッセージは即座にスキップされ、Bot 同士の無限応答ループを防止します。
+`botUserIds`（Set）に**アシスタント自身の口座の ID** を保持し、Webhook 受信時に送信者をチェックします。自分の投稿は即座にスキップされ、自分の返事に答え続けるループを防ぎます。ほかの機械の口座の投稿は対象です（`is_bot` は見ていません）。
 
 ### 対応イベント
 
@@ -263,7 +265,6 @@ speakMessage() → queue に追加
               音声合成（Aivis / OpenAI / Gemini）
                     ↓
               server へ渡して URL を配信
-              （legacy: ffmpeg → RTP 送信）
                     ↓
               isProcessing = false
               → キューに次があれば再度 processQueue()
@@ -305,7 +306,7 @@ speakMessage() → queue に追加
 
 ### 声は人格の一部
 
-Tealus ではプロンプト（性格・口調）と音声モデル（声）を `room_settings.json` で統合管理します。
+Tealus ではプロンプト（性格・口調）と音声モデル（声）をルームごとに管理します。プロンプトは Light が `light_prompt.md`、Deep が `CLAUDE.md`、声は `room_settings.json` です（どれもルームの設定の置き場）。
 
 - ルームごとに異なるエージェントの人格を定義
 - 「丁寧な敬語で話すアシスタント」には落ち着いた声を

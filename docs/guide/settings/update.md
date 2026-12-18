@@ -26,7 +26,7 @@ v0.7.0（[#355](https://github.com/gamasenninn/tealus/issues/355) / [#356](https
 
 
 <figure markdown>
-  ![設定画面のいちばん下。「キャッシュクリア&リロード」「ログアウト」のボタンと、その下に「build 2026-12-01 13:45 a3eed0e0」](../../images/screens/settings-bottom.png){ .screenshot }
+  ![設定画面のいちばん下。「キャッシュクリア＆リロード」「ログアウト」のボタンと、その下に「build 2026-12-01 13:45 a3eed0e0」](../../images/screens/settings-bottom.png){ .screenshot }
   <figcaption>いちばん下の「build …」がビルド ID（日時とコミットの印）</figcaption>
 </figure>
 
@@ -34,7 +34,7 @@ v0.7.0（[#355](https://github.com/gamasenninn/tealus/issues/355) / [#356](https
 
 ## それでも更新されないとき
 
-設定画面の **「キャッシュをクリア」** を実行してください。保存された古いファイルを捨てて読み込み直します。
+設定画面の **「キャッシュクリア＆リロード」** を押してください。保存された古いファイルを捨てて読み込み直します。
 
 PWA として使っている場合は、**アプリをいったん閉じてから開き直す**のも有効です。
 

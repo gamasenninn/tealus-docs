@@ -18,7 +18,7 @@ Tealus の Bot API を MCP（Model Context Protocol）ツールとしてラッ�
 !!! note "本体の AI エージェントが使う版"
     本体の agent-server（Light v2 / Deep / 会話モード）は tealus-mcp を **`#v0.22.0`** に固定して起動します（本体 v0.14.0〜。v0.13.0 は `#v0.20.0`、v0.12.0 は `#v0.17.0`）。版は `agent-server/src/lib/mcpPackages.mts` の `TEALUS_MCP_PACKAGE` の 1 か所で決まります。版が上がったあとの最初の起動は npx の取得で遅いので、先に `npx -y github:gamasenninn/tealus-mcp#v0.22.0 < /dev/null`（PowerShell 5.1 は `cmd /c "npx -y github:gamasenninn/tealus-mcp#v0.22.0 < NUL"`）を**最後まで** 1 回流してください（途中で打ち切るとキャッシュが欠けたまま残り、道具が全部つながりません）。
 
-    以前（本体 v0.11.1 まで）は `#v0.14.7` に固定されていて、**本体のエージェントからは `send_form` と `edit_message` が見えませんでした**。v0.16.1 は検索の `since` / `until` の時間帯の説明を、v0.17.0 は道具の説明（見つけた投稿の全文の取り方・`get_messages` の 100 件の上限）と `search_messages` の `type` の `file` / `form` を足した版です（道具の数は 19 のまま）。v0.18.0 は `send_file`（既定では出ない）、v0.19.0 はタスクの道具 3 つ、v0.20.0 はタスクの期限を足した版です。v0.21.0 は道具の説明を本体の振る舞いに合わせ（`edit_message` の部分置換は本文そのもの `text_content` を元にする・画像の種類を中身から決める・`transcribe_media` は音声メッセージと動画だけ）、v0.22.0 は `list_tasks` の `shared: true` と、道に入れる ID（`room_id`・`message_id`・`task_id`）の形の確かめを足しました。道具の数は 22 のままです。本体の agent-server は `TEALUS_FILE_ROOT` を設定しないので、アシスタントに見えるのは 22 個です（誰でも話しかけられる AI にファイルの添付を許さないため）。
+    以前（本体 v0.11.1 まで）は `#v0.14.7` に固定されていて、**本体のエージェントからは `send_form` と `edit_message` が見えませんでした**。v0.16.1 は検索の `since` / `until` の時間帯の説明を、v0.17.0 は道具の説明（見つけた投稿の全文の取り方・`get_messages` の 100 件の上限）と `search_messages` の `type` の `file` / `form` を足した版です（道具の数は 19 のまま）。v0.18.0 は `send_file`（既定では出ない）、v0.19.0 はタスクの道具 3 つ、v0.20.0 はタスクの期限を足した版です。v0.21.0 は道具の説明を本体の振る舞いに合わせ（`edit_message` の部分置換は本文そのもの `text_content` を元にする・画像の種類を中身から決める・`transcribe_media` は音声メッセージと動画だけ）、v0.22.0 は `list_tasks` の `shared: true` と、道に入れる ID（`room_id`・`message_id`・`task_id`）の形の確かめを足しました。道具の数は 22 のままです。本体の agent-server は、Light v2 と Deep で依頼した人が分かる便だけ `TEALUS_FILE_ROOT` に**その部屋の作業場所**を渡すので、そのときは `send_file` も出て 23 個です（v0.15.0。添付できるのはその作業場所の中の、成果物の種類のファイルだけ）。Light v1・会話モードは 22 個です。
 
     また、pin を上げたあと **Claude Code をフル再起動**（プロセスごと）しないと反映されません。in-app reload や `/mcp` 再接続では **stdio 子プロセスが生き残り、`npx` が再解決されない**ためです。ref 無し（`github:gamasenninn/tealus-mcp` = HEAD 追従）の場合はフル再起動だけで反映されます。
 
@@ -155,11 +155,11 @@ HTTP transport は **JWT auth** を必須とし、`JWT_SECRET` を **Tealus 本�
 | **mention 通知 wake-up**（Inbound） | ★ **v0.8.0 から HTTP でも届く**（`/agent-api/cc-queue/stream`、[#214](https://github.com/gamasenninn/tealus/issues/214)）。受け取りは `listen-tealus` skill の http mode、手順は本体の [setup-cc-remote.md](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-remote.md) |
 | **stdio との関係** | stdio は v0.12.0+ でも維持、既存採用者環境は無変更。HTTP は `--transport=http` flag + JWT_SECRET 設定で opt-in |
 
-cross-machine 構成で **HTTP + cc-tealus stdio bridge 併用** が当面の現実解です。
+★ ここまでは v0.12.0〜v0.14.x の記録です。本体の `/mcp` 中継は v0.15.0 で消えたので、今の別マシン構成は **stdio + 外から届く `TEALUS_API_URL`** と、受け取りの http mode の組み合わせです。
 
 ### 採用者向け詳細手順
 
-step-by-step は本体 repo の **[`setup-cc-tealus-bridge.md`](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-tealus-bridge.md) のステップ 5A** に集約しています（HTTP server 起動 / `/mcp` proxy 動作確認 / JWT 発行 / `~/.claude.json` url-based entry 追加 / 動作確認）。
+以前は本体 repo の [`setup-cc-tealus-bridge.md`](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-tealus-bridge.md) のステップ 5A に HTTP の手順がありましたが、v0.15.0 で消えました（今は「(消した) HTTP transport」の見出しだけ）。別マシンの手順は本体の [setup-cc-remote.md](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-remote.md) です。
 
 採用者向けの選び分け概念紹介は [Claude Code 連携](../guide/integration/claude-code.md) を参照してください。
 

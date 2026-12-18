@@ -1,23 +1,23 @@
 # AIエージェント設定
 
-Tealus の agent-server は「**メッセージ → 適切な処理者へ dispatch**」する hub として機能し、3 種類の処理者に振り分けます（v0.2.2〜「AI 班 dispatcher」化、[#213](https://github.com/gamasenninn/tealus/issues/213)）。
+Tealus の agent-server は、受け取った投稿を Router で **Light / Deep** に振り分けて答えます。`@cc-{班}`（AI のセッションを起こす便）の受け付けは、v0.15.0 から**本体（server）だけ**がします（agent-server が止まっていても届きます。[Agent ガイド > 受け付けは本体が持つ](../dev/agents.md#cc-intake)）。
 
 ## アーキテクチャ概要
 
 ```
-[外部 channel]                    [Tealus 本体]
+[外部 channel]                    [Tealus 本体（server）]
   LINE Official Account ──webhook──┐
                                    ▼
                           ユーザーメッセージ
-                                   ↓
-                          Router（gpt-5.4-mini）
-  ├── 日常タスク（/light）        → Light Agent（default v2、AGENT_LIGHT_BACKEND env で v1/v2 切替、v0.4.0〜）
-  ├── /light2（v0.15.0 から /light の別名）
-  ├── 複雑タスク（/deep）         → Deep Agent（DEEP_AGENT_PROVIDER で Claude Code CLI / Codex CLI 切替、v0.3.0〜）
-  ├── @cc-{project}              → Claude Code session（cc-tealus、v0.2.2〜）
-  └── @{alias}（cc-aliases.json）→ Claude Code session
-                                   ↓
-                          Bot API → Tealus チャット
+            ┌──────────────────────┴──────────────────────┐
+            │ 本体が受ける（v0.15.0〜）                       │ webhook → agent-server
+            ▼                                              ▼
+  @cc-{班} / @{alias}（server/config/cc-aliases.json）   Router（gpt-5.4-mini）
+    → 受け箱 ~/.tealus/cc-queue/{班}.jsonl              ├── 日常タスク（/light）→ Light Agent（default v2、AGENT_LIGHT_BACKEND で v1/v2）
+    → Claude Code session（cc-tealus）                   ├── /light2（v0.15.0 から /light の別名）
+                                                         └── 複雑タスク（/deep）→ Deep Agent（DEEP_AGENT_PROVIDER で Claude Code CLI / Codex CLI）
+                                                                  ↓
+                                                          Bot API → Tealus チャット
 ```
 
 | エージェント | 実装基盤 | 用途 |
@@ -37,7 +37,7 @@ Tealus の agent-server は「**メッセージ → 適切な処理者へ dispat
 
     ```bash
     cd agent-server
-    npm install        # codex-sdk 0.162.1 が入る
+    npm install        # v0.11.0 当時は codex-sdk 0.162.1、v0.15.0 では 0.177.4 が入る
     # .env で AGENT_DEEP_CODEX_MODEL を指定している場合は gpt-5.6-sol に
     ```
 
@@ -116,8 +116,9 @@ Agent Server は Port 4000 で独立したExpressプロセスとして動作し�
 `agent-server/config/settings.json` でグローバル設定を管理します。
 
 - ツールの有効/無効
-- 最大ターン数（`maxTurns`）
-- システムプロンプト（`system_prompt`）
+- 最大ターン数（`max_turns`）
+
+システムプロンプトは settings.json ではなく、別のファイル `agent-server/config/system_prompt.md` です（無ければ同梱の `default_system_prompt.md`）。
 
 ### MCP設定 {#mcp-settings}
 
@@ -165,7 +166,7 @@ Agent Server は Port 4000 で独立したExpressプロセスとして動作し�
 
 ## 無限ループ防止
 
-Webhook受信時に `sender.is_bot` を確認し、Botからのメッセージは無視します。これによりBot同士の無限応答ループを防止します。
+Webhook 受信時に、送り主が**アシスタント自身の口座**なら無視します（`agent-server/src/webhook/handler.mts`）。これで自分の返事に自分で答え続けるループを防ぎます。ほかの機械の口座（各班の投稿など）の投稿は対象になります。以前このページは「`sender.is_bot` を見て Bot の投稿を全部無視する」と書いていましたが、実装は自分の口座だけを見ています。
 
 ## TTS 読み上げ（音声合成）
 

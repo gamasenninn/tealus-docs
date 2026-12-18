@@ -43,9 +43,9 @@ v0.1.x（[#188](https://github.com/gamasenninn/tealus/issues/188)）から、ser
 
 | 構成 | 起動コマンド | 含まれるサービス | 対応OS |
 |---|---|---|---|
-| 開発（DB のみ） | `docker-compose up -d` | postgres / postgres-test | Mac / Windows / Linux |
+| 開発（DB のみ） | `docker-compose up -d` | postgres / postgres_test | Mac / Windows / Linux |
 | **フル**（server + agent 含む） | `docker-compose -f docker-compose.full.yml up -d` | 上記 + server:3000 + agent-server:4000 | Mac / Windows / Linux |
-| + RTC（通話・legacy TTS） | `docker-compose -f docker-compose.full.yml -f docker-compose.rtc.yml up -d` | 上記 + rtc-server:3100 | **Linux のみ** |
+| + RTC（通話・トランシーバー） | `docker-compose -f docker-compose.full.yml -f docker-compose.rtc.yml up -d` | 上記 + rtc-server:3100 | **Linux のみ** |
 
 !!! warning "★ コードを更新したら `--build` が要ります"
     `docker-compose ... up -d` だけでは**イメージが作り直されず、古いコードのまま起動します**（[#558](https://github.com/gamasenninn/tealus/issues/558)）。更新時は `up -d --build` を使ってください。
@@ -129,7 +129,9 @@ cp server/.env.example server/.env
 npx web-push generate-vapid-keys
 ```
 
-### 全環境変数一覧 {#all-env}
+### 主な環境変数 {#all-env}
+
+本体（server）が読む主なものです。**全部は `server/.env.example`** にあります（LINE 連携の `LINE_*` は [LINE Bridge 連携](../guide/integration/line-bridge.md)、スタンプの `STAMP_*`、文字起こしの `STT_*` の細かい設定なども、そちらに説明があります）。
 
 !!! danger "本番運用前の必須変更"
     下表の **「開発用デフォルト」列は localhost 検証用の値** です。**本番ではすべて固有の値に置換してください**。特に `JWT_SECRET` / `DB_PASSWORD` を未変更のまま外部公開した場合、トークン偽造や DB 侵入の対象になります。
@@ -165,7 +167,10 @@ npx web-push generate-vapid-keys
 | `APP_PASS_KEY_DIR` | `~/.tealus/app-pass` | アプリの通行証と「Tealus でログイン」の鍵 `<ホスト名>.key`（16 進 1 行、32 バイト以上）の置き場。鍵を置かなければどちらも出ません（v0.12.0、[アプリの通行証](app-pass.md#key-file)） |
 | `APP_LOGIN_TARGETS` | 空（だれにも出さない） | 「Tealus でログイン」を出してよい相手と戻り先。相手の origin と戻り先のパスを縦棒でつなぎ、カンマで並べる（書き方は [アプリの通行証 > 相手と戻り先](app-pass.md#login-targets)）。崩れた行は黙って捨てる。変えたら再起動（[#648](https://github.com/gamasenninn/tealus/issues/648)） |
 | `PUSH_STALE_DAYS` | 30 | この日数のあいだ端末から登録し直されないプッシュの宛先を、1 日ごとに外す（印だけ。開き直せば戻る。その人のいちばん新しい有効な宛先は外さない。v0.12.0） |
-| `PUSH_INACTIVE_DELETE_DAYS` | 90 | 無効になってからこの日数たったプッシュの宛先の行を、毎日消す（`.env.example` には載っていません。v0.12.0） |
+| `PUSH_INACTIVE_DELETE_DAYS` | 90 | 無効になってからこの日数たったプッシュの宛先の行を、毎日消す（v0.12.0） |
+| `TEALUS_LOG_DIR` | `server/logs` | 本体の記録の置き場 |
+| `APP_TIMEZONE` | `Asia/Tokyo` | 履歴の API が添える `created_at_local` の時間帯（[#485](https://github.com/gamasenninn/tealus/issues/485)。AI が UTC を書き写さないため） |
+| `CC_QUEUE_DIR` / `CC_ALIASES_FILE` | `~/.tealus/cc-queue` / `server/config/cc-aliases.json` | `@cc-` の受け箱の置き場と、別名の設定ファイル（v0.15.0 から本体だけが読む） |
 | `LINE_IMAGESET_MAX_WAIT_MS` | 300000 | 同じ束ねの**最初の 1 枚から**の上限（5 分）。画像が届き続けても、ここで区切って投稿する（[#552](https://github.com/gamasenninn/tealus/issues/552)） |
 
 ### DBマイグレーション
@@ -418,7 +423,7 @@ NAS 上で運用する場合、所有ドメイン（例: `your-domain.example`�
 |---|---|---|
 | `app.your-domain.example` | Tealus PWA | localhost:3000 |
 | （不要） | ダッシュボード | 本番は server が `/system` で配信（`app.…/system`）。`localhost:5174` は開発用の dev server |
-| `api.your-domain.example` | Agent Server | localhost:4000 |
+| （不要） | Agent Server | 本体が `/agent-api` で中継するので、4000 を外へ出す必要はありません |
 
 Cloudflare Free プランでも SSL 自動発行・基本的な DDoS 緩和・CDN・オリジン IP 隠蔽が利用できますが、**業務利用では帯域・WAF ルール・Bot 対策など要件に応じて Pro / Business プランを検討**してください。
 

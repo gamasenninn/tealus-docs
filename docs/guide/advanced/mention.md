@@ -32,9 +32,9 @@ PC で、**アシスタントのいる部屋の入力欄が空のときに `/` �
 
 ### `cc-proj` 仮想ユーザー（v0.2.3〜、[#253](https://github.com/gamasenninn/tealus/issues/253)）
 
-メンション picker には、Bot メンバー以外に **`@cc-{project}` 形式の仮想ユーザー**が候補として表示されます。Tealus 上のメッセージから採用者の手元 [Claude Code session（cc-tealus）](../../dev/agents.md#claude-code-session-cc-tealus) を呼び出すための mention で、実体は agent-server の dispatcher が file beacon に追記して Claude Code 側を sub-second で wake する仕組みです。
+メンション picker には、Bot メンバー以外に **`@cc-{project}` 形式の仮想ユーザー**が候補として表示されます。Tealus 上のメッセージから採用者の手元 [Claude Code session（cc-tealus）](../../dev/agents.md#claude-code-session-cc-tealus) を呼び出すための mention で、実体は**本体（server）**が受け箱（`~/.tealus/cc-queue/{班}.jsonl`）に追記し、Claude Code 側がそれを見て起きる仕組みです（v0.15.0 から受け付けは本体だけ。agent-server が止まっていても届きます）。
 
-`agent-server/config/cc-aliases.json` で alias を設定すれば、`@Claude` のような自然な mention 名でも同じ session に routing できます（[#263](https://github.com/gamasenninn/tealus/issues/263)、設定方法は [Agent ガイド](../../dev/agents.md#cc-aliases-json) を参照）。
+`server/config/cc-aliases.json`（本体の側。v0.15.0 から agent-server 側のファイルは読みません）で alias を設定すれば、`@Claude` のような自然な mention 名でも同じ session に routing できます（[#263](https://github.com/gamasenninn/tealus/issues/263)、設定方法は [Agent ガイド](../../dev/agents.md#cc-aliases-json) を参照）。
 
 !!! danger "★ `@cc-…` は「1 行目の行頭に、飾らずに」書いてください"
     `@cc-{project}` が相手を起こすのは、**投稿の 1 行目の先頭に、そのまま書いたとき**です（[#393](https://github.com/gamasenninn/tealus/issues/393) / [#450](https://github.com/gamasenninn/tealus/issues/450)）。次の書き方は**起こしません**:

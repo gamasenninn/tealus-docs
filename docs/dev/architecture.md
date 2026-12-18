@@ -7,7 +7,7 @@
 Phase 4 中盤 (2026-05) の構成図。Light v1 / Light v2 (codex SDK backed) / Deep agent の 3 tier、cc-tealus bridge、HTTP transport (cross-machine 構成、`/mcp` proxy) を含む完成 phase。詳細な component 説明は本 page 以降を参照。★ 図の `/mcp` proxy（HTTP transport の中継）は v0.15.0 で消えました（今は stdio + `TEALUS_API_URL` でつなぐ。[MCP Server](mcp.md)）。
 
 !!! note "図は 2026-05 時点のスナップショットです"
-    サービス構成そのものは現在も同じですが、図中の細部にはその後変わったものがあります。**MCP ツールは 19**（tealus-mcp v0.15.0 以降、[MCP Server](mcp.md)）、**コードは全レイヤー TypeScript 化**され `.mts` を直接実行する構成（下記「実行モデル」）、**画像生成は `gpt-image-1`** です。
+    サービス構成そのものは現在も同じですが、図中の細部にはその後変わったものがあります。**MCP ツールは 22**（tealus-mcp v0.19.0 以降、[MCP Server](mcp.md)）、**コードは全レイヤー TypeScript 化**され `.mts` を直接実行する構成（下記「実行モデル」）、**画像生成は `gpt-image-1`** です。
 
 ## Tealus ↔ organon 接続層（v0.3.0〜）
 
@@ -111,7 +111,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 
 | ディレクトリ | 役割 |
 |---|---|
-| `routes/` | REST APIルート定義（21 ファイル ＋ `routes/admin/` 10 ファイル） |
+| `routes/` | REST APIルート定義（24 ファイル ＋ `routes/admin/` 10 ファイル） |
 | `socket/handlers/` | Socket.IOイベントハンドラ（message・read・typing・call） |
 | `middleware/` | JWT認証・ファイルアップロード |
 | `services/` | プッシュ通知・サムネイル生成等のビジネスロジック |
@@ -212,7 +212,7 @@ TTS_PROVIDER=browser: 合成せず POST /api/bot/tts-speak → Socket.IO `tts:sp
 |---|---|
 | rtc-server 不要 | Mac / Windows ホストでも追加サービスなしで動作 |
 | ホスト制約なし | mediasoup の C++ 拡張ビルドが不要 |
-| 実装が単純 | Socket.IO の binary 送信機能をそのまま利用 |
+| 実装が単純 | Socket.IO では URL を配るだけ（各端末が音声を取りに行く） |
 | 音量補正が柔軟 | Web Audio API GainNode で `<audio>.volume` の上限 1.0 を超える音量に対応（[#198](https://github.com/gamasenninn/tealus/issues/198)） |
 
 ## 本体の設計書

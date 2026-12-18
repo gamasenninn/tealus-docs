@@ -1,6 +1,6 @@
 # API リファレンス
 
-すべてのAPIエンドポイントの一覧です。認証が必要なエンドポイントは `Authorization: Bearer <JWT>` ヘッダが必要です。
+本体（server）の API の一覧です。認証が必要なエンドポイントは `Authorization: Bearer <JWT>` ヘッダが必要です。`@cc-` の受け箱の口（`/agent-api/cc-queue/*`）は [Agent ガイド > 受け付けは本体が持つ](agents.md#cc-intake)、LINE の webhook は [LINE Bridge 連携](../guide/integration/line-bridge.md) を見てください。
 
 ## 共通仕様
 
@@ -60,13 +60,15 @@ curl -X POST http://localhost:3000/api/auth/login \
 }
 ```
 
-#### メッセージ送信
+#### メッセージ送信（Bot から）
+
+人の画面は投稿を Socket.IO の `message:send` で送ります。REST の `POST /api/rooms/:id/messages` はスタンプだけを受けます（v0.15.0）。機械の口座から文を投稿するときは Bot API を使います（[Bot API](bot-api.md)）。
 
 ```bash
-curl -X POST http://localhost:3000/api/rooms/{roomId}/messages \
+curl -X POST http://localhost:3000/api/bot/push \
   -H "Authorization: Bearer <JWT>" \
   -H "Content-Type: application/json" \
-  -d '{"content":"こんにちは","type":"text"}'
+  -d '{"room_id":"<roomId>","content":"こんにちは"}'
 ```
 
 #### メッセージ取得（ページネーション）
@@ -176,9 +178,11 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 
 | メソッド | パス | 説明 | 認証 |
 |---|---|---|---|
-| — | `/api/tags` | グローバルタグ操作 | 必要 |
-| — | `/api/rooms/:id/tags` | ルームタグ管理 | 必要 |
-| — | `/api/messages/:id/tags` | メッセージタグ付け | 必要 |
+| GET | `/api/tags/all` | 全部の部屋のタグ | 必要 |
+| GET / POST | `/api/rooms/:id/tags` | ルームのタグの一覧・作成（ほかに `GET /suggest`・`GET /todo`） | 必要 |
+| DELETE | `/api/rooms/:id/tags/:tagId` | ルームのタグの削除（作った人・部屋の管理者・システム管理者） | 必要 |
+| GET / POST | `/api/messages/:id/tags` | メッセージのタグの一覧・付ける | 必要 |
+| PATCH / DELETE | `/api/messages/:id/tags/:tagId` | 完了の切り替え・外す | 必要 |
 
 ## スタンプ
 
@@ -208,7 +212,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 
 ## モニター画面（v0.15.0）
 
-[モニター画面](../guide/advanced/monitor.md)（[#693](https://github.com/gamasenninn/tealus/issues/693)、本体 docs/19）の口です。**読むだけ**で、見える範囲はチャットと同じ（入っている部屋だけ・1 対 1 は出さない・`hide_from_monitor` の部屋は出さない。管理者も同じ）。
+[モニター画面](../guide/advanced/monitor.md)（[#693](https://github.com/gamasenninn/tealus/issues/693)、本体 docs/19）の口です。**読むだけ**で、★ **社内の人だけ**（ゲストは 403）。見える範囲はチャットと同じ（入っている部屋だけ・1 対 1 は出さない・`hide_from_monitor` の部屋は出さない。管理者も同じ）。
 
 | メソッド | パス | 説明 | 認証 |
 |---|---|---|---|
@@ -216,7 +220,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | GET | `/api/monitor/recent` | 流れの行（新しい投稿） | 必要 |
 | GET | `/api/monitor/context/:messageId` | 選んだ投稿の前後（会話の窓） | 必要 |
 | GET | `/api/monitor/rooms` | 流れに出る部屋 | 必要 |
-| GET | `/api/monitor/posts` | 日ごとの投稿の数（カードの詳細の棒グラフ） | 必要 |
+| GET | `/api/monitor/posts?range=3m\|6m\|1y` | 投稿の数の棒グラフ（`range` は必須。`3m`・`6m` は週ごと、`1y` は月ごと。返すのは `{ range, unit, bars }`） | 必要 |
 | GET | `/api/monitor/terms` | 言葉のつながりの図の辞書（`MONITOR_TERMS_DIR` を置いたときだけ） | 必要 |
 
 ## タスク一覧

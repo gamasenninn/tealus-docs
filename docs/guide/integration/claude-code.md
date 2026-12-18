@@ -25,23 +25,23 @@ Claude Code（または Cursor 等の MCP クライアント）から **Tealus �
 
 ### Inbound — Tealus → Claude Code（cc-tealus bridge）
 
-Tealus 上で `@cc-{project}` / `@Claude` mention を投げると、採用者の手元の Claude Code session が **sub-second で wake up** して応答します（file beacon + Monitor 経路）。
+Tealus 上で `@cc-{project}` / `@Claude` mention を投げると、採用者の手元の Claude Code session が起こされて応答します（本体が受け箱に書き、Monitor か配達役で受け取る）。
 
 !!! danger "★ mention は 1 行目の行頭に、飾らずに"
     文中に置いたり `**@cc-x**` のように飾ったりすると**起こしません**。送った側は気づけません。複数の班へは 1 行目にスペース区切りで（5 班まで）。詳しくは [メンション](../advanced/mention.md) を参照してください。
 
-- 受け取り方は Monitor のほかに、herdr の中のセッションへ**配達役**が届ける形もあります（v0.13.0、[配達役](../../dev/agents.md#courier)）。受け付けを本体に移せば、agent-server が止まっていても届きます（[`CC_INTAKE=server`](../../dev/agents.md#cc-intake)）
+- 受け取り方は Monitor のほかに、herdr の中のセッションへ**配達役**が届ける形もあります（v0.13.0、[配達役](../../dev/agents.md#courier)）。v0.15.0 から受け付けは設定によらず本体がするので、agent-server が止まっていても届きます（`CC_INTAKE` は要りません。[受け付けは本体が持つ](../../dev/agents.md#cc-intake)）
 - 詳細仕様: [Agent ガイド > Claude Code session（cc-tealus）](../../dev/agents.md#claude-code-session-cc-tealus)
 - alias 設定: [`cc-aliases.json`](../../dev/agents.md#cc-aliases-json)（`@Claude` 等の自然な mention 名を routing）
 
-## Transport の選び分け — stdio default / HTTP optional
+## Transport — stdio（別マシンも stdio + `TEALUS_API_URL`）
 
-tealus-mcp は **2 つの transport** を提供します（v0.12.0+、[tealus #264](https://github.com/gamasenninn/tealus/issues/264) Phase 1 alpha）。
+tealus-mcp は v0.12.0 で HTTP の transport も足しましたが（[tealus #264](https://github.com/gamasenninn/tealus/issues/264) Phase 1 alpha）、**本体の `/mcp` 中継は v0.15.0 で消えた**ので、今は **stdio だけ**を使います。別マシンの Claude Code も stdio で、`TEALUS_API_URL` に外から届く本体の URL を入れます（本体の [setup-cc-remote.md](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-remote.md)）。
 
 | transport | 用途 | 構成 | 認証 |
 |-----------|------|------|------|
 | **stdio**（default、v0.2.0+） | **同一マシン** で Tealus と Claude Code を動かす一般的な構成 | Claude Code が `npx` で tealus-mcp を child process spawn | env (`TEALUS_USER_ID` / `TEALUS_PASSWORD`) |
-| **HTTP**（opt-in、v0.12.0+） | **cross-machine 構成** — Tealus サーバと Claude Code が別マシン | Tealus 本体側で tealus-mcp を HTTP server として常駐、Claude Code は URL で接続 | JWT (`JWT_SECRET` を 3 process で共有) |
+| ~~HTTP~~（v0.12.0〜v0.14.x） | ★ v0.15.0 で本体の中継が消え、使えません | — | — |
 
 ### stdio の典型ユースケース
 
@@ -95,21 +95,19 @@ tealus-mcp は **2 つの transport** を提供します（v0.12.0+、[tealus #2
 
 ## どちらを使うべきか
 
-| 状況 | 推奨 transport |
+| 状況 | つなぎ方 |
 |---|---|
 | 個人 dogfood、自宅マシン | **stdio** (zero-config) |
 | 開発機 + ローカル Tealus 本体 | **stdio** |
-| 採用者のオフィスマシン、社内 Tealus サーバ | **HTTP** (cross-machine 必須) |
-| 比較 / 移行期 | **両方並列** に登録して動作確認、HTTP に切り替えた後に stdio を削除 |
+| 採用者のオフィスマシン、社内 Tealus サーバ | **stdio + `TEALUS_API_URL`**（外から届く本体の URL。v0.15.0 から。以前は HTTP を勧めていました） |
 
 ## セットアップ手順
 
 技術的な step-by-step は本体 repo の **[`setup-cc-tealus-bridge.md`](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-tealus-bridge.md)** に集約しています。
 
-- **Outbound（tealus-mcp、stdio）**: ステップ 1A〜5
-- **Outbound（tealus-mcp、HTTP）**: ステップ 5A（cross-machine 構成）
-- **Inbound（cc-tealus bridge）**: ステップ 1B〜5B（Tealus → Claude Code 経路）
-- **統合動作確認**: ステップ 6（双方向が 1 cycle で繋がる流れ）
+- **Outbound（tealus-mcp、stdio）**: ステップ 1A〜4A（ステップ 5A の HTTP transport は v0.15.0 で消えました）
+- **Inbound（cc-tealus bridge）**: ステップ 1B〜5B（Tealus → Claude Code 経路）。受け取り方は 4 通り（Monitor・HTTP の stream・PaneDeck・配達役）
+- **別マシン**: 本体の [setup-cc-remote.md](https://github.com/gamasenninn/tealus/blob/main/docs/setup-cc-remote.md)
 
 ## 関連
 

@@ -1,10 +1,10 @@
 # Agent ガイド（dispatcher 構造と各 agent の選び分け）
 
-Tealus の agent-server は「**メッセージ → 適切な処理者へ dispatch**」する hub として機能します。本ページは dispatcher 構造の概観と、内蔵 Light / Deep agent の選び分けを扱う実用ガイドです。AI 統合の全体像と Router 判定ロジックは [AI アーキテクチャ](ai-architecture.md) を参照してください。
+Tealus の agent-server は、受け取った投稿を Light / Deep に振り分けて答えます。`@cc-{班}` の受け付けは v0.15.0 から**本体（server）だけ**がします（[受け付けは本体が持つ](#cc-intake)）。本ページは dispatcher 構造の概観と、内蔵 Light / Deep agent の選び分けを扱う実用ガイドです。AI 統合の全体像と Router 判定ロジックは [AI アーキテクチャ](ai-architecture.md) を参照してください。
 
 ## Agent dispatcher 構造
 
-agent-server は v0.2.2 で「**AI 班 dispatcher**」化されました（[#213](https://github.com/gamasenninn/tealus/issues/213)）。受信メッセージを以下 3 種類の処理者に dispatch します。
+agent-server は v0.2.2 で「**AI 班 dispatcher**」化されました（[#213](https://github.com/gamasenninn/tealus/issues/213)）。下の 3 種類のうち、Claude Code session への受け付けは v0.15.0 から本体に移りました（agent-server は Light / Deep だけ）。
 
 ### dispatch 先（3 種類）
 
@@ -12,7 +12,7 @@ agent-server は v0.2.2 で「**AI 班 dispatcher**」化されました（[#213
 |---|---|---|---|
 | **Light agent** | OpenAI Agents SDK（v1）/ codex SDK（v2、`/light2` prefix） | 短い応答、即座の Q&A、cross-room 探索（v2） | プロセス常駐（v1）/ ephemeral subprocess via SDK（v2） |
 | **Deep agent** | Claude Code CLI | コード生成、複雑タスク、リファクタリング | コマンド毎に CLI を spawn |
-| **Claude Code session**（cc-tealus、v0.2.2〜） | 採用者の手元 Claude Code | リアルタイム連携、context 連続性、user 自身の作業空間 | file beacon → Monitor で sub-second wake |
+| **Claude Code session**（cc-tealus、v0.2.2〜） | 採用者の手元 Claude Code | リアルタイム連携、context 連続性、user 自身の作業空間 | 本体が受け箱に追記 → Monitor・配達役などで起こす |
 
 ### 進化軸
 
@@ -39,7 +39,7 @@ Light は v0.1.0 以来の OpenAI Agents SDK 実装（**Light v1**）に加え�
 | 月額目安 | v1 $80〜$280 / v2 はサブスク経路あり（後述） | $100（MAX 固定） / API は変動 |
 | 得意領域 | 日常会話、軽量 Q&A、定型タスク、自然言語検索、**cross-room 探索（v2 が強い）** | コード生成・分析、長いワークフロー、リファクタリング |
 | ローカルツール | `write_memory` / `read_memory` / `get_current_time` / `share_text_as_file` / `list_workspace_files` / `generate_image` / `code_interpreter` | Claude Code 標準ツール（ファイル編集・bash 実行など） |
-| Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.22.0` を使う） | 同左 |
+| Tealus MCP | 共通 22 ツール（v0.2.0〜、[#199](https://github.com/gamasenninn/tealus/issues/199)。本体は tealus-mcp `#v0.22.0` を使う。Light v2 と Deep は、依頼した人が分かる便では `send_file` も出るので 23 個です（v0.15.0。添付できるのはその部屋の作業場所の中の、成果物の種類のファイルだけ）。Light v1・会話モードは 22 個です） | 同左 |
 | タイムアウト | 短め（リアルタイム前提） | **8 分**（`DEEP_TIMEOUT`、v0.5.0 [#314](https://github.com/gamasenninn/tealus/issues/314) で延長） |
 
 ## 選択基準
@@ -237,7 +237,7 @@ Codex Deep / Light v2 の **認証エラー (`auth.json` 期限切れ / 不正)*
 
 ## Tealus MCP 統合（Light/Deep 共通）
 
-両 Agent は **同じ Tealus MCP プロセスを共有**します。`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` で programmatic に注入され、agent-server の `.env` に **`TEALUS_BOT_ID` / `TEALUS_BOT_PASS`** があれば自動で追加されます（子の tealus-mcp には `TEALUS_USER_ID` / `TEALUS_PASSWORD` という名前で渡します。agent-server の `.env` に書く名前ではありません）。
+Light v1 は **共有の Tealus MCP プロセス**を使い、Light v2・Deep は依頼ごとに自分の tealus-mcp を起こします。`agent-server/src/mcp/roomMcpManager.mts` の `getOrCreateSharedGlobal()` で programmatic に注入され、agent-server の `.env` に **`TEALUS_BOT_ID` / `TEALUS_BOT_PASS`** があれば自動で追加されます（子の tealus-mcp には `TEALUS_USER_ID` / `TEALUS_PASSWORD` という名前で渡します。agent-server の `.env` に書く名前ではありません）。
 
 !!! warning "★ v0.12.0 からの違い"
     - Light v2 / Deep（claude・codex）の tealus の道具は、依頼ごとの中継（`/tealus-scoped/<鍵>`、`X-Tealus-Requester`）を通り、読み書き（投稿・画像・ファイル・読み上げ・TODO の完了・編集・部屋に入る）が**依頼した人の入っている部屋に絞られます**。「同じ MCP プロセスを共有」は Light v1 にだけ当てはまります
@@ -277,25 +277,25 @@ Codex Deep / Light v2 の **認証エラー (`auth.json` 期限切れ / 不正)*
 
 ## Claude Code session（cc-tealus） {#claude-code-session-cc-tealus}
 
-v0.2.2 で agent-server が **採用者の手元 Claude Code session** にも dispatch できるようになりました（[#213](https://github.com/gamasenninn/tealus/issues/213) Phase A）。Tealus 上の `@cc-{project}` mention を検知して file beacon に追記、Claude Code 側が Monitor でファイル変化を検知して sub-second で wake up する仕組みです。
+v0.2.2 で **採用者の手元 Claude Code session** を呼べるようになりました（[#213](https://github.com/gamasenninn/tealus/issues/213) Phase A。当時は agent-server が受けていました）。Tealus 上の `@cc-{project}` mention を検知して受け箱に追記し、Claude Code 側が Monitor でファイル変化を見て起きる仕組みです。★ v0.15.0 から受け付けは**本体（server）だけ**です（[受け付けは本体が持つ](#cc-intake)）。
 
 ### Phase A（MVP）の動作原理
 
 ```
 [Tealus] @cc-myproject というメッセージ
-     ↓ webhook
-[agent-server] @cc- 先頭マッチング → file beacon に append
+     ↓ 投稿を受けた本体（v0.15.0〜。以前は webhook → agent-server）
+[server] @cc- 先頭マッチング → 受け箱に append
      ↓
 ~/.tealus/cc-queue/{project}.jsonl
      ↓ Monitor で監視
-[Claude Code session] sub-second で wake up
+[Claude Code session] 起こされる
      ↓ auto_level に従って応答
 [Claude Code] suggest reply / 通知 / 自動返信
 ```
 
 ### 採用者向け setup（概要）
 
-1. agent-server を v0.2.2 以降に更新
+1. 本体を v0.15.0 以降に更新（受け付けは本体。`CC_*` は `server/.env`、別名は `server/config/cc-aliases.json`）
 2. プロジェクトルートに `.claude/cc-tealus.json` を作成（`project_name` / `auto_level` / `queue_path` / `catch_up_policy` を設定）
 3. agent-server bot をルームに参加
 4. Claude Code session で `/listen-tealus` skill を実行
@@ -317,13 +317,13 @@ v0.2.2 で agent-server が **採用者の手元 Claude Code session** にも di
 
 ### 自己ループ防止（先頭マッチング、[#215](https://github.com/gamasenninn/tealus/issues/215)）
 
-`@cc-{project}` が**メッセージ行頭にある場合のみ** match します。AI reply の本文中に過去 mention が含まれていても、先頭ではないため自然にスキップされます。`CC_SKIP_SENDER_IDS` env で特定 bot の skip 追加も可能です（defense in depth）。
+`@cc-{project}` が**メッセージ行頭にある場合のみ** match します。AI reply の本文中に過去 mention が含まれていても、先頭ではないため自然にスキップされます。`server/.env` の `CC_SKIP_SENDER_IDS` で特定 bot の skip 追加も可能です（defense in depth。v0.15.0 から本体が読みます）。
 
 ### `cc-aliases.json` — alias を設定ファイル化（v0.2.3、[#263](https://github.com/gamasenninn/tealus/issues/263)） {#cc-aliases-json}
 
 `@cc-{project}` 以外に、より自然な mention 名（例: `@Claude`、`@AI`）からも同じ queue へ routing できるようにする alias 機構です。code 変更不要で alias を追加できます。
 
-**設定ファイル**: `agent-server/config/cc-aliases.json`
+**設定ファイル**: `server/config/cc-aliases.json`（v0.15.0 から。以前は `agent-server/config/cc-aliases.json`。置き場は `CC_ALIASES_FILE` で変えられます）
 
 ```json
 {
@@ -336,7 +336,7 @@ v0.2.2 で agent-server が **採用者の手元 Claude Code session** にも di
 
 - `mention`: `@` を除いた alias 名（case-insensitive、word boundary 一致）
 - `project`: routing 先の cc-queue project（`~/.tealus/cc-queue/{project}.jsonl` に append）
-- agent-server 再起動で反映
+- 本体（server）の再起動で反映
 
 **優先順位と routing**:
 
@@ -349,7 +349,7 @@ v0.2.2 で agent-server が **採用者の手元 Claude Code session** にも di
 - file 不在 / parse 失敗時は graceful degrade（alias 0 件、`@cc-*` path は健在）
 - invalid entries（空 `mention` / null 等）は skip + 警告 log
 - 特殊文字 mention 名（例: `Bot.X+Y`）は regex escape で安全
-- 旧 `CLAUDE_DEFAULT_PROJECT` env も legacy fallback として残存
+- 旧 `CLAUDE_DEFAULT_PROJECT` env は v0.15.0 から読みません
 
 !!! info "採用者 UX の改善"
     `@Claude` のような自然な mention 名は、Tealus を **OSS として配布する際の onboarding 体験**を大きく改善します。`@cc-tealus` という技術的な mention を覚えなくても、AI として馴染みのある名前で呼べるためです。複数 project / 複数 alias の運用も、ファイル編集 + 再起動だけで完結します。

@@ -67,7 +67,7 @@ LINE とは**連携ブリッジがあります**（LINE のグループの投稿
 | 音声文字起こし | **gpt-4o-mini-transcribe**（既定、`WHISPER_MODEL` で変更可）／自ホスト／ Gemini（`STT_BACKEND`） | OpenAI ほか |
 
 !!! warning "ChatGPT アカウント（サブスクリプション）で Codex を使う場合"
-    **mini 系のモデルは使えません**（400 になります）。`gpt-5.5` は 2026-10-14 に外され、既定は `gpt-5.6-sol` です。**モデル名を替えるだけでなく `cd agent-server && npm install` が必要**です（codex-sdk 0.162.1）。詳しくは [AIエージェント設定](admin/agent.md) を参照してください。
+    **mini 系のモデルは使えません**（400 になります）。`gpt-5.5` は 2026-10-14 に外され、既定は `gpt-5.6-sol` です。**モデル名を替えるだけでなく `cd agent-server && npm install` が必要**です（v0.11.0 当時は codex-sdk 0.162.1、v0.15.0 では 0.177.4）。詳しくは [AIエージェント設定](admin/agent.md) を参照してください。
 
 詳しくは [AI アーキテクチャ](dev/ai-architecture.md) を参照してください。
 

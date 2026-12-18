@@ -17,6 +17,7 @@ cd server
 npm test           # 全テスト実行
 npm run test:watch # ウォッチモード
 npm run typecheck  # 型検査（tsc --noEmit）
+npm run test:rls   # RLS を効かせた口座 3 つで流す（v0.15.0）
 ```
 
 テスト用DBは Docker Compose で Port 5433 に起動されます。テストは `--runInBand`（直列実行）で走ります。
@@ -55,7 +56,7 @@ npm run typecheck
 |---|---|---|---|
 | server | Jest + Supertest | `server/__tests__/`（unit / integration / socket） | `*.test.mts` |
 | agent-server | Jest | `agent-server/__tests__/`（unit / integration） | `*.test.mts` |
-| client | Vitest + React Testing Library | `client/__tests__/`（111 本） | `*.test.ts(x)` |
+| client | Vitest + React Testing Library | `client/__tests__/`（214 本） | `*.test.ts(x)` |
 | CLI | Jest | `scripts/__tests__/` | `*.test.ts` |
 
 !!! note "テストはすべて `.test.mts` です"
@@ -76,15 +77,19 @@ server も agent-server も、テストは**テスト用の DB（`tealus_postgre
 
 ## CI
 
-GitHub Actions（`.github/workflows/test.yml`）で **6 ジョブ**が走ります。すべて **Node 24** のみで、22 系以下は matrix に含まれません。
+GitHub Actions（`.github/workflows/test.yml`）で次のジョブが走ります（v0.15.0）。すべて **Node 24** のみで、22 系以下は matrix に含まれません。
 
 | ジョブ | 内容 |
 |---|---|
-| `server-test` | ライセンス確認 → 型検査 → テスト |
+| `server-test` | ライセンス確認 → 型検査 → テスト。RLS off / on × 3 分割（`jest --shard`）の 6 本 |
+| `server-test-all` | `server-test` が全部通ったかをまとめる |
 | `client-build` | ライセンス確認 → 型検査 → テスト → ビルド |
 | `dashboard-build` | ライセンス確認 → 型検査 → ビルド |
 | `agent-server-test` | ライセンス確認 → 型検査 → テスト |
 | `rtc-server-typecheck` | ライセンス確認 → 型検査 → 入口の守りのテスト（`wsAccess.test.mts`。mediasoup の worker は使わない） |
+| `courier-test` | 配達役（`courier/`）のテスト |
 | `cli-test` | 型検査 → テスト（ルートの `scripts/` は他プロジェクトの依存を引かず、root の依存だけで実行） |
+
+ほかに `upgrade-walk`（前のタグから migration を順に流して上げる）と、`e2e`（本物のブラウザでログイン → 投稿 → 届く → 既読。まだ必須のチェックではない）があります。
 
 各ジョブで **GPL / AGPL 混入の検査**（`npm run license-fail-on-gpl`）も実行されます。

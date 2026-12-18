@@ -21,7 +21,7 @@ v0.12.0 から、次の行が増えました。warn を数えて見張ってい�
 | `[http-flood]` | warn | 同じ相手が同じ口を 1 分に 60 回を超えて叩いた（10 分に 1 回まで。止めはしない） |
 | `[http]` | warn | 4xx の応答（以前は `[error]` でした） |
 
-agent-server にも同じ行があります。
+agent-server にも `[http-denied]`（理由 `reason=` は付きません）・`[change]`・`[http]` があります（`[http-flood]` はありません）。
 
 ### ログビューア
 
@@ -116,7 +116,7 @@ GET /api/health
 
 ### データベース
 
-PostgreSQLの標準的なバックアップ手法を使用します。
+PostgreSQLの標準的なバックアップ手法を使用します。メディア（アップロードされたファイル）は `MEDIA_ROOT` の置き場にあるので、DB と一緒に定期的に写してください（下の「DB だけでは戻せません」）。
 
 ```bash
 # 開発用（docker-compose.yml、コンテナ tealus_postgres）
@@ -140,7 +140,7 @@ docker compose -f docker-compose.full.yml exec -T postgres pg_dump -U tealus tea
     ```
 
 !!! warning "DB だけでは戻せません"
-    復元には次の 3 つが揃っている必要があります。1 つでも欠けると、戻したつもりで欠けた状態になります。
+    復元には次の 4 つが揃っている必要があります。1 つでも欠けると、戻したつもりで欠けた状態になります。
 
     | 対象 | 内容 | 欠けるとどうなるか |
     |---|---|---|
@@ -157,6 +157,3 @@ docker compose -f docker-compose.full.yml exec -T postgres pg_dump -U tealus tea
 
 `scripts/startup/tealus-autostart.ps1` は、ログオン時に本体・agent-server・rtc-server を上げます（v0.12.0）。タスクスケジューラへの登録は各自で行います。`-DryRun` で何を起動するか試せます。環境ごとに違う起動は、リポジトリの外の `~\.tealus\startup\extras.ps1` に書きます。
 
-### メディアファイル
-
-`media/` ディレクトリにアップロードされたファイルが保存されています。定期的にバックアップしてください。
