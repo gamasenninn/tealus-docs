@@ -179,7 +179,7 @@ npx web-push generate-vapid-keys
 npm run migrate
 ```
 
-マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜057**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
+マイグレーションは `server/src/db/migrations/` 内の連番SQLファイル（**001〜058**）が順に実行されます。適用済みの記録は DB の **`schema_migrations` テーブル**（台帳）に残ります（[#406](https://github.com/gamasenninn/tealus/issues/406)）。
 
 !!! danger "★ 更新するときは、必ず migrate を**再起動の前**に"
     v0.11.0 以降、**`034` を流さずにサーバーを再起動すると、ログインそのものが失敗します**（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の `042`（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と `npm run migrate` を出して起動しません（v0.13.0 は `046`〜`050` の 5 本、v0.14.0 は `051`・`052` の 2 本、v0.15.0 は `053`〜`057` の 5 本）。

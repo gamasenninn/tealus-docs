@@ -96,6 +96,8 @@ v0.3.0 cut 後（6/8-6/9）に **Light backend が config 化** され（出荷�
 |---|---|
 | `v2`（**default**、v0.4.0〜） | `/light` は Light v2（codex SDK）で動作。`/light2` と同等 |
 | `v1` | `/light` は Light v1（OpenAI Agents SDK）で動作（v0.2.4 以前の挙動） |
+| `lh`（v0.16.0、試せる形） | `/light` を手元の AI（ローカルハーネス）で動かす。[AIエージェント設定 > 外に出さない部屋](../admin/agent.md#lh) |
+| 絶対パス | 自作 backend（`processLight` を export する） |
 
 設定例:
 
@@ -104,6 +106,12 @@ v0.3.0 cut 後（6/8-6/9）に **Light backend が config 化** され（出荷�
 AGENT_LIGHT_BACKEND=v2   # v0.4.0〜 default
 # AGENT_LIGHT_BACKEND=v1 # 旧 default に戻す
 ```
+
+<a id="light-backend-fallback"></a>
+
+!!! warning "★ v0.16.0: 打ち間違いの落ち先が `v1` から `v2` に変わった"
+    知らない値・読めない自作 backend（ファイルが無い・`processLight` が無い）は、**既定の `v2` に落として記録に error を出します**（起動は止めません）。以前は黙って `v1` に落ち、warn だけでした（`LH` と大文字で書くと v1 で動いていた）。名前は大文字・前後の空白を無視して読みます（`LH` は `lh`）。
+    ★ API キーだけで動かしていて、打ち間違いでたまたま v1 で動いていた所は v2 になります。v1 を使うなら `AGENT_LIGHT_BACKEND=v1` と正しく書き、起動の記録に `[LightBackend]` の error が出ていないかを見てください。
 
 ★ v0.15.0 で `/light2` は `/light` の別名になりました（Light v2 へ直接流す別の道を消した）。`AGENT_LIGHT_BACKEND=v1` にしている所では `/light2` も v1 で動きます。以前は「`/light2` は常に Light v2 で動くので、v1/v2 を併用したい場合に有用」と書いていました。
 

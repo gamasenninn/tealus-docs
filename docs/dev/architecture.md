@@ -115,7 +115,7 @@ v0.5.0（[#330](https://github.com/gamasenninn/tealus/issues/330)）で全レイ
 | `socket/handlers/` | Socket.IOイベントハンドラ（message・read・typing・call） |
 | `middleware/` | JWT認証・ファイルアップロード |
 | `services/` | プッシュ通知・サムネイル生成等のビジネスロジック |
-| `db/` | DB接続・マイグレーション（001〜057、台帳 `schema_migrations`）。★ 未適用があると本体は名前と `npm run migrate` を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動） |
+| `db/` | DB接続・マイグレーション（001〜058、台帳 `schema_migrations`）。★ 未適用があると本体は名前と `npm run migrate` を出して起動しない（v0.12.0〜。台帳が無い・DB に届かないときは判定せずに起動） |
 | `utils/` | ユーティリティ |
 
 ### AIエージェント（agent-server/）
@@ -232,5 +232,5 @@ TTS_PROVIDER=browser: 合成せず POST /api/bot/tts-speak → Socket.IO `tts:sp
 | [15_部屋の直し例で補正する.md](https://github.com/gamasenninn/tealus/blob/main/docs/15_部屋の直し例で補正する.md) | 部屋の「人が直した例」を文字起こしの補正に載せる（[辞書](../admin/dictionary.md)） |
 | [16_タスク一覧設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/16_タスク一覧設計.md) | 会話から AI がまとめた「人のやること」の一覧（[タスク一覧](../guide/advanced/tasks.md)） |
 | [17_RLSを効かせる.md](https://github.com/gamasenninn/tealus/blob/main/docs/17_RLSを効かせる.md) | 部屋に入っていない人には DB が行を見せない（[RLS](#rls)、任意） |
-| [18_ローカルハーネスLH設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/18_ローカルハーネスLH設計.md) | 手元の LLM でアシスタントを試す実験の CLI `npm run lh`（v0.15.0、既定は切ってある。本番の振り分けは使わない） |
+| [18_ローカルハーネスLH設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/18_ローカルハーネスLH設計.md) | アシスタントを社内の手元の AI で動かすローカルハーネス（LH）。v0.16.0 で「外に出さない」部屋の札・`/lh`・`AGENT_LIGHT_BACKEND=lh`・シェルの箱・スキル・対話の CLI `lh`（既定は切ってある。[外に出さない部屋](../admin/agent.md#lh)） |
 | [19_モニター画面設計.md](https://github.com/gamasenninn/tealus/blob/main/docs/19_モニター画面設計.md) | 入っている部屋の投稿が流れる壁の画面（[モニター画面](../guide/advanced/monitor.md)） |

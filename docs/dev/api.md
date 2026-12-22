@@ -90,6 +90,8 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | POST | `/api/auth/avatar` | プロフィール画像アップロード | 必要 |
 | PUT | `/api/auth/password` | パスワード変更（8 文字以上） | 必要 |
 | POST | `/api/sso/app-login` | 「Tealus でログイン」の札（60 秒）つきの戻り先 URL（`{ aud, state }`。`aud` は `APP_LOGIN_TARGETS` にあるものだけ、`state` は 16 進 32 文字。ゲスト・機械・社外の窓口（v0.15.0）・出せないときは 404。v0.12.0、[アプリの通行証](../admin/app-pass.md)） | 必要 |
+| POST | `/api/sso/cli-login` | **コマンドのログイン**（v0.16.0、LH の CLI `lh` が使う）。本文 `{ port, state, challenge }`（`port` は 1024〜65535、`state` は 16 進 32 文字、`challenge` は base64url 43 文字）→ `{ url }`（戻り先は `http://127.0.0.1:<port>/callback?code=<合札>&state=…` に決め打ち。合札は 60 秒・使い切り）。`CLI_LOGIN=1` のときだけ開く（無ければ 404）。ゲスト・機械・社外の窓口・パスワードの変更待ちには 404 | 必要 |
+| POST | `/api/sso/cli-token` | 合札を鍵に替える。本文 `{ code, verifier }` → `{ token, user: { id, login_id, display_name } }`。鍵の期限は「今から 7 日」と「最初のログインから 30 日」の早い方。合札が無い・期限切れ・`verifier` が合わないときは 400。`CLI_LOGIN=1` のときだけ | 不要 |
 
 ## ユーザー
 
@@ -106,7 +108,7 @@ curl "http://localhost:3000/api/rooms/{roomId}/messages?limit=50&before={message
 | POST | `/api/rooms` | グループ作成。応答に `same_name_rooms`（同じ名前のグループの数、v0.12.0）。新しい部屋の編集の決まりは「送信者のみ」 | 必要 |
 | POST | `/api/rooms/direct` | 1対1ルーム作成 | 必要 |
 | GET | `/api/rooms/:id` | ルーム詳細 | 必要 |
-| PUT | `/api/rooms/:id` | ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ **グループで、メンバーで、部屋の管理者**のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。`is_announcement` はさらに admin のみ。v0.15.0 から `hide_from_monitor`（`true` で[モニター画面](../guide/advanced/monitor.md)にだけ出さない。migration `057`）。★ v0.15.0 では `ai_local_only` を送らないこと（列が無いので 500） | 必要 |
+| PUT | `/api/rooms/:id` | ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ **グループで、メンバーで、部屋の管理者**のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。`is_announcement` はさらに admin のみ。v0.15.0 から `hide_from_monitor`（`true` で[モニター画面](../guide/advanced/monitor.md)にだけ出さない。migration `057`）。v0.16.0 から `ai_local_only`（`true` で「外に出さない」部屋。★ **システム管理者だけ**、ほかは 403。migration `058`、[外に出さない部屋](../admin/agent.md#lh)）。★ v0.15.0 の本体には `ai_local_only` を送らないこと（列が無いので 500） | 必要 |
 | PUT | `/api/rooms/:id/notification` | **自分の分だけ**このルームの通知を切り替え（`{ "muted": boolean }`、[#463](https://github.com/gamasenninn/tealus/issues/463)）。通話の着信は止めない | 必要 |
 | DELETE | `/api/rooms/:id` | グループ削除。**メンバーが自分だけなら誰でも**（作成者でなくてよい、v0.12.0 [#643](https://github.com/gamasenninn/tealus/issues/643)）。システム管理者はメンバーが残っていても消せる。メッセージと添付も消える | 必要 |
 | POST | `/api/rooms/:id/icon` | グループアイコンアップロード（グループ・メンバー・部屋の管理者） | 必要 |
@@ -296,6 +298,7 @@ Bot用ユーザーとしてJWT認証が必要です。
 | GET | `/api/bot/messages/:id/transcription` | 文字起こしを読むだけ（無ければ `{ status: 'none' }`、始めない。v0.15.0） |
 | POST | `/api/bot/messages/:id/transcribe` | 動画/音声メッセージの文字起こし（v0.2.4〜、[#271](https://github.com/gamasenninn/tealus/issues/271)、tealus-mcp `transcribe_media` の base endpoint） |
 | GET | `/api/bot/rooms/:id/membership?user_id=<X>` | **指定した利用者（`user_id` 必須）がルームのメンバーか**を `{ is_member }` で返す（v0.3.0 後、[#282](https://github.com/gamasenninn/tealus/issues/282)、`%<部屋名>` 委譲構文の権限 gate 用）。bot 自身がメンバーでない部屋は 403 |
+| GET | `/api/bot/rooms/:id/files?category=document&limit=30` | 部屋の添付の一覧（v0.16.0、LH のシェルの箱が使う）。新しい順で `{ files: [{ message_id, index, file_name, mime_type, file_size, created_at, sender_display_name }], has_more }`。動画・音声は出さず、`category=document` なら画像も外す。`limit` は既定 30・最大 100。中身は `GET /api/bot/messages/:id/media` で取る。bot がメンバーでない部屋は 403 |
 | GET | `/api/bot/search` | メッセージ全文検索（v0.1.x） |
 | GET | `/api/bot/tags` | タグ一覧を usage 順で返す discovery primitive（v0.2.3〜、[tealus #254](https://github.com/gamasenninn/tealus/issues/254)） |
 | GET | `/api/bot/unread` | 未読メッセージ取得（各便に `created_at_local`。部屋に入る前の便は数えない） |
