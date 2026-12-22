@@ -886,6 +886,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#local-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        「外に出さない」部屋（v0.16.0）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2799,6 +2810,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#local-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        「外に出さない」部屋（v0.16.0）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2939,6 +2961,14 @@
   </p>
 <figcaption>≡ を一般メンバーが開いたところ。グループ管理者には、名前の横の鉛筆・アイコンの「変更」と、下に「ルーム設定（管理者）」が出ます</figcaption>
 </figure>
+<h2 id="local-only">「外に出さない」部屋（v0.16.0）<a class="headerlink" href="#local-only" title="Permanent link">&para;</a></h2>
+<p>システム管理者は、部屋に「<strong>外に出さない</strong>」の札を付けられます。札の部屋では、アシスタント（<code>@アシスタント</code>）が社内の手元の AI だけで答え、部屋の中身を外の AI に渡しません。</p>
+<ul>
+<li>札の部屋では、メンバーが ≡ を開くと、上のほうに「この部屋は『外に出さない』部屋です。…」の知らせが出ます（読むだけです）</li>
+<li>★ <strong>守るのはアシスタントの応答だけです。</strong> 音声の文字起こし・整形、会話モード、読み上げ、リンクのプレビュー、<code>@cc-</code> の班への便は、今までどおり外へ出ます</li>
+<li><code>/deep</code> と、ほかの部屋への頼み（<code>%部屋名</code>）は使えません。手元の AI が使えないときは「いま手元の AI (ローカル) が使えないので、答えられませんでした。…」か「応答が取得できませんでした。…」と出て、答えは返りません</li>
+</ul>
+<p>付け外しは、ルーム設定の「<strong>システム設定</strong>」→「<strong>外に出さない (アシスタントは手元の AI だけで答える)</strong>」です（システム管理者だけ）。くわしくは <a href="../../../admin/agent/#lh">AIエージェント設定 &gt; 外に出さない部屋</a> を見てください。</p>
 <h2 id="_5">メンバー管理<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>グループ管理者は以下の操作が可能です。</p>
 <table>

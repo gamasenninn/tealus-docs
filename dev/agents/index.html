@@ -3842,6 +3842,14 @@
 <td><code>v1</code></td>
 <td><code>/light</code> は Light v1（OpenAI Agents SDK）で動作（v0.2.4 以前の挙動）</td>
 </tr>
+<tr>
+<td><code>lh</code>（v0.16.0、試せる形）</td>
+<td><code>/light</code> を手元の AI（ローカルハーネス）で動かす。<a href="../../admin/agent/#lh">AIエージェント設定 &gt; 外に出さない部屋</a></td>
+</tr>
+<tr>
+<td>絶対パス</td>
+<td>自作 backend（<code>processLight</code> を export する）</td>
+</tr>
 </tbody>
 </table>
 <p>設定例:</p>
@@ -3849,6 +3857,12 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">AGENT_LIGHT_BACKEND</span><span class="o">=</span>v2<span class="w">   </span><span class="c1"># v0.4.0〜 default</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># AGENT_LIGHT_BACKEND=v1 # 旧 default に戻す</span>
 </code></pre></div>
+<p><a id="light-backend-fallback"></a></p>
+<div class="admonition warning">
+<p class="admonition-title">★ v0.16.0: 打ち間違いの落ち先が <code>v1</code> から <code>v2</code> に変わった</p>
+<p>知らない値・読めない自作 backend（ファイルが無い・<code>processLight</code> が無い）は、<strong>既定の <code>v2</code> に落として記録に error を出します</strong>（起動は止めません）。以前は黙って <code>v1</code> に落ち、warn だけでした（<code>LH</code> と大文字で書くと v1 で動いていた）。名前は大文字・前後の空白を無視して読みます（<code>LH</code> は <code>lh</code>）。
+★ API キーだけで動かしていて、打ち間違いでたまたま v1 で動いていた所は v2 になります。v1 を使うなら <code>AGENT_LIGHT_BACKEND=v1</code> と正しく書き、起動の記録に <code>[LightBackend]</code> の error が出ていないかを見てください。</p>
+</div>
 <p>★ v0.15.0 で <code>/light2</code> は <code>/light</code> の別名になりました（Light v2 へ直接流す別の道を消した）。<code>AGENT_LIGHT_BACKEND=v1</code> にしている所では <code>/light2</code> も v1 で動きます。以前は「<code>/light2</code> は常に Light v2 で動くので、v1/v2 を併用したい場合に有用」と書いていました。</p>
 <div class="admonition info">
 <p class="admonition-title">default flip の背景</p>

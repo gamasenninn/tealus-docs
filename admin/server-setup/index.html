@@ -3592,7 +3592,7 @@
 <h3 id="db">DBマイグレーション<a class="headerlink" href="#db" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>npm<span class="w"> </span>run<span class="w"> </span>migrate
 </code></pre></div>
-<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜057</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
+<p>マイグレーションは <code>server/src/db/migrations/</code> 内の連番SQLファイル（<strong>001〜058</strong>）が順に実行されます。適用済みの記録は DB の <strong><code>schema_migrations</code> テーブル</strong>（台帳）に残ります（<a href="https://github.com/gamasenninn/tealus/issues/406">#406</a>）。</p>
 <div class="admonition danger">
 <p class="admonition-title">★ 更新するときは、必ず migrate を<strong>再起動の前</strong>に</p>
 <p>v0.11.0 以降、<strong><code>034</code> を流さずにサーバーを再起動すると、ログインそのものが失敗します</strong>（認証の問い合わせが新しい列を読むため）。プッシュの送信も止まります。v0.12.0 の <code>042</code>（パスワードの変更の印）も、認証が読む列です。v0.12.0 からは、未適用の migration があると本体は名前と <code>npm run migrate</code> を出して起動しません（v0.13.0 は <code>046</code>〜<code>050</code> の 5 本、v0.14.0 は <code>051</code>・<code>052</code> の 2 本、v0.15.0 は <code>053</code>〜<code>057</code> の 5 本）。</p>

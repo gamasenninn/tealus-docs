@@ -2566,6 +2566,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0160-ai-20261222" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.16.0 — 手元の AI だけで答える部屋・マルチトークの自由な置き方（2026年12月22日）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0150-rls-20261218" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3241,6 +3252,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0160-ai-20261222" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.16.0 — 手元の AI だけで答える部屋・マルチトークの自由な置き方（2026年12月22日）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0150-rls-20261218" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3912,6 +3934,25 @@
 <p>以前は本体 CHANGELOG とほぼ同じ内容を二重に持っていましたが、<strong>二重管理は必ず片方が腐り、腐ったときに読者がどちらを信じてよいか判断できません</strong>。そのため詳細は CHANGELOG に一元化し、このページは要約とリンクに絞る方針へ切り替えました。</p>
 <p><strong>v0.4.0 以降</strong>がこの新しい形式です。<strong>v0.3.0 以前</strong>は当時の詳細な記述をそのまま残しています。</p>
 </div>
+<h2 id="v0160-ai-20261222">v0.16.0 — 手元の AI だけで答える部屋・マルチトークの自由な置き方（2026年12月22日）<a class="headerlink" href="#v0160-ai-20261222" title="Permanent link">&para;</a></h2>
+<p>アシスタントを社内の手元の AI（llama.cpp など）で動かす <strong>ローカルハーネス（LH）</strong> を、既定では切ったまま試せる形にまとめました。部屋に「<strong>外に出さない</strong>」の札を付けられます（システム管理者だけ）。</p>
+<p><strong>主な変更</strong></p>
+<ul>
+<li><strong>「外に出さない」部屋</strong>（<a href="https://github.com/gamasenninn/tealus/issues/692">#692</a>、migration <code>058</code>）— 札の部屋では、アシスタントが手元の AI だけで答え、外の AI には渡しません。手元の AI が使えないときは答えられずに終わります。★ 守るのはアシスタントの応答だけです（文字起こし・会話モード・読み上げ・リンクのプレビュー・<code>@cc-</code> の班への便は今までどおり外へ出ます）。<a href="../admin/agent/#lh">AIエージェント設定 &gt; 外に出さない部屋</a>・<a href="../guide/basic/group/#local-only">グループ</a></li>
+<li><strong>ローカルハーネス（LH、既定は切ってある）</strong>: <code>AGENT_LIGHT_BACKEND=lh</code>・先頭に <code>/lh</code> を付けた 1 回だけ手元の AI で答える道・画像を見せる口・ネットを閉じた Docker の箱で Python を動かしてファイルを渡す「シェルの箱」・人が書いた手順を渡す「スキル」。端末から続けて話す CLI <code>lh</code> と、ブラウザで「コマンドにログインする」を押して CLI に鍵を渡す<strong>コマンドのログイン</strong>（<code>CLI_LOGIN=1</code>）。<a href="../admin/agent/#lh">AIエージェント設定 &gt; 外に出さない部屋</a></li>
+<li><strong>マルチトークの置き方に「自由に置く」</strong>（<a href="https://github.com/gamasenninn/tealus/issues/694">#694</a>）— 動かしたパネルを、離した所に置いたままにできます。<a href="../guide/advanced/multi-talk/">マルチトーク</a></li>
+<li><strong>Light v2 は、Codex のパソコン操作・ブラウザ操作のプラグイン 3 つを切って動く</strong>（<a href="https://github.com/gamasenninn/tealus/issues/695">#695</a>）。作業は要りません</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">★ 更新時の急所</p>
+<ol>
+<li>★★ <strong><code>npm run migrate</code> を再起動の前に</strong>（<code>058</code> の 1 本）。未適用があると本体は起動しません。client を作り直し、本体と agent-server を再起動します。<code>npm install</code> のし直しは要りません</li>
+<li>★ <strong><code>AGENT_LIGHT_BACKEND</code> の打ち間違い・読めない自作 backend の落ち先が <code>v1</code> から既定の <code>v2</code> に変わった</strong>（記録に error が出ます）。名前は大文字・前後の空白を無視して読みます。API キーだけで v1 を使っている所は、<code>AGENT_LIGHT_BACKEND=v1</code> と正しく書いてあるかを確かめてください。<a href="../dev/agents/#light-backend-fallback">Agent ガイド</a></li>
+<li>★ <strong>先頭に <code>/lh</code> と書いた頼みは、LH を動かしていなくても手元の AI の道に入り、答えられずに終わります</strong>（外には出ません。v0.15.0 ではふつうの頼みとして答えていました）</li>
+<li>LH を動かしていない所では「外に出さない」の札を付けないこと（その部屋のアシスタントが答えられなくなります）</li>
+</ol>
+</div>
+<p><a href="https://github.com/gamasenninn/tealus/compare/v0.15.0...v0.16.0">変更履歴 v0.15.0...v0.16.0（38 コミット）</a> ／ <a href="https://github.com/gamasenninn/tealus/releases/tag/v0.16.0">リリースページ</a></p>
 <h2 id="v0150-rls-20261218">v0.15.0 — RLS を効かせられるように・モニター画面・通話の歯止め（2026年12月18日）<a class="headerlink" href="#v0150-rls-20261218" title="Permanent link">&para;</a></h2>
 <p>部屋に入っていない人には DB が行を見せない仕組み（RLS、任意）、入っている部屋の投稿が流れる<strong>モニター画面</strong>、通話とトランシーバーの歯止めが入りました。使わなくなった古い道（本体の <code>/mcp</code> 中継・読み上げを通話へ流す道・声の見本）を片づけています。</p>
 <p><strong>主な変更</strong></p>

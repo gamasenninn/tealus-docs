@@ -3554,6 +3554,18 @@
 <td>「Tealus でログイン」の札（60 秒）つきの戻り先 URL（<code>{ aud, state }</code>。<code>aud</code> は <code>APP_LOGIN_TARGETS</code> にあるものだけ、<code>state</code> は 16 進 32 文字。ゲスト・機械・社外の窓口（v0.15.0）・出せないときは 404。v0.12.0、<a href="../../admin/app-pass/">アプリの通行証</a>）</td>
 <td>必要</td>
 </tr>
+<tr>
+<td>POST</td>
+<td><code>/api/sso/cli-login</code></td>
+<td><strong>コマンドのログイン</strong>（v0.16.0、LH の CLI <code>lh</code> が使う）。本文 <code>{ port, state, challenge }</code>（<code>port</code> は 1024〜65535、<code>state</code> は 16 進 32 文字、<code>challenge</code> は base64url 43 文字）→ <code>{ url }</code>（戻り先は <code>http://127.0.0.1:&lt;port&gt;/callback?code=&lt;合札&gt;&amp;state=…</code> に決め打ち。合札は 60 秒・使い切り）。<code>CLI_LOGIN=1</code> のときだけ開く（無ければ 404）。ゲスト・機械・社外の窓口・パスワードの変更待ちには 404</td>
+<td>必要</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/sso/cli-token</code></td>
+<td>合札を鍵に替える。本文 <code>{ code, verifier }</code> → <code>{ token, user: { id, login_id, display_name } }</code>。鍵の期限は「今から 7 日」と「最初のログインから 30 日」の早い方。合札が無い・期限切れ・<code>verifier</code> が合わないときは 400。<code>CLI_LOGIN=1</code> のときだけ</td>
+<td>不要</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_8">ユーザー<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
@@ -3619,7 +3631,7 @@
 <tr>
 <td>PUT</td>
 <td><code>/api/rooms/:id</code></td>
-<td>ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ <strong>グループで、メンバーで、部屋の管理者</strong>のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。<code>is_announcement</code> はさらに admin のみ。v0.15.0 から <code>hide_from_monitor</code>（<code>true</code> で<a href="../../guide/advanced/monitor/">モニター画面</a>にだけ出さない。migration <code>057</code>）。★ v0.15.0 では <code>ai_local_only</code> を送らないこと（列が無いので 500）</td>
+<td>ルーム設定の更新（名前・編集の決まり・会話モード・機械の投稿の通知など）。★ <strong>グループで、メンバーで、部屋の管理者</strong>のとき（システム管理者はメンバーでなくても、どのグループでも同じ。v0.12.0）。<code>is_announcement</code> はさらに admin のみ。v0.15.0 から <code>hide_from_monitor</code>（<code>true</code> で<a href="../../guide/advanced/monitor/">モニター画面</a>にだけ出さない。migration <code>057</code>）。v0.16.0 から <code>ai_local_only</code>（<code>true</code> で「外に出さない」部屋。★ <strong>システム管理者だけ</strong>、ほかは 403。migration <code>058</code>、<a href="../../admin/agent/#lh">外に出さない部屋</a>）。★ v0.15.0 の本体には <code>ai_local_only</code> を送らないこと（列が無いので 500）</td>
 <td>必要</td>
 </tr>
 <tr>
@@ -4344,6 +4356,11 @@
 <td>GET</td>
 <td><code>/api/bot/rooms/:id/membership?user_id=&lt;X&gt;</code></td>
 <td><strong>指定した利用者（<code>user_id</code> 必須）がルームのメンバーか</strong>を <code>{ is_member }</code> で返す（v0.3.0 後、<a href="https://github.com/gamasenninn/tealus/issues/282">#282</a>、<code>%&lt;部屋名&gt;</code> 委譲構文の権限 gate 用）。bot 自身がメンバーでない部屋は 403</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/bot/rooms/:id/files?category=document&amp;limit=30</code></td>
+<td>部屋の添付の一覧（v0.16.0、LH のシェルの箱が使う）。新しい順で <code>{ files: [{ message_id, index, file_name, mime_type, file_size, created_at, sender_display_name }], has_more }</code>。動画・音声は出さず、<code>category=document</code> なら画像も外す。<code>limit</code> は既定 30・最大 100。中身は <code>GET /api/bot/messages/:id/media</code> で取る。bot がメンバーでない部屋は 403</td>
 </tr>
 <tr>
 <td>GET</td>
